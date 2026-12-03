@@ -414,3 +414,60 @@ MACLE should preserve mappings to source vocabularies and standards, with versio
 The companion dossier develops software discovery, component qualification, reuse of software assurance, composition, adaptation, and sustainability in more depth. This model provides the wider conceptual frame in which those mechanisms fit.
 
 The two documents should evolve together. Software-specific metadata and assurance must remain specialized profiles; they should not define the universal semantics for every asset or sharing arrangement.
+
+
+### 4.6 Distinguish cooperation, coordination, collaboration, and mutualisation
+
+These words are used differently across disciplines and jurisdictions. MACLE should not assume one universally accepted legal or sociological definition. It should nevertheless distinguish the operational patterns that the words often point to:
+
+| Pattern | Minimum relationship | What participants retain | Typical shared object |
+|---|---|---|---|
+| Information exchange | One party transmits information to another | Separate objectives and operations | Information, observations, alerts |
+| Cooperation | Parties assist one another toward compatible goals | Mostly separate activities and authority | Expertise, referrals, occasional resources |
+| Coordination | Parties align plans, timing, interfaces, or decisions to avoid conflict | Separate organizations and delivery responsibility | Schedules, procedures, interfaces, capacity |
+| Collaboration | Parties jointly work on a problem or outcome and make at least some decisions together | Some autonomy, but shared work and negotiated decisions | Knowledge, design, project, method, service |
+| Co-production | Providers and users jointly contribute to producing a service or outcome | Distinct roles, interdependent contributions | Service, public outcome, knowledge |
+| Co-development | Parties jointly create or evolve an asset | Shared contribution and negotiated intellectual/control rights | Software, method, standard, infrastructure |
+| Mutualisation / pooling | Participants place resources or capacity into a common arrangement for shared or allocated use | May retain ownership, but accept common allocation/governance rules | Staff time, expertise, equipment, finance, infrastructure, function |
+| Shared service | A provider or jointly governed unit continuously performs a function for several consumers | Consumers may retain accountability for their own use and outcomes | Operational function or service |
+| Federation | Autonomous entities interoperate under common rules or protocols | Local control and operational autonomy | Identity, data, services, infrastructure |
+| Integration / merger | Previously separate capabilities or units are structurally combined | Some former autonomy is relinquished | Teams, systems, services, organizations |
+
+These are analytical patterns, not necessarily mutually exclusive categories. A consortium may collaborate to co-develop a method, pool specialist staff, and procure a shared service. A federated platform can support coordinated data exchange without creating a common data pool.
+
+For MACLE, classify the actual rights, contributions, decision processes, and operational dependencies rather than inferring them from a label such as “collaborative” or “mutualised”.
+
+### 4.7 Distinguish the resource from the relationship and its economic logic
+
+A shared resource can be:
+- **non-rival or approximately non-rival:** one person's use does not materially reduce availability to others, as with many documents or software copies;
+- **rival or capacity-constrained:** use by one participant reduces availability to others, as with staff time, compute capacity, vehicles, rooms, or laboratory equipment;
+- **club-like:** access is restricted to members, while use may be largely non-rival until congestion occurs;
+- **common-pool:** exclusion is difficult or costly and use is subtractable, creating collective-action and overuse risks.
+
+This is an analytical economic classification, not a rights or governance classification. A common-pool resource may be privately owned, publicly owned, or collectively governed; a public resource may still be congestible or costly to maintain.
+
+MACLE should separately capture:
+- scarcity and capacity constraints;
+- rivalry / subtractability;
+- exclusion mechanisms and access costs;
+- congestion and degradation;
+- contribution and replenishment;
+- maintenance responsibility;
+- monitoring and conflict resolution.
+
+The economic logic affects the sharing model. Publishing a reusable document, pooling scarce expert time, and jointly operating a compute cluster require different allocation, incentive, and sustainability mechanisms.
+
+### 4.8 Reciprocity, exchange, and time/skill banks
+
+Not all mutualisation is centralized or funded through a common budget. Some arrangements operate through reciprocal exchange:
+- direct bilateral exchange;
+- multilateral exchange, where A contributes to B and receives from C;
+- time banking, where time units record contributions and claims on future services;
+- skill or competence exchange;
+- credit-based or contribution-based allocation;
+- solidarity pools, where contributions and benefits are deliberately not equivalent for each participant.
+
+A MACLE description should not assume that one hour of every kind of work has the same value, that a credit is equivalent to money, or that reciprocity is always immediate or exactly balanced. Record the accounting unit, valuation rule, expiry, transferability, negative balances, governance, dispute handling, and any legal/tax implications that apply. These are governance choices, not implementation details.
+
+The same principle applies to knowledge sharing: some knowledge is explicit and can be copied; some is tacit and depends on interaction, mentoring, practice, and trust. A catalogue can make expertise discoverable, but it cannot assume that metadata transfers the expertise itself.
