@@ -125,3 +125,18 @@ Les noms et thèmes suivants ont été évoqués, mais l'échange ne comportait 
 - Les pistes sans titre précis sont explicitement signalées comme non résolues plutôt que complétées par conjecture.
 
 Cet inventaire reconstitue les sources que les échanges et le dossier permettent d'identifier. Il ne prétend pas restituer des URL littérales qui ne sont plus présentes dans l'historique récupérable ; lorsque le titre et la source sont identifiables, un lien primaire ou institutionnel stable est fourni.
+
+
+## 9. Recommandation fondée sur la connaissance et biais de découverte
+
+Les dossiers complémentaires sur l'orientation heuristique ajoutent une famille de références qui n'était pas couverte par la bibliographie initiale, centrée sur la composition sémantique.
+
+37. **Uta, M., Felfernig, A., Le, V.-M., Tran, T. N. T., Garber, D., Lubos, S. & Burgstaller, T. (2024).** “Knowledge-based recommender systems: overview and research directions.” *Frontiers in Big Data*, 7, 1304439. DOI : [10.3389/fdata.2024.1304439](https://doi.org/10.3389/fdata.2024.1304439). [Texte intégral](https://www.frontiersin.org/journals/big-data/articles/10.3389/fdata.2024.1304439/full). Synthèse des approches de recommandation fondées sur la connaissance : contraintes, cas, dialogue, hybrides et groupes. Cette référence est directement pertinente pour étudier une orientation qui exploite des connaissances explicites sur les situations, les préférences et les capacités.
+
+38. **Klimashevskaia, A., Jannach, D., Elahi, M. & Trattner, C. (2024).** “A survey on popularity bias in recommender systems.” *User Modeling and User-Adapted Interaction*, 34, 1777–1834. DOI : [10.1007/s11257-024-09406-0](https://doi.org/10.1007/s11257-024-09406-0). [Article Springer](https://link.springer.com/article/10.1007/s11257-024-09406-0). Revue des causes, mesures et stratégies de mitigation du biais de popularité et de ses effets de renforcement.
+
+39. **Parapar, J. & Radlinski, F. (2021).** “Diverse User Preference Elicitation with Multi-Armed Bandits.” *Proceedings of the ACM International Conference on Web Search and Data Mining (WSDM 2021).* [Page de publication Google Research](https://research.google/pubs/diverse-user-preference-elicitation-with-multi-armed-bandits/). Étudie la diversification au moment même de l'élicitation des préférences, et pas seulement dans le classement final des recommandations. Cette distinction est intéressante pour MACLE : les questions posées à l'architecte peuvent elles-mêmes biaiser les capacités qu'il découvrira.
+
+40. **“A Survey on Multi-Objective Recommender Systems” (2023).** *Frontiers in Big Data*. [Texte intégral](https://www.frontiersin.org/journals/big-data/articles/10.3389/fdata.2023.1157899/full). État des lieux des objectifs multiples et des mesures au-delà de la précision, notamment diversité, nouveauté, sérendipité, couverture et équité. Référence à approfondir pour éviter un classement unidimensionnel.
+
+Ces références soutiennent une orientation hybride et multi-objectifs, mais ne justifient pas de reprendre directement les architectures de recommandation commerciale. MACLE traite aussi de capacités humaines et organisationnelles, de compositions nouvelles, de pratiques partageables et de contraintes collectives ; le transfert des méthodes doit être éprouvé sur ces objets plus larges.
