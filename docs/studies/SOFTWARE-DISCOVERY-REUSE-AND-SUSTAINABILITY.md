@@ -561,3 +561,319 @@ This study complements, but does not replace:
 - [Open questions](../OPEN-QUESTIONS.md), where concrete unresolved project-level choices should eventually be registered.
 
 This dossier does not change MACLE's initial product scope or assert that software discovery is already implemented. It records a strategic research direction and a basis for subsequent requirements and architecture decisions.
+
+
+## 15. Beyond software components: a general taxonomy of sharing, pooling, and commons
+
+The preceding sections focus on software components. That is too narrow for MACLE's longer-term ambition. Reusable assets may be technical, informational, organizational, procedural, social, or institutional. A shared asset may be a dataset, a method, a workflow, a team, a service, a physical facility, an infrastructure, a business process, or a body of experience.
+
+The vocabulary is not fully standardized across disciplines. In particular, *sharing*, *pooling*, *mutualisation*, *cooperation*, *collaboration*, *commoning*, and *shared services* overlap but are not synonyms. MACLE should use them as typed relationships with explicit characteristics, not as interchangeable labels.
+
+### 15.1 Taxonomy by object being shared
+
+The following is a provisional, extensible classification. An asset may belong to more than one class.
+
+| Family | Examples | What is actually made available or pooled? | Typical questions |
+|---|---|---|---|
+| Information | Documents, records, observations, alerts, measurements, directories | Access to information or its transmission | Accuracy, freshness, confidentiality, rights, completeness |
+| Knowledge | Explanations, expertise, know-how, lessons learned, domain models | Explicit knowledge and/or tacit knowledge | Interpretability, context, transferability, source, learning |
+| Data and collections | Datasets, corpora, registers, archives, training data | Data access, custody, stewardship, or a common collection | Quality, representativeness, lineage, privacy, permitted use |
+| Intellectual and creative assets | Designs, plans, patterns, publications, teaching materials | Reusable intellectual work | Attribution, license, adaptation rights, provenance |
+| Software and digital artefacts | Libraries, packages, models, APIs, source code, schemas, agents | Executable or machine-readable artefacts | Identity, compatibility, security, lifecycle, evidence |
+| Methods and methodologies | Research methods, management methods, diagnostic methods, pedagogical methods | A repeatable approach or body of guidance | Intended purpose, rationale, evidence, applicability, adaptation |
+| Practices and procedures | Operating procedures, professional practices, checklists, routines | A way of carrying out work | Skill, fidelity, local variation, outcomes, safety |
+| Workflows and processes | End-to-end business workflows, orchestration, case handling | A sequence of coordinated activities and decisions | Roles, handoffs, exceptions, controls, performance |
+| Functions and capabilities | Procurement, HR, accounting, security operations, translation, support | A function performed for or with several beneficiaries | Accountability, service boundaries, demand, capacity |
+| Services | IT service desk, hosting, identity, legal support, shared analytics | A continuing service with a provider/consumer relationship | Service levels, continuity, access, cost allocation, liability |
+| Human resources and expertise | Shared specialists, pooled teams, temporary expertise, mentoring | Time, skills, capacity, or availability of people | Consent, workload, allocation, responsibility, knowledge retention |
+| Physical resources | Equipment, vehicles, laboratories, tools, rooms | Access to or joint use of tangible assets | Availability, scheduling, maintenance, custody, safety |
+| Digital infrastructure | Compute, storage, networks, identity platforms, cloud platforms | Shared technical capacity or foundational services | Isolation, resilience, capacity, security, cost, dependency |
+| Physical infrastructure | Buildings, energy networks, transport, facilities, industrial equipment | Shared facilities or network capacity | Access, investment, maintenance, governance, externalities |
+| Financial resources | Pooled budgets, investment funds, purchasing power, insurance pools | Contributions to a common financial capacity | Contributions, allocation, risk, transparency, distribution |
+| Institutional arrangements | Standards bodies, consortia, cooperatives, federations, joint authorities | Rules, decision rights, representation, or collective capacity | Legitimacy, accountability, membership, conflict resolution |
+| Social and relational resources | Networks, communities of practice, peer support, trust relationships | Relationships that enable cooperation and learning | Inclusion, reciprocity, power, continuity, social capital |
+
+The categories are not mutually exclusive. A shared cybersecurity function, for example, may combine a team (human expertise), a service (incident response), a workflow (escalation), software tools, data, and infrastructure. MACLE should represent this as a composite arrangement with explicit constituent assets and relationships.
+
+### 15.2 Taxonomy by mode of sharing or pooling
+
+The same object can be shared in very different ways. A useful classification describes the relationship, not merely the asset:
+
+1. **Disclosure or publication** — an asset is made visible or downloadable, without a continuing service obligation.
+2. **Access sharing** — several participants can access an asset while ownership or control remains elsewhere.
+3. **Lending or temporary allocation** — access is granted for a bounded period or purpose.
+4. **Common use of a resource** — participants use the same equipment, facility, dataset, platform, or capacity, possibly at different times.
+5. **Resource pooling** — participants contribute resources to a common pool from which capacity is allocated.
+6. **Joint acquisition or procurement** — participants coordinate demand and purchase or commission a shared asset.
+7. **Delegation or provision by one participant** — one organization performs a function or service for others.
+8. **Shared service organization** — a dedicated unit provides a function to multiple participants.
+9. **Joint operation** — participants jointly operate and maintain an asset or service.
+10. **Co-production** — providers and users jointly produce a service, knowledge, or outcome.
+11. **Co-development** — participants jointly create or improve an asset.
+12. **Collective stewardship** — participants maintain, curate, govern, and evolve a shared resource over time.
+13. **Federation or interoperability** — autonomous participants retain their own systems or resources but connect them through common protocols, rules, or interfaces.
+14. **Transfer or delegation of competence** — authority or responsibility for a function is transferred to a shared or higher-level entity.
+15. **Merger or structural integration** — previously separate functions, teams, assets, or organizations are combined.
+
+These modes can be combined and can evolve over time. Publication may lead to adoption; adoption may lead to co-development; co-development may lead to collective stewardship. A shared service may be federated technically but centrally governed operationally.
+
+French public-sector work on mutualisation is especially useful here: it documents horizontal and vertical arrangements, different degrees of integration, and mechanisms ranging from coordinated action and service provision to shared units and transfers of competence. The categories are useful beyond local government, but their legal implementation must not be generalized without jurisdiction-specific analysis.
+
+### 15.3 Taxonomy by governance and access regime
+
+The mode of sharing does not tell us who may use the asset or who controls it. MACLE should separately describe:
+
+- **Open/public access** — anyone may access under stated conditions.
+- **Open licence / reciprocal licence** — use and redistribution are governed by a public licence, potentially with conditions such as attribution or share-alike.
+- **Membership-based access** — access is limited to members of an association, cooperative, consortium, or community.
+- **Bilateral or contractual sharing** — access is granted to named parties under an agreement.
+- **Internal pooling** — resources are shared within one organization or group.
+- **Federated access** — each participant retains control but grants access under common rules.
+- **Restricted or confidential sharing** — access is purpose-limited and controlled.
+- **Common-pool resource governance** — a community collectively defines access, use, contribution, monitoring, sanctions, and dispute resolution.
+- **Commercial provision** — access is provided in exchange for payment or another contractual consideration.
+- **Reciprocal exchange** — participants exchange resources, skills, time, or services, with or without monetary settlement.
+
+A commons is not simply a resource that is free of charge or publicly accessible. Commons research treats it as a resource used or governed by a group through institutional arrangements. This makes governance, power, equity, participation, and rule enforcement first-class properties of a shared asset.
+
+### 15.4 Taxonomy by organizational relationship
+
+MACLE should also record the structure among participants:
+
+- **Intra-organizational** — sharing between teams or units of one organization.
+- **Inter-organizational horizontal** — autonomous organizations share with peers.
+- **Vertical or hierarchical** — a central or higher-level organization provides or coordinates resources for subordinate entities, or the reverse.
+- **Territorial or place-based** — actors in a territory share services, facilities, or capacity.
+- **Sectoral** — organizations in the same sector pool resources or knowledge.
+- **Cross-sectoral** — public, private, academic, non-profit, and community actors collaborate.
+- **Networked or federated** — participants remain autonomous and connect through a network.
+- **Community-led** — participants organize around a shared practice, identity, need, or resource.
+- **Provider–consumer** — one actor supplies a service to another, possibly under an SLA.
+- **Peer-to-peer or reciprocal** — participants exchange resources without a permanent central provider.
+
+This axis matters because the same technical arrangement can produce very different power relationships. A shared platform controlled by one dominant provider is not institutionally equivalent to a collectively governed platform, even if the user interface is identical.
+
+### 15.5 Taxonomy by lifecycle and contribution
+
+A shared asset should be described over its lifecycle:
+
+- contribution or deposit;
+- discovery and description;
+- qualification and acceptance;
+- access, allocation, or provisioning;
+- use and adaptation;
+- maintenance and support;
+- improvement and co-development;
+- stewardship and governance;
+- withdrawal, deprecation, migration, or archival.
+
+For each stage, identify who contributes, who benefits, who pays, who decides, who operates, who bears risk, and who can withdraw. This exposes asymmetries: one organization may finance an asset while many others benefit; one expert may contribute knowledge while the community captures the value; a shared service may centralize power while reducing local autonomy.
+
+The OECD's work on intergovernmental resource sharing highlights financial, human, and ICT resources, and the possibility that the organization investing in a shared solution is not the one that captures most of the benefits (the "sow-harvest" dilemma). This is a key design issue for MACLE's proposed reciprocal contribution and skill-pooling models.
+
+### 15.6 Sharing is not automatically beneficial
+
+The evaluation of a sharing arrangement should consider more than gross cost reduction:
+
+- transaction and coordination costs;
+- access inequality and exclusion;
+- concentration of power and dependency;
+- loss of local autonomy or contextual knowledge;
+- free-riding and unequal contribution;
+- fragility caused by a single shared provider;
+- resilience gained through pooled capacity;
+- knowledge spillovers and learning;
+- economies of scale versus diseconomies of scale;
+- distribution of benefits, costs, risks, and liabilities;
+- reversibility and exit costs.
+
+A common resource can be overused, under-maintained, captured by a powerful participant, or rendered inaccessible by poor governance. Conversely, pooling can make scarce expertise or expensive infrastructure available to participants who could not sustain it alone.
+
+## 16. Taxonomy of evaluation and assurance regimes
+
+A second taxonomy is required because the nature of the asset and the nature of the claim determine what counts as relevant evidence. A single scale from "unverified" to "proven" would be conceptually misleading.
+
+### 16.1 First distinguish the question being asked
+
+| Evaluation regime | Core question | Typical form of conclusion |
+|---|---|---|
+| Legal or regulatory conformity | Does the defined object satisfy applicable specified obligations? | Conformant / non-conformant, with scope, exceptions, findings, and status |
+| Contractual conformity | Does it meet the obligations agreed between parties? | Meets / does not meet specified clauses, possibly with deviations |
+| Standards conformance or interoperability | Does it satisfy a technical specification or interface profile? | Conformant to a named version/profile, or identified deviations |
+| Algorithmic or mathematical correctness | Does the algorithm satisfy a formal property under stated assumptions? | Theorem/proof, counterexample, or unresolved obligation |
+| Software verification and validation | Does the implementation meet its specification and intended use? | Test/analysis/proof results with explicit coverage and limitations |
+| Safety and security assurance | Is risk acceptably controlled for a defined context and threat model? | Structured argument and evidence, residual risk, assumptions, acceptance authority |
+| Empirical effectiveness | Does the intervention or method produce desired outcomes in observed settings? | Effect estimates, uncertainty, study limitations, external validity |
+| Methodological quality | Is the method coherent, transparent, reproducible, and fit for its stated purpose? | Peer/expert assessment against declared criteria |
+| Good-practice appraisal | Is this practice advisable in a particular context, given available evidence and values? | Recommendation with rationale, evidence strength, conditions, and dissent |
+| Operational performance | Does the arrangement perform at the required level in practice? | Metrics, service levels, observed reliability, incident history |
+| Maturity or capability assessment | How developed or institutionalized is a process or organization? | Profile against a maturity model, not proof of outcomes |
+| User or stakeholder experience | How do affected people perceive and experience the asset or practice? | Qualitative/quantitative feedback, representativeness and context |
+| Economic evaluation | Are costs and benefits justified and how are they distributed? | Cost-effectiveness, cost-benefit, total cost, distributional analysis |
+| Environmental assessment | What are the lifecycle resource and environmental effects? | Measured or estimated impacts with boundary and uncertainty |
+| Ethical or social acceptability | Is the arrangement acceptable under declared values, rights, and affected-party perspectives? | Reasoned assessment, trade-offs, unresolved disagreements |
+
+These regimes can coexist. A service may be legally compliant but ineffective; a method may be effective on average but unsuitable for a particular population; an algorithm may be mathematically correct but embedded in a system that is unsafe; a mature process may consistently produce poor outcomes.
+
+### 16.2 Conformity is relative to specified requirements
+
+ISO/IEC 17000 defines conformity assessment as demonstration that specified requirements are fulfilled. Its functional approach separates selection, determination, and review/decision/attestation. The standard also distinguishes first-party, second-party, and third-party assessment activities.
+
+For MACLE, a conformity record should identify:
+- the object and its boundary;
+- the exact normative or contractual requirements and version;
+- applicability and jurisdiction;
+- assessment criteria and methods;
+- assessed clauses, evidence, findings, and exceptions;
+- assessor identity and independence;
+- decision authority and date;
+- validity period, surveillance, change triggers, and withdrawal.
+
+A binary conclusion may be appropriate for a particular requirement, but the assessment record must preserve partial coverage, exceptions, unresolved findings, and the fact that requirements may differ in applicability. A generic "80% compliant" score should not replace clause-level status unless a defined scheme explicitly justifies such aggregation.
+
+Conformity assessment is also not a general ranking of quality. NIST explicitly notes that conformity assessment evaluates an object against specified criteria and is not intended to determine whether one conforming product is better than another.
+
+### 16.3 Algorithmic proof is a different regime
+
+A formal proof establishes a proposition within a formal system, relative to:
+- a precisely stated proposition and formalization;
+- definitions, axioms, and assumptions;
+- the model or implementation to which the proposition refers;
+- the proof checker and trusted computing base;
+- any correspondence argument between the formal model and the deployed artifact.
+
+It does not establish that the chosen specification is desirable, that assumptions hold in deployment, or that the system is ethically or operationally appropriate. A proof may be decisive for a narrow mathematical claim and irrelevant to a broader organizational recommendation.
+
+### 16.4 Good practice is contextual and often defeasible
+
+A "good practice" is not normally a universal property established by one binary test. It is a recommendation supported by some combination of:
+- empirical evidence;
+- professional or community experience;
+- causal or theoretical rationale;
+- expert consensus;
+- feasibility and resource considerations;
+- ethical and legal constraints;
+- stakeholder preferences and values;
+- contextual fit and known failure conditions.
+
+The recommendation can be strong or tentative, and it can be contested. Evidence from one context may not transfer to another. MACLE should record the intended population, setting, purpose, implementation conditions, core components, adaptable elements, outcomes, and known contraindications.
+
+The OECD's public-health guidebook explicitly discusses the balance between implementation fidelity and context-sensitive adaptation: core components may need to be preserved while delivery is adapted to local conditions. This is a useful general lesson, but it should not be overgeneralized from public health to every domain without validation.
+
+### 16.5 Tests and proofs mean different things for different objects
+
+The word "test" must be typed by its object, question, method, and interpretation.
+
+| Object | Example of a test or assessment | What it may support | What it does not automatically support |
+|---|---|---|---|
+| Software implementation | Unit, integration, property-based, fuzz, acceptance tests | Observed behavior under defined inputs and environments | Universal correctness |
+| Algorithm | Benchmark, oracle comparison, property test, formal verification | Performance or specified mathematical properties | Overall usefulness or fairness |
+| Workflow | Scenario walkthrough, simulation, process mining, operational trace | Feasibility, bottlenecks, execution patterns, control operation | Universal effectiveness across organizations |
+| Methodology | Replication, comparative study, expert review, field evaluation | Reproducibility, utility, validity within studied contexts | A theorem that it is always the best method |
+| Professional practice | Case studies, peer review, observational evidence, outcome evaluation | Plausibility and observed benefit in specified settings | Causal effect without suitable design |
+| Service | SLA measurement, user feedback, incident and availability data | Service performance over a period | Legal conformity or suitability for every user |
+| Infrastructure | Load, resilience, safety, energy, and security tests | Capacity and behavior under tested conditions | Long-term sustainability without lifecycle evidence |
+| Shared governance arrangement | Participation, equity, conflict, contribution, and outcome evaluation | How governance functions in a defined community | Neutrality or legitimacy for all stakeholders |
+
+A "tested workflow" and a "tested software component" therefore do not carry the same epistemic meaning. Even within software, test coverage is not equivalent to correctness. The assessment method must be selected from the claim, not inferred from the asset's category alone.
+
+### 16.6 Do not collapse evidence into a universal ladder
+
+MACLE should not rank every form of evidence on one scale. Instead, it should record at least these independent dimensions:
+
+- **Claim type:** legal, contractual, mathematical, behavioral, empirical, operational, ethical, economic, environmental, or normative.
+- **Method:** inspection, measurement, test, experiment, survey, case study, expert review, simulation, model checking, proof, audit, certification, or operational monitoring.
+- **Evidence quality:** validity, reliability, reproducibility, independence, sample/coverage, bias, uncertainty, and limitations, as relevant to the method.
+- **Scope:** object, version, population, context, environment, time period, and conditions.
+- **Authority:** self-asserted, peer-reviewed, independently assessed, accredited, regulator-issued, community-endorsed, or machine-checked.
+- **Outcome:** supported, contradicted, inconclusive, partially assessed, not assessed, expired, or contested.
+- **Transferability:** what must remain invariant for the result to apply elsewhere.
+
+A maturity level, confidence judgment, or recommendation strength may be useful within a defined evaluation framework. It must not be treated as interchangeable with legal conformity, mathematical proof, or empirical effectiveness.
+
+### 16.7 Publisher assessment and consumer acceptance remain distinct
+
+A publisher can report evidence and its own interpretation. A consumer can assess the same evidence against different requirements, risk tolerance, values, legal obligations, and context. MACLE should preserve both views and the reasons for disagreement.
+
+This applies especially to good practices: one organization may recommend a practice based on local evidence and values; another may reasonably reject it because the context, affected population, or consequences differ. The system should expose the basis for the recommendation rather than convert it into a universal badge.
+
+## 17. A multidimensional MACLE description model
+
+The two taxonomies above should be represented as orthogonal dimensions rather than one rigid hierarchy. A shared asset record should be able to express:
+
+1. **Asset identity and type** — what exists, its versions, components, and lineage.
+2. **Sharing relationship** — what is shared, with whom, how, under which access and governance regime.
+3. **Participants and roles** — contributors, owners, stewards, operators, providers, beneficiaries, assessors, and consumers.
+4. **Purpose and intended outcomes** — why the arrangement exists and which needs it addresses.
+5. **Context and applicability** — domain, jurisdiction, organization, population, platform, and operating conditions.
+6. **Claims and criteria** — what is asserted, recommended, required, or expected.
+7. **Evaluation regime** — which kind of question is being answered and by which framework.
+8. **Evidence and method** — what was observed, measured, tested, reviewed, audited, or proved.
+9. **Coverage and limitations** — exactly which claims, clauses, cases, versions, and contexts are covered.
+10. **Governance and lifecycle** — decision rights, contribution, allocation, maintenance, evolution, dispute, withdrawal, and exit.
+11. **Costs, benefits, and externalities** — including who bears costs and who receives benefits.
+12. **Consumer decision** — acceptance, rejection, conditional use, adaptation, or request for further evidence.
+
+The model should permit multiple evaluation records for the same asset, including conflicting assessments. It should not overwrite a publisher's claim with a consumer's assessment, nor turn a local recommendation into a universal truth.
+
+### 17.1 Relations that MACLE should be able to express
+
+Examples include:
+- shares / publishes / lends / grants access to;
+- pools / contributes to / allocates from;
+- provides service to / delegates to / jointly operates;
+- co-develops / co-produces / maintains / stewards;
+- derived from / adapts / forks / composes with;
+- intended for / applicable in / excluded from;
+- claims conformity with / assessed against;
+- recommends / contests / supersedes;
+- tested by / measured in / reviewed by / proved under;
+- evidence supports / contradicts / qualifies a claim;
+- accepted by / rejected by / conditionally accepted by a consumer.
+
+Each relation needs defined semantics, provenance, time validity, and, where relevant, authority. A graph may represent these relations, but graph structure alone does not establish their meaning.
+
+### 17.2 A compact example
+
+Consider a shared incident-response capability:
+
+- **Assets:** a documented method, a workflow, an on-call team, a ticketing integration, a detection library, and a shared service.
+- **Sharing modes:** the method is openly published; the team is pooled across three organizations; the software is licensed; the service is provided under an SLA.
+- **Governance:** participating organizations jointly fund the team, but one organization operates the platform.
+- **Evaluation:** the library has software tests and a formal proof for one parser property; the workflow has simulation and operational exercise results; the method has case-study evidence and expert review; the service has SLA and incident metrics; legal obligations are assessed separately.
+- **Consumer decisions:** one participant accepts the service for low-criticality systems; another requires independent audit and additional isolation before adoption.
+- **Evolution:** a participant contributes a hardened workflow derivative, with provenance and explicit evidence about what changed.
+
+It would be misleading to label this entire arrangement "proven" or "compliant". It has several objects, claims, evidence regimes, and consumer-specific acceptance decisions.
+
+## 18. Additional research references
+
+The following sources broaden the research beyond software engineering. They are complementary starting points, not a claim that one unified taxonomy is already accepted across all disciplines.
+
+### Commons, collective action, and governance
+- Agrawal, A., Erbaugh, J., and Pradhan, N. (2023), [The Commons](https://doi.org/10.1146/annurev-environ-112320-113509), *Annual Review of Environment and Resources*, 48, 531–558. Review of commons research, collective action, governance, heterogeneous users, power, and equity.
+- Ostrom, E. (1990), *Governing the Commons: The Evolution of Institutions for Collective Action*. Foundational work on institutional arrangements for common-pool resources; the design principles should be treated as analytical guidance, not a universal checklist.
+- OECD, [Mind the Gaps: Managing Mutual Dependence in Relations among Levels of Government](https://www.oecd-ilibrary.org/mind-the-gaps-managing-mutual-dependence-in-relations-among-levels-of-government_5ks9zsgrqjg2.pdf), discussion of resource sharing across financial, human, and ICT resources and distribution of benefits.
+
+### French public-sector mutualisation
+- Sénat (2010), [Un nouvel atout pour les collectivités territoriales : la mutualisation des moyens](https://www.senat.fr/rap/r09-495/r09-495_mono.html). Distinguishes objects, horizontal/vertical arrangements, levels of integration, and institutional instruments.
+- Association des maires de France, [La mutualisation : avec qui ? de quoi ? comment ?](https://medias.amf.asso.fr/docs/DOCUMENTS/AMF_13410_GUIDE.pdf). Practical forms ranging from coordinated action and service provision to shared services and transfers.
+- Communauté de communes de la Vallée d'Ossau (2025), [Schéma de mutualisation des services](https://cc-ossau.fr/wp-content/uploads/2025/06/DEL-2025-59-AFFAIRES-GENERALES-Adoption-du-schema-de-mutualisation-des-servi-1.pdf). Illustrates the broad practical use of mutualisation, including human, material, financial, competence, and experience sharing.
+
+### Shared services and interorganizational collaboration
+- Paagman, A., Tate, M., Furtmueller, E., and de Bloom, J. (2015), [An integrative literature review and empirical validation of motives for introducing shared services in government organizations](https://doi.org/10.1016/j.ijinfomgt.2014.10.006), *International Journal of Information Management*, 35(1), 110–123.
+- [A taxonomy of management challenges for developing shared services arrangements](https://www.sciencedirect.com/science/article/pii/S0263237313000285), *European Management Journal*. Examines resource dependence, efficiency, population, and knowledge perspectives.
+- McNamara, M. (2012), [Starting to Untangle the Web of Cooperation, Coordination, and Collaboration](https://doi.org/10.1080/01900692.2012.655527), *International Journal of Public Administration*, 35(6), 389–401. A framework for distinguishing forms of interorganizational interaction.
+
+### Knowledge sharing and communities of practice
+- Mahami-Oskouei, M. and Nemati-Anaraki, L. (2024), [Factors influencing knowledge sharing between scientific specialists in knowledge networks and communities of practice: A systematic literature review](https://pmc.ncbi.nlm.nih.gov/articles/PMC11114535/). Reviews individual, organizational, and structural factors.
+- Nicolini, D., Pyrko, I., Omidvar, O., and Spanellis, A. (2022), [Understanding Communities of Practice: Taking Stock and Moving Forward](https://doi.org/10.5465/annals.2020.0330), *Academy of Management Annals*. Distinguishes learning/knowledge sharing, innovation, and control over expertise.
+- Aljuwaiber, A. (2016), [Communities of practice as an initiative for knowledge sharing in business organisations: a literature review](https://doi.org/10.1108/JKM-12-2015-0494), *Journal of Knowledge Management*, 20(4), 731–748.
+
+### Conformity, evidence, and context-sensitive practice
+- ISO/IEC (2020), [ISO/IEC 17000:2020 — Conformity assessment: Vocabulary and general principles](https://www.iso.org/standard/73029.html). Defines the conformity-assessment vocabulary and functional approach.
+- NIST, [Overview of Conformance Testing](https://www.nist.gov/itl/ai/applied-ai-research-group/overview-conformance-testing). Explicitly distinguishes conformity assessment from comparative quality ranking.
+- OECD (2022), [Guidebook on Best Practices in Public Health](https://www.oecd.org/en/publications/guidebook-on-best-practices-in-public-health_4f4913dd-en/full-report/component-6.html). Discusses evidence, implementation fidelity, and context-sensitive adaptation.
+- Software Engineering Institute, [Assurance Cases Overview](https://www.sei.cmu.edu/library/assurance-cases-overview/). Explains why merely claiming to use best practices is not enough: claims need evidence of application, coverage, and relevance to the released artifact.
+- [Software Assurance Using Structured Assurance Case Models](https://pmc.ncbi.nlm.nih.gov/articles/PMC4548534/). Discusses structured claims, arguments, assumptions, and heterogeneous evidence.
+
