@@ -877,3 +877,15 @@ The following sources broaden the research beyond software engineering. They are
 - Software Engineering Institute, [Assurance Cases Overview](https://www.sei.cmu.edu/library/assurance-cases-overview/). Explains why merely claiming to use best practices is not enough: claims need evidence of application, coverage, and relevance to the released artifact.
 - [Software Assurance Using Structured Assurance Case Models](https://pmc.ncbi.nlm.nih.gov/articles/PMC4548534/). Discusses structured claims, arguments, assumptions, and heterogeneous evidence.
 
+
+
+## 19. Cross-domain conceptual model
+
+The companion document [Sharing, mutualisation, and differentiated assurance conceptual model](SHARING-AND-ASSURANCE-CONCEPTUAL-MODEL.md) generalizes the software-specific analysis. It defines separate conceptual layers for:
+- the reusable asset and its versions;
+- the sharing offer or arrangement and its governance;
+- claims, criteria, assessments, evidence, and provenance;
+- context-specific consumer decisions;
+- adaptation, composition, and lineage.
+
+This separation prevents software-specific assumptions from being projected onto methods, workflows, services, infrastructures, or collectively governed resources. The software discovery mechanisms in this dossier should be treated as a specialized profile of the wider model, not as its universal foundation.
