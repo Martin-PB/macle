@@ -927,3 +927,83 @@ La question centrale pour MACLE n'est pas seulement de savoir comment exécuter 
 La théorie des catégories, les monades, les opérades, les catégories de Markov, les coalgebres et les treillis offrent des outils potentiellement complémentaires pour comprendre différents aspects de ce problème. CSLib et Lean peuvent aider à préciser certains concepts et à formaliser des propriétés. Les théories des pratiques, des espaces conceptuels, des communs et de la transindividuation apportent d'autres dimensions indispensables.
 
 L'objectif n'est donc pas de trouver une taxonomie abstraite qui résoudrait tout, mais de construire progressivement un langage commun et un métamodèle suffisamment rigoureux pour permettre la découverte, l'assemblage, l'adaptation et le partage de capacités logicielles au service du travail réel.
+
+
+---
+
+## 23. Bibliographie détaillée — références identifiées et vérifiées
+
+Cette section transforme les pistes bibliographiques dispersées dans le dossier en références retrouvables. Les dates distinguent, lorsque nécessaire, la mise en ligne d'un préprint, la publication en ligne et la parution dans un volume. Le DOI est l'identifiant bibliographique prioritaire ; le lien éditeur ou l'archive ouverte permet d'accéder à la notice et, lorsque disponible, au texte intégral.
+
+### 23.1 Calcul, sémantique et effets computationnels
+
+1. **Eugenio Moggi (1991), “Notions of Computation and Monads”.** *Information and Computation*, vol. 93, no. 1, juillet 1991, p. 55–92. DOI : [10.1016/0890-5401(91)90052-4](https://doi.org/10.1016/0890-5401(91)90052-4). [Notice et texte éditeur (ScienceDirect)](https://www.sciencedirect.com/science/article/pii/0890540191900524). Article fondateur pour la sémantique catégorique des notions de calcul et la distinction entre valeurs et calculs avec effets.
+
+2. **Gordon Plotkin & John Power (2003), “Algebraic Operations and Generic Effects”.** *Applied Categorical Structures*, vol. 11, no. 1, p. 69–94. DOI : [10.1023/A:1023064908962](https://doi.org/10.1023/A:1023064908962). [Notice bibliographique, University of Bath](https://researchportal.bath.ac.uk/en/publications/algebraic-operations-and-generic-effects/). Étudie la description algébrique des opérations et des effets génériques.
+
+3. **Gordon Plotkin & John Power (2004), “Computational Effects and Operations: An Overview”.** *Electronic Notes in Theoretical Computer Science*, vol. 73, p. 149–163. DOI : [10.1016/j.entcs.2004.08.008](https://doi.org/10.1016/j.entcs.2004.08.008). [Notice bibliographique](https://www.pls-lab.org/Algebraic_effects). Vue d'ensemble utile pour replacer les effets computationnels dans le programme de recherche de Plotkin et Power.
+
+4. **Gordon Plotkin & John Power (2002), “Notions of Computation Determine Monads”.** In *Foundations of Software Science and Computation Structures (FoSSaCS 2002)*, Lecture Notes in Computer Science, vol. 2303, p. 342–356. DOI : [10.1007/3-540-45931-6_24](https://doi.org/10.1007/3-540-45931-6_24). [Notice et référence](https://www.pls-lab.org/Algebraic_effects). À lire en complément de Moggi et de l'article de 2003.
+
+### 23.2 Composition, opérades et diagrammes de câblage
+
+5. **David I. Spivak (2013), “The Operad of Wiring Diagrams: Formalizing a Graphical Language for Databases, Recursion, and Plug-and-Play Circuits”.** Prépublication arXiv, déposée le 1er mai 2013, arXiv:1305.0297. DOI de l'archive : [10.48550/arXiv.1305.0297](https://doi.org/10.48550/arXiv.1305.0297). [Texte intégral arXiv](https://arxiv.org/abs/1305.0297). Référence pour la composition hiérarchique de systèmes à l'aide de diagrammes de câblage et d'opérades. Il s'agit d'une prépublication arXiv, et non d'un article de revue à présenter comme tel.
+
+6. **Dmitry Vagner, David I. Spivak & Eugene Lerman (2015), “Algebras of Open Dynamical Systems on the Operad of Wiring Diagrams”.** *Theory and Applications of Categories*, vol. 30, no. 51, p. 1793–1822. Publication : 3 décembre 2015. [PDF de l'article](https://www.kurims.kyoto-u.ac.jp/EMIS/journals/TAC/volumes/30/51/30-51.pdf). Étudie l'assemblage de systèmes dynamiques ouverts à partir de composants, en explicitant les règles algébriques de leurs interconnexions.
+
+7. **Donald Yau (2018), *Operads of Wiring Diagrams*.** Lecture Notes in Mathematics, vol. 2192. Springer, 2018. DOI : [10.1007/978-3-319-95001-3](https://doi.org/10.1007/978-3-319-95001-3). [Notice Springer](https://link.springer.com/book/10.1007/978-3-319-95001-3). Monographie de référence pour les opérades de diagrammes de câblage, leurs algèbres et leurs présentations.
+
+8. **Evan Patterson, David I. Spivak & Dmitry Vagner (2021), “Wiring Diagrams as Normal Forms for Computing in Symmetric Monoidal Categories”.** In *Applied Category Theory 2020*, Electronic Proceedings in Theoretical Computer Science, vol. 333, p. 49–64. DOI : [10.4204/EPTCS.333.4](https://doi.org/10.4204/EPTCS.333.4). [PDF de l'article](https://operad.ai/documents/wiring-diagrams-symmetric-monoidal-categories.pdf). Étudie les diagrammes de câblage comme représentation canonique et calculable de compositions dans les catégories monoïdales symétriques, avec un lien vers Catlab.
+
+### 23.3 Probabilités, statistiques et catégories de Markov
+
+9. **Tobias Fritz (2019, prépublication ; 2020, publication en revue), “A Synthetic Approach to Markov Kernels, Conditional Independence and Theorems on Sufficient Statistics”.** Prépublication déposée sur arXiv le 19 août 2019, arXiv:1908.07021 ; publiée dans *Advances in Mathematics*, vol. 370, article 107239, le 26 août 2020. DOI : [10.1016/j.aim.2020.107239](https://doi.org/10.1016/j.aim.2020.107239). [Texte intégral arXiv](https://arxiv.org/abs/1908.07021) · [Notice ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0001870820302656). C'est la référence centrale correspondant à la piste « Probability / Markov kernels » évoquée dans nos échanges : elle développe les catégories de Markov comme cadre synthétique pour les probabilités et les statistiques, notamment le conditionnement, l'indépendance conditionnelle et les statistiques suffisantes.
+
+10. **Tobias Fritz (2020), “Markov Categories: Probability and Statistics as a Theory of Information Flow”.** Manuscrit de synthèse daté de novembre 2020. [PDF de l'auteur](https://tobiasfritz.science/2020/markov_cats.pdf). À distinguer de l'article de recherche précédent : ce document est une présentation introductive/synthétique des catégories de Markov, pas la notice éditoriale de l'article paru dans *Advances in Mathematics*.
+
+11. **Tobias Fritz et al. (2023), “Representable Markov Categories and Comparison of Statistical Experiments in Categorical Probability”.** *Theoretical Computer Science*, vol. 961, 15 juin 2023. [Notice bibliographique ScienceDirect](https://www.sciencedirect.com/author/36237497500/tobias-fritz). Prolonge la théorie des catégories de Markov vers la comparaison d'expériences statistiques et les catégories de Markov représentables. Les métadonnées détaillées et le DOI devront être confirmés à partir de la notice de l'article avant citation formelle.
+
+### 23.4 Ontologies logicielles, ontologies et gestion des données
+
+12. **James Malone, Andy Brown, Allyson L. Lister, Jon Ison, Duncan Hull, Helen Parkinson & Robert Stevens (2014), “The Software Ontology (SWO): A Resource for Reproducibility in Biomedical Data Analysis, Curation and Digital Preservation”.** *Journal of Biomedical Semantics*, vol. 5, article 25. Publication en ligne : 2 juin 2014. DOI : [10.1186/2041-1480-5-25](https://doi.org/10.1186/2041-1480-5-25). [Texte et notice éditeur](https://link.springer.com/article/10.1186/2041-1480-5-25) · [Notice PubMed](https://pubmed.ncbi.nlm.nih.gov/25068035/) · [Ontologie SWO dans BioPortal](https://bioportal.bioontology.org/ontologies/SWO). Décrit les logiciels utilisés en recherche, notamment leur type, licence, fabricant, données d'entrée et de sortie et objectifs d'utilisation. Pertinent pour MACLE comme ressource descriptive à examiner, mais son périmètre biomédical ne doit pas être confondu avec une ontologie générale des capacités logicielles.
+
+13. **Thomas Schneider & Mantas Šimkus (2020), “Ontologies and Data Management: A Brief Survey”.** *KI – Künstliche Intelligenz*, vol. 34, p. 329–353. Publication en ligne : 13 août 2020 ; numéro daté de septembre 2020. DOI : [10.1007/s13218-020-00686-3](https://doi.org/10.1007/s13218-020-00686-3). [Notice éditeur et texte intégral](https://link.springer.com/article/10.1007/s13218-020-00686-3) · [Version PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC7497697/). C'est la revue de littérature correspondant à la piste « Ontology and Data Management » : elle examine l'utilisation des ontologies pour accéder à des données hétérogènes ou incomplètes, notamment via les logiques de description.
+
+14. **David I. Spivak (2012), “Functorial Data Migration”.** *Information and Computation*, vol. 217, août 2012, p. 31–51. DOI : [10.1016/j.ic.2012.05.001](https://doi.org/10.1016/j.ic.2012.05.001). [Notice ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0890540112001010). Formalise les schémas de bases de données comme catégories et leurs instances comme foncteurs, puis décrit trois foncteurs de migration de données induits par les morphismes de schémas.
+
+15. **Patrick Schultz & Ryan Wisnesky (2017), “Algebraic Data Integration”.** *Journal of Functional Programming*, vol. 27, article e24. Publication en ligne : 2 novembre 2017. DOI : [10.1017/S0956796817000168](https://doi.org/10.1017/S0956796817000168). [Notice éditeur](https://www.cambridge.org/core/journals/journal-of-functional-programming/article/algebraic-data-integration/AC36B1C39D4C76A18CB54F75B0D26796) · [PDF éditeur](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/AC36B1C39D4C76A18CB54F75B0D26796/S0956796817000168a.pdf/algebraic_data_integration.pdf). Présente une approche algébrique de l'intégration de données, les migrations adjointes et le langage AQL. **Correction bibliographique :** les auteurs sont Patrick Schultz et Ryan Wisnesky ; David Spivak n'est pas coauteur de cet article.
+
+16. **Kristopher S. Brown, David I. Spivak & Ryan Wisnesky (2019), “Categorical Data Integration for Computational Science”.** *Computational Materials Science*, vol. 164, 15 juin 2019, p. 127–132. DOI : [10.1016/j.commatsci.2019.04.002](https://doi.org/10.1016/j.commatsci.2019.04.002). [Notice ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0927025619302046). Exemple d'application de l'intégration de données catégorique à la science computationnelle, avec prise en compte de contraintes attachées aux données.
+
+### 23.5 Analyse statique et interprétation abstraite
+
+17. **Patrick Cousot & Radhia Cousot (1977), “Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints”.** In *Proceedings of the 4th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages (POPL '77)*, p. 238–252. DOI : [10.1145/512950.512973](https://doi.org/10.1145/512950.512973). [Notice et ressources des auteurs](https://www.di.ens.fr/~cousot/COUSOTpapers/POPL77.shtml). Article fondateur de l'interprétation abstraite, qui formalise l'approximation de comportements de programmes à l'aide de structures ordonnées et de points fixes.
+
+### 23.6 Bibliothèque Lean et informatique formalisée
+
+18. **Clark W. Barrett, Swarat Chaudhuri, Fabrizio Montesi, Jim Grundy, Pushmeet Kohli, Leonardo de Moura, Alexandre Rademaker & Sorrachai Yingchareonthawornchai (2026), “CSLib: The Lean Computer Science Library”.** Prépublication arXiv:2602.04846, déposée le 4 février 2026. DOI de l'archive : [10.48550/arXiv.2602.04846](https://doi.org/10.48550/arXiv.2602.04846). [Texte intégral arXiv](https://arxiv.org/abs/2602.04846) · [Ressources CSLib](https://www.cslib.io/resources/). Présente le projet de bibliothèque Lean pour formaliser des résultats et du code en informatique.
+
+19. **Christopher Henson & Fabrizio Montesi (2026), “Computer Science as Infrastructure: The Spine of the Lean Computer Science Library (CSLib)”.** Prépublication arXiv:2602.15078, déposée le 16 février 2026. DOI de l'archive : [10.48550/arXiv.2602.15078](https://doi.org/10.48550/arXiv.2602.15078). [Texte intégral arXiv](https://arxiv.org/abs/2602.15078) · [Ressources CSLib](https://www.cslib.io/resources/). Décrit les principes techniques, abstractions et interfaces sémantiques de CSLib, notamment les systèmes de réduction et les systèmes de transitions étiquetées.
+
+### 23.7 Références mentionnées mais non encore identifiées de façon univoque
+
+Les intitulés ci-dessous avaient été évoqués dans les échanges ou apparaissent comme pistes dans le dossier, mais les informations disponibles ne suffisent pas à les transformer honnêtement en références bibliographiques précises :
+
+- **« Probability »** : intitulé trop générique pour identifier un article ou un ouvrage unique. La référence vérifiée qui correspond à la discussion sur les catégories de Markov et les noyaux de Markov est l'article de Tobias Fritz, entrée 9 ci-dessus. Il ne faut pas substituer arbitrairement un autre ouvrage intitulé *Probability*.
+- **Travaux de Chloé Santoro** : une intervention au Collège de France, datée du 10 décembre 2025, et des travaux présentés par l'Université Marie et Louis Pasteur ont été évoqués. Le titre exact, le statut de publication et le lien stable restent à retrouver avant insertion comme référence scientifique.
+- **Gilbert Simondon, Peter Gärdenfors, communautés de pratique, évolution des exigences et spécifications conflictuelles** : ce sont des axes de recherche cités dans le dossier, pas encore des notices bibliographiques complètes. Ils doivent faire l'objet d'une recherche bibliographique dédiée plutôt que d'être artificiellement présentés comme des références déjà vérifiées.
+
+### 23.8 Règles de maintenance de la bibliographie
+
+Pour chaque nouvelle source, conserver systématiquement :
+- le titre original exact ;
+- tous les auteurs dans l'ordre de publication ;
+- l'année et, si disponible, les dates de dépôt, d'acceptation et de publication ;
+- la nature du document (article évalué par les pairs, acte, prépublication, ouvrage, documentation logicielle, thèse, rapport) ;
+- la revue, la conférence, l'éditeur ou l'institution ;
+- le volume, le numéro, les pages ou le numéro d'article ;
+- le DOI et un lien stable vers la notice ;
+- un lien vers le texte intégral lorsqu'il est légalement accessible ;
+- une annotation expliquant l'intérêt potentiel pour MACLE et les limites de portée de la source.
+
+Une référence non vérifiée doit rester explicitement marquée comme telle. Une prépublication arXiv ne doit pas être présentée comme une publication évaluée par les pairs. Les métadonnées des auteurs et des titres doivent être vérifiées sur la page éditeur, l'archive institutionnelle ou le dépôt primaire avant toute citation définitive.
