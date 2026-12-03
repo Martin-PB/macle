@@ -523,3 +523,171 @@ La piste catégorique/algébrique constitue le meilleur candidat pour en constru
 Aucun de ces formalismes ne doit être considéré comme universel. Le cœur de MACLE sera peut-être une **famille de sémantiques reliées à une même syntaxe de composition**, plutôt qu'une structure mathématique unique.
 
 Le prochain résultat sérieux n'est donc pas une architecture logicielle, mais un métamodèle minimal et un ensemble de règles de composition testés sur des cas hétérogènes. La théorie devra montrer ce qui peut être composé, sous quelles conditions, ce qui est préservé, ce qui change et ce qui demeure inconnu.
+
+
+---
+
+## 14. Le véritable noyau : propagation des propriétés par composition
+
+La propriété centrale à étudier n'est pas seulement la compatibilité des interfaces. C'est la capacité à calculer, ou à approximer de manière sûre, les propriétés d'un assemblage à partir des propriétés de ses constituants et de la structure qui les relie.
+
+Soient des capacités (C_1,\ldots,C_n), une structure de composition (G), et une sémantique associant à chaque capacité un ensemble de propriétés (P(C_i)). Le problème est de définir une opération de transfert :
+
+\[
+P(C_1 \circ_G \cdots \circ_G C_n)
+\;\supseteq\;\text{Transfer}_G(P(C_1),\ldots,P(C_n))
+\]
+
+Cette écriture indique une obligation de sûreté : le résultat calculé doit au minimum contenir toutes les propriétés qui peuvent être déduites des composants et de leur composition. Selon le domaine de propriétés, le transfert peut être exact, conservateur, conditionnel ou indéterminé. Il ne faut pas promettre une précision que les abstractions disponibles ne permettent pas.
+
+Il faut distinguer :
+- **propriété intrinsèque** d'une réalisation (par exemple « utilise un générateur aléatoire ») ;
+- **propriété comportementale** d'une exécution ou d'une classe d'exécutions (par exemple « la sortie observable varie selon un tirage ») ;
+- **propriété garantie** par un contrat (par exemple « toute exécution termine en moins de deux secondes », si cette garantie est réellement établie) ;
+- **propriété observée** empiriquement ;
+- **propriété supposée ou déclarée** ;
+- **propriété dérivée** par une règle de composition.
+
+Ces statuts ne doivent jamais être confondus. Une propriété déclarée par un fournisseur n'a pas le même statut qu'un théorème démontré sur le modèle de la capacité.
+
+### 14.1 Exemple probabiliste : la stochasticité se propage, sauf justification contraire
+
+Supposons qu'une capacité (C_1) échantillonne une distribution et que son résultat soit transmis à (C_2). Si le résultat de cet échantillonnage peut influencer le résultat observable de la composition, l'ensemble composé est lui-même stochastique. Il serait incorrect de qualifier l'ensemble de déterministe au seul motif que (C_2), prise isolément, est une fonction déterministe.
+
+Mais il faut formuler précisément la règle : la présence d'un calcul probabiliste en amont ne suffit pas toujours à rendre la sortie finale observable non déterministe. Si (C_2) efface toute différence entre les résultats possibles, ou si la sortie aléatoire est ignorée, la composition peut être déterministe du point de vue de son interface observable. La stochasticité interne demeure néanmoins une propriété de l'exécution, potentiellement pertinente pour les coûts, les traces, les effets ou la reproductibilité.
+
+Il faut donc distinguer au moins :
+- stochasticité interne ;
+- stochasticité des sorties exposées ;
+- stochasticité des effets externes ;
+- reproductibilité conditionnelle à une graine, un état et un environnement ;
+- distribution des résultats, lorsqu'elle est caractérisable.
+
+La règle de propagation doit être sensible à la structure de câblage et à l'observabilité, et non se contenter d'un OU logique simpliste sur les étiquettes des composants.
+
+### 14.2 Familles de propriétés à propager
+
+Le tableau suivant constitue un premier inventaire de domaines de propriétés. Il ne prétend pas être exhaustif.
+
+| Domaine | Exemples de propriétés | Question de propagation |
+|---|---|---|
+| Déterminisme | déterministe, non déterministe, probabiliste | Les choix internes influencent-ils les sorties ou effets observables ? |
+| Totalité et terminaison | total, partiel, termine, peut diverger | Une étape peut-elle empêcher l'achèvement de l'ensemble ? |
+| Échec | exceptions, erreurs, timeout, résultat partiel | L'échec est-il transmis, transformé, compensé ou traité ? |
+| Effets | lecture, écriture, réseau, notification, interaction humaine | Quels effets deviennent possibles au niveau de l'ensemble ? |
+| État | pur, avec état local, état partagé, session | L'état est-il introduit, partagé ou isolé par la composition ? |
+| Ressources | temps, mémoire, énergie, quota, coût monétaire | Comment les bornes et consommations se combinent-elles ? |
+| Concurrence | séquentiel, parallèle, concurrent, ordonné | Les propriétés dépendent-elles de l'entrelacement ? |
+| Idempotence | idempotent, non idempotent, idempotence conditionnelle | Un rejeu de la composition répète-t-il des effets ? |
+| Réversibilité | réversible, compensable, irréversible | Peut-on annuler ou compenser l'ensemble ? |
+| Sécurité | confidentialité, intégrité, provenance, isolation | Quelles propriétés sont préservées ou compromises par les flux ? |
+| Autorisation | droits requis, délégation, portée, expiration | L'ensemble respecte-t-il les droits de toutes les étapes ? |
+| Fiabilité | disponibilité, tolérance aux pannes, reprise | Quelles garanties résultent de l'enchaînement ? |
+| Qualité des résultats | précision, rappel, erreur, calibration | Comment les qualités locales influencent-elles la qualité composée ? |
+| Provenance | sources, transformations, versions, lignage | Peut-on reconstruire l'origine d'un résultat final ? |
+| Épistémique | calculé, estimé, prédit, observé, prouvé | Quel statut le résultat final peut-il légitimement revendiquer ? |
+| Temporalité | latence, échéance, ordre, fraîcheur | Quelles garanties temporelles subsistent ? |
+| Dépendances | versions, services, environnements, données | Quelles dépendances sont héritées ou introduites ? |
+
+### 14.3 Premières règles candidates — à formaliser et à tester
+
+Ces règles sont des intuitions structurantes, non encore des théorèmes.
+
+**Déterminisme.** Pour une composition séquentielle (C_2 \circ C_1), si (C_1) est déterministe et (C_2) est déterministe, et si leur environnement et leurs entrées sont fixés, la composition fonctionnelle est déterministe. Si (C_1) est probabiliste, la composition est généralement probabiliste dès lors que cette variation peut atteindre une sortie ou un effet observable. Un composant déterministe en aval ne supprime pas automatiquement l'aléa amont.
+
+**Effets.** Pour une composition simple sans gestionnaire ni compensation, les effets possibles de l'ensemble incluent les effets possibles de chaque étape. Un handler peut intercepter ou transformer certains effets ; une compensation peut contrebalancer un effet sans rendre l'exécution originelle pure ni effacer son historique. La composition ne doit donc pas déclarer « sans effet » un assemblage qui a effectivement écrit, communiqué ou sollicité une intervention.
+
+**Échec.** Si une étape peut échouer et que cet échec n'est ni capturé ni compensé, la composition peut échouer. Un mécanisme de reprise peut modifier la probabilité ou la classe d'échec, mais ajoute lui-même des comportements et des hypothèses (rejouabilité, idempotence, disponibilité).
+
+**État.** La composition avec une étape stateful est stateful si cet état peut influencer les sorties, les effets ou les exécutions ultérieures observables. L'isolation ou l'encapsulation peuvent limiter la portée de l'état, pas nécessairement supprimer son existence.
+
+**Idempotence.** L'idempotence de chaque étape ne suffit pas toujours à garantir l'idempotence de l'ensemble si les étapes interagissent avec un état partagé ou si les répétitions modifient l'ordre, les identifiants ou les effets. Inversement, une composition peut parfois être idempotente alors qu'un composant interne ne l'est pas, si ses effets sont neutralisés ou masqués dans le contexte considéré. Il faut définir le niveau d'observation et le contexte.
+
+**Coût et temps.** Pour une chaîne séquentielle, des bornes supérieures de temps et de coût peuvent souvent être additionnées si les hypothèses d'indépendance et de mesure sont explicites. En parallèle, la latence peut dépendre du maximum des branches, tandis que le coût total peut rester additif. Les retries, les attentes humaines et les appels distants modifient ces calculs.
+
+**Qualité probabiliste.** Les taux d'erreur, précisions ou confiances ne se composent pas par une simple addition ou multiplication sans hypothèses sur les distributions, dépendances, populations et conditions d'évaluation. La dépendance entre erreurs est particulièrement importante : deux modèles ayant chacun une bonne précision peuvent échouer simultanément sur les mêmes cas.
+
+**Sécurité et confidentialité.** Une composition peut élargir le périmètre d'accès ou de divulgation. La propriété « données confidentielles » n'est pas automatiquement préservée par le branchement vers un service externe. Les flux de données et les effets doivent être analysés de bout en bout, avec les transformations et les frontières de confiance.
+
+### 14.4 Propriétés monotones, non monotones et conditionnelles
+
+Il serait dangereux de définir une seule règle universelle de propagation. Certaines propriétés se combinent par union conservative (par exemple les catégories d'effets possibles dans un modèle simple). D'autres exigent un calcul numérique ou probabiliste. D'autres encore sont sensibles à la structure et peuvent être masquées, amplifiées ou transformées.
+
+Il faut donc classer les propriétés selon leur comportement sous composition :
+- **monotones/conservatives** : l'assemblage accumule des possibilités ou des dépendances ;
+- **conjonctives** : une garantie globale exige que chaque étape respecte une condition ;
+- **quantitatives** : les valeurs se combinent selon une loi propre au modèle ;
+- **structurelles** : la propagation dépend du graphe, du parallélisme, des branchements ou de l'observabilité ;
+- **conditionnelles** : la propriété est valable seulement sous des hypothèses explicites ;
+- **non composables en l'état** : aucune conclusion fiable n'est possible avec les informations disponibles.
+
+Un résultat « inconnu » ne doit pas être assimilé à « absent ». Si un composant ne documente pas ses effets réseau, la composition ne peut pas conclure qu'elle n'en a aucun.
+
+### 14.5 Connexion à l'interprétation abstraite
+
+Les travaux de Cousot & Cousot sur l'interprétation abstraite offrent ici un lien théorique particulièrement pertinent. On peut représenter les comportements concrets d'une capacité dans un domaine sémantique riche, puis les approximer dans un domaine abstrait de propriétés plus maniable.
+
+Par exemple, au lieu de connaître toutes les traces d'exécution, on peut calculer un résumé abstrait : « peut effectuer une écriture réseau », « peut échouer », « sortie probabiliste », « consomme au plus telle ressource sous telles hypothèses ». Une composition abstraite doit être **sonore** : elle ne doit pas omettre un comportement possible du système concret. Elle peut être imprécise, mais pas faussement rassurante.
+
+Cela ouvre un axe formel central :
+1. définir une sémantique concrète, au moins pour un petit langage de capacités ;
+2. définir des domaines abstraits de propriétés ;
+3. définir des fonctions d'abstraction et de concrétisation ;
+4. définir les transferts abstraits correspondant aux opérateurs de composition ;
+5. établir la correction/sûreté de ces transferts ;
+6. mesurer leur précision sur des exemples et contre-exemples.
+
+Il n'est pas nécessaire de choisir un unique domaine abstrait. La déterminisation, les effets, les ressources, les protocoles et les garanties de confidentialité peuvent demander des domaines différents, reliés par des analyses produit ou des échanges d'information.
+
+### 14.6 Ce que cela change dans le choix du formalisme
+
+Les diagrammes de câblage restent un candidat pour la syntaxe. Mais la question de recherche ne s'arrête plus à « quels diagrammes peut-on composer ? ». Elle devient :
+
+- quelle sémantique attribuer à chaque boîte et à chaque port ?
+- comment interpréter un diagramme comme une opération sur les comportements ?
+- quels invariants sont préservés par chaque opérateur de composition ?
+- quelles propriétés se propagent nécessairement ?
+- quelles propriétés sont perdues, affaiblies ou rendues indécidables ?
+- quelle information minimale faut-il ajouter aux contrats pour rendre le transfert calculable ?
+- comment signaler qu'une propriété est inconnue plutôt que fausse ou absente ?
+
+L'interprétation abstraite devient ici un candidat aussi central que la théorie des effets : elle fournit un cadre pour raisonner sur la propagation sûre de propriétés, au-delà d'une simple liste d'annotations.
+
+### 14.7 Expériences minimales à réaliser
+
+Construire un petit langage de capacités avec :
+- une fonction pure déterministe ;
+- un échantillonneur probabiliste ;
+- une opération pouvant échouer ;
+- une lecture et une écriture d'état ;
+- un appel réseau ;
+- un branchement conditionnel ;
+- une composition parallèle ;
+- un handler d'exception ;
+- un adaptateur qui transforme ou masque une sortie.
+
+Puis vérifier sur des cas exécutables et des modèles formels :
+1. les règles de propagation prédisent-elles correctement le caractère déterministe ou probabiliste des sorties observables ?
+2. les effets possibles sont-ils correctement accumulés, interceptés ou transformés ?
+3. les échecs peuvent-ils être masqués, repris ou compensés sans être oubliés ?
+4. les propriétés d'état, d'idempotence et de réversibilité sont-elles calculées correctement ?
+5. les bornes de temps et de ressources sont-elles valides sous séquentialité et parallélisme ?
+6. les analyses abstraites restent-elles sûres en présence d'informations incomplètes ?
+
+**Le critère fondamental est la correction du transfert :** aucune propriété dérivée ne doit être plus forte que ce que justifient les contrats, les hypothèses et la sémantique des composants.
+
+---
+
+## 15. Réorientation explicite de la colonne vertébrale
+
+La thèse initiale doit être précisée ainsi :
+
+**MACLE étudie la composition de capacités computationnelles et la dérivation des propriétés des systèmes composés à partir des propriétés de leurs constituants et de leur structure d'interconnexion.**
+
+La syntaxe de composition (diagrammes de câblage, opérades, catégories monoïdales) est un premier problème. La sémantique des capacités et les lois de propagation constituent le cœur scientifique. L'interprétation abstraite fournit une piste particulièrement prometteuse pour calculer des résumés sûrs de propriétés. Les théories des effets, les modèles probabilistes, les contrats comportementaux et les modèles de ressources apportent des sémantiques spécialisées.
+
+La question directrice devient :
+
+> Étant donné des capacités dont on connaît partiellement les comportements et propriétés, et une composition qui les relie, quelles propriétés peut-on déduire du système composé, avec quelles garanties de correction, quelles hypothèses, quelles pertes d'information et quels cas d'indétermination ?
+
+C'est cette question — et non une simple taxonomie des composants ni un langage graphique de workflows — qui doit guider les prochains travaux.
