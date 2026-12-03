@@ -418,7 +418,7 @@ The two documents should evolve together. Software-specific metadata and assuran
 
 ### 4.6 Distinguish cooperation, coordination, collaboration, and mutualisation
 
-These words are used differently across disciplines and jurisdictions. MACLE should not assume one universally accepted legal or sociological definition. It should nevertheless distinguish the operational patterns that the words often point to:
+These words are used differently across disciplines and jurisdictions. A systematic review of management literature found substantial definitional overlap and cautioned against assuming that cooperation, coordination, and collaboration have stable, universally agreed meanings. MACLE should therefore treat the table below as an operational vocabulary proposal, preserve the source framework when importing a classification, and describe observable features (joint goals, interdependence, pooled resources, decision rights, autonomy, and lifecycle stage) rather than relying on labels alone. See [McNamara (2012)](https://doi.org/10.1080/01900692.2012.655527) and [Castañer & Oliveira (2020)](https://doi.org/10.1177/0149206320901565). It should nevertheless distinguish the operational patterns that the words often point to:
 
 | Pattern | Minimum relationship | What participants retain | Typical shared object |
 |---|---|---|---|
@@ -445,7 +445,7 @@ A shared resource can be:
 - **club-like:** access is restricted to members, while use may be largely non-rival until congestion occurs;
 - **common-pool:** exclusion is difficult or costly and use is subtractable, creating collective-action and overuse risks.
 
-This is an analytical economic classification, not a rights or governance classification. A common-pool resource may be privately owned, publicly owned, or collectively governed; a public resource may still be congestible or costly to maintain.
+This is an analytical economic classification, not a rights or governance classification. A common-pool resource may be privately owned, publicly owned, or collectively governed; a public resource may still be congestible or costly to maintain. The standard two-axis framing (rivalry/subtractability and excludability) is summarized in the [Stanford Encyclopedia of Philosophy entry on public goods](https://plato.stanford.edu/entries/public-goods/index.html) and is discussed for data governance by [Data as an economic good, data as a commons, and data governance](https://doi.org/10.1080/17579961.2023.2265270).
 
 MACLE should separately capture:
 - scarcity and capacity constraints;
@@ -468,6 +468,16 @@ Not all mutualisation is centralized or funded through a common budget. Some arr
 - credit-based or contribution-based allocation;
 - solidarity pools, where contributions and benefits are deliberately not equivalent for each participant.
 
-A MACLE description should not assume that one hour of every kind of work has the same value, that a credit is equivalent to money, or that reciprocity is always immediate or exactly balanced. Record the accounting unit, valuation rule, expiry, transferability, negative balances, governance, dispute handling, and any legal/tax implications that apply. These are governance choices, not implementation details.
+A MACLE description should not assume that one hour of every kind of work has the same value, that a credit is equivalent to money, or that reciprocity is always immediate or exactly balanced. Time banking is often a form of generalized rather than bilateral exchange: a member contributes a service, receives a time credit, and may redeem it with another member. See [Whitham & Clarke (2016)](https://doi.org/10.1111/soc4.12343) and [Seyfang (2002)](https://doi.org/10.15133/j.ijccr.2002.002). Record the accounting unit, valuation rule, expiry, transferability, negative balances, governance, dispute handling, and any legal/tax implications that apply. These are governance choices, not implementation details.
 
 The same principle applies to knowledge sharing: some knowledge is explicit and can be copied; some is tacit and depends on interaction, mentoring, practice, and trust. A catalogue can make expertise discoverable, but it cannot assume that metadata transfers the expertise itself.
+
+
+### Additional references for sharing forms and resource economics
+
+- McNamara, M. (2012), [Starting to Untangle the Web of Cooperation, Coordination, and Collaboration](https://doi.org/10.1080/01900692.2012.655527), *International Journal of Public Administration*, 35(6), 389–401.
+- Castañer, X. and Oliveira, N. (2020), [Collaboration, Coordination, and Cooperation Among Organizations: Establishing the Distinctive Meanings of These Terms Through a Systematic Literature Review](https://doi.org/10.1177/0149206320901565), *Journal of Management*.
+- [Public Goods](https://plato.stanford.edu/entries/public-goods/index.html), Stanford Encyclopedia of Philosophy; explains rivalry and excludability as distinct dimensions.
+- [Data as an economic good, data as a commons, and data governance](https://doi.org/10.1080/17579961.2023.2265270), discussion of the economic classification of goods and data governance.
+- Whitham, M. M. and Clarke, H. (2016), [Getting is Giving: Time Banking as Formalized Generalized Exchange](https://doi.org/10.1111/soc4.12343).
+- Seyfang, G. (2002), [Tackling social exclusion with community currencies: learning from LETS to Time Banks](https://doi.org/10.15133/j.ijccr.2002.002).
