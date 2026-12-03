@@ -1058,3 +1058,75 @@ Les ressources de cette catégorie sont des documentations de produits ou de pla
 ### 24.6 Limites de récupération des références historiques
 
 Cette bibliographie rassemble les références que nous avons pu identifier à partir des échanges et des notices primaires accessibles. Elle ne prétend pas reconstituer mot pour mot chaque lien affiché dans les réponses antérieures si ces liens ne sont plus présents dans l'historique récupérable. Les pistes pour lesquelles le titre ou la notice n'a pas pu être établi restent signalées comme telles plutôt que remplacées par une source seulement ressemblante.
+
+
+---
+
+## 25. Bibliographie prioritaire et programme de lecture
+
+Cette sélection de dix-huit références constitue la première bibliothèque scientifique de travail de MACLE. Elle reprend la sélection proposée dans nos échanges, en la complétant par les métadonnées bibliographiques, les dates de publication et des liens stables. Elle est prioritaire pour la lecture, mais ne constitue pas une liste fermée : les autres références des sections précédentes restent utiles comme prolongements.
+
+Les liens fournis par l'utilisateur ont été conservés lorsqu'ils pointaient vers la bonne ressource. Lorsqu'un lien était ambigu ou renvoyait vers une version indirecte, il est remplacé ou complété par l'archive primaire, le DOI ou la notice éditoriale.
+
+### A. Fondements catégoriques
+
+1. **Eugenio Moggi (1991), “Notions of Computation and Monads”.** *Information and Computation*, 93(1), juillet 1991, p. 55–92. DOI : [10.1016/0890-5401(91)90052-4](https://doi.org/10.1016/0890-5401(91)90052-4). [Article original, ScienceDirect](https://www.sciencedirect.com/science/article/pii/0890540191900524). Point de départ pour comprendre comment les notions de calcul et leurs effets peuvent être décrits sémantiquement au moyen de monades.
+
+2. **Gordon Plotkin & John Power (2003), “Algebraic Operations and Generic Effects”.** *Applied Categorical Structures*, 11, p. 69–94. DOI : [10.1023/A:1023064908962](https://doi.org/10.1023/A:1023064908962). [Notice bibliographique](https://researchportal.bath.ac.uk/en/publications/algebraic-operations-and-generic-effects/). À lire pour comprendre la formalisation algébrique des opérations et des effets computationnels. Il s'agit bien d'un article de 2003 ; ne pas le confondre avec leur article “Notions of Computation Determine Monads” (2002).
+
+3. **David I. Spivak (2012), “Functorial Data Migration”.** *Information and Computation*, 217, août 2012, p. 31–51. DOI : [10.1016/j.ic.2012.05.001](https://doi.org/10.1016/j.ic.2012.05.001). [Article original, ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0890540112001010). Montre comment des schémas de données et leurs instances peuvent être décrits catégoriquement, et comment les changements de schéma induisent des migrations de données.
+
+4. **Patrick Schultz & Ryan Wisnesky (2017), “Algebraic Data Integration”.** *Journal of Functional Programming*, 27, article e24. Publication en ligne : 2 novembre 2017. DOI : [10.1017/S0956796817000168](https://doi.org/10.1017/S0956796817000168). [Article original, Cambridge University Press](https://www.cambridge.org/core/journals/journal-of-functional-programming/article/algebraic-data-integration/AC36B1C39D4C76A18CB54F75B0D26796). À lire en complément de Spivak sur l'intégration et la migration algébriques des données. Les auteurs sont bien Schultz et Wisnesky.
+
+5. **David I. Spivak (2013), “The Operad of Wiring Diagrams: Formalizing a Graphical Language for Databases, Recursion, and Plug-and-Play Circuits”.** Prépublication arXiv:1305.0297, déposée le 1er mai 2013. DOI de l'archive : [10.48550/arXiv.1305.0297](https://doi.org/10.48550/arXiv.1305.0297). [Texte original sur arXiv](https://arxiv.org/abs/1305.0297). Le lien PDF parfois partagé sous le nom de Baez est une ressource indirecte ; l'identifiant arXiv est la référence stable de ce travail de Spivak. Cette source est centrale pour penser les compositions hiérarchiques de composants, les interfaces et les systèmes « plug-and-play ».
+
+### B. Probabilité et information
+
+6. **Tobias Fritz (2019/2020), “A Synthetic Approach to Markov Kernels, Conditional Independence and Theorems on Sufficient Statistics”.** Prépublication arXiv:1908.07021 déposée le 19 août 2019 ; publication dans *Advances in Mathematics*, 370, article 107239, le 26 août 2020. DOI : [10.1016/j.aim.2020.107239](https://doi.org/10.1016/j.aim.2020.107239). [Prépublication arXiv](https://arxiv.org/abs/1908.07021) · [Article original, ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0001870820302656). Texte fondateur pour aborder les noyaux de Markov, l'indépendance conditionnelle et les statistiques suffisantes dans un cadre catégorique.
+
+7. **Tobias Fritz & Andreas Klingler (2023), “The d-Separation Criterion in Categorical Probability”.** *Journal of Machine Learning Research*, 24, no. 46, p. 1–49. Prépublication arXiv déposée le 12 juillet 2022 ; article publié en janvier 2023. [Article JMLR](https://jmlr.org/papers/v24/22-0916.html) · [PDF](https://www.jmlr.org/papers/volume24/22-0916/22-0916.pdf) · [Prépublication arXiv](https://arxiv.org/abs/2207.05740). Étudie la séparation en d dans les probabilités catégoriques et étend le résultat à des réseaux déterministes et possibilistes, au-delà des seuls modèles probabilistes classiques.
+
+8. **Paolo Perrone (2023 en ligne / 2024 volume), “Markov Categories and Entropy”.** *IEEE Transactions on Information Theory*, 70(3), mars 2024, p. 1671–1692. Publication IEEE en ligne le 31 octobre 2023. DOI : [10.1109/TIT.2023.3328825](https://doi.org/10.1109/TIT.2023.3328825). [Article IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/10302372) · [Prépublication arXiv:2212.11719](https://arxiv.org/abs/2212.11719) · [Manuscrit auteur, Université d'Oxford](https://ora.ox.ac.uk/objects/uuid:43c0f453-213c-4cc6-95fb-90c002d172ac). Relie catégories de Markov, entropie, information mutuelle et inégalités de traitement des données. La prépublication date de décembre 2022 ; le volume de revue est daté de 2024.
+
+9. **Yiyang Jia, Guohong Peng, Zheng Yang & Tianhao Chen (2025), “Category-Theoretical and Topos-Theoretical Frameworks in Machine Learning: A Survey”.** *Axioms*, 14(3), article 204. Publication : 10 mars 2025. DOI : [10.3390/axioms14030204](https://doi.org/10.3390/axioms14030204). [Article intégral, MDPI](https://www.mdpi.com/2075-1680/14/3/204) · [Prépublication arXiv:2408.14014](https://arxiv.org/abs/2408.14014). Revue de synthèse sur les approches catégoriques et topos-théoriques de l'apprentissage automatique : apprentissage par gradient, probabilités, invariance/équivalence et topoi. La prépublication initiale date du 26 août 2024 ; l'article de revue a paru en mars 2025.
+
+### C. Sémantique et interprétation des programmes
+
+10. **Patrick Cousot & Radhia Cousot (1977), “Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints”.** In *Proceedings of the 4th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages (POPL '77)*, p. 238–252. DOI : [10.1145/512950.512973](https://doi.org/10.1145/512950.512973). [Page des auteurs et article](https://www.di.ens.fr/~cousot/COUSOTpapers/POPL77.shtml). Texte fondateur de l'interprétation abstraite, utile pour comprendre les relations entre sémantique concrète, abstractions et approximation de propriétés de programmes.
+
+11. **Peter D. Mosses (2006), “Formal Semantics of Programming Languages: An Overview”.** *Electronic Notes in Theoretical Computer Science*, 148(1), 1er février 2006, p. 41–73. DOI : [10.1016/j.entcs.2005.12.012](https://doi.org/10.1016/j.entcs.2005.12.012). [Article original, ScienceDirect](https://www.sciencedirect.com/science/article/pii/S1571066106000429). Présentation des principaux cadres de sémantique formelle des langages : opérationnelle, dénotationnelle, axiomatique, SOS, MSOS, sémantique monadique, etc. À lire pour disposer d'un panorama comparatif plutôt que de confondre les différentes familles de formalisation.
+
+12. **“The Philosophy of Computer Science”.** *The Stanford Encyclopedia of Philosophy*, première publication le 20 août 2013, révision substantielle le 19 janvier 2021 ; version archivée Spring 2024. [Version stable archivée](https://plato.stanford.edu/archives/spr2024/entries/computer-science/). Cette entrée de synthèse couvre l'ontologie et l'épistémologie des systèmes computationnels, les niveaux d'abstraction, les spécifications, les programmes, l'implémentation, la vérification et le statut épistémologique de l'informatique. La page indique que le texte a été substantiellement révisé en 2021 : l'archive Spring 2024 ne signifie pas qu'il s'agit d'un nouvel article de 2024.
+
+### D. Formalisation et bibliothèque Lean
+
+13. **Clark W. Barrett, Swarat Chaudhuri, Fabrizio Montesi, Jim Grundy, Pushmeet Kohli, Leonardo de Moura, Alexandre Rademaker & Sorrachai Yingchareonthawornchai (2026), “CSLib: The Lean Computer Science Library”.** Prépublication arXiv:2602.04846, déposée le 4 février 2026. DOI de l'archive : [10.48550/arXiv.2602.04846](https://doi.org/10.48550/arXiv.2602.04846). [Publication originale, arXiv](https://arxiv.org/abs/2602.04846) · [Ressources et publications du projet](https://www.cslib.io/resources/). Présente une bibliothèque ouverte pour formaliser des théorèmes d'informatique et développer du code vérifié dans Lean.
+
+14. **Christopher Henson & Fabrizio Montesi (2026), “Computer Science as Infrastructure: The Spine of the Lean Computer Science Library (CSLib)”.** Prépublication arXiv:2602.15078, déposée le 16 février 2026 ; version révisée le 22 juillet 2026. Publication dans *Electronic Proceedings in Theoretical Computer Science*, vol. 449, actes de LSFA 2026, p. 141–148. [Prépublication arXiv](https://arxiv.org/abs/2602.15078) · [Page de la conférence LSFA 2026](https://lsfa-workshop.github.io/2026/). Présente les principes techniques et sémantiques de CSLib, notamment les interfaces réutilisables de systèmes de réduction et de transitions étiquetées.
+
+15. **Dépôt de développement : leanprover/cslib.** [Dépôt GitHub](https://github.com/leanprover/cslib) · [Documentation et ressources CSLib](https://www.cslib.io/resources/). Il ne s'agit pas d'une publication scientifique mais du code et de l'infrastructure de la bibliothèque étudiée dans les deux références précédentes. À examiner en parallèle des articles, en distinguant les affirmations publiées, l'état effectif du code et les évolutions du dépôt.
+
+### E. Ontologies informatiques
+
+16. **James Malone, Andy Brown, Allyson L. Lister, Jon Ison, Duncan Hull, Helen Parkinson & Robert Stevens (2014), “The Software Ontology (SWO): A Resource for Reproducibility in Biomedical Data Analysis, Curation and Digital Preservation”.** *Journal of Biomedical Semantics*, 5, article 25. Publication en ligne : 2 juin 2014. DOI : [10.1186/2041-1480-5-25](https://doi.org/10.1186/2041-1480-5-25). [Texte intégral PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC4098953/) · [Notice éditeur](https://link.springer.com/article/10.1186/2041-1480-5-25) · [Ontologie SWO](https://bioportal.bioontology.org/ontologies/SWO). Décrit les logiciels et leurs propriétés dans le contexte biomédical. Pour MACLE, cette source est surtout un exemple concret d'ontologie de logiciels et de métadonnées de réutilisation ; son domaine biomédical limite sa généralisation directe.
+
+17. **Thomas Schneider & Mantas Šimkus (2020), “Ontologies and Data Management: A Brief Survey”.** *KI – Künstliche Intelligenz*, 34, p. 329–353. Publication en ligne : 13 août 2020. DOI : [10.1007/s13218-020-00686-3](https://doi.org/10.1007/s13218-020-00686-3). [Article original, Springer](https://link.springer.com/article/10.1007/s13218-020-00686-3) · [Version PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC7497697/). Synthèse sur les liens entre ontologies, accès aux données, intégration de sources hétérogènes et logiques de description.
+
+18. **Adam Pease (2026), “Ontology and Information Systems”.** *The Stanford Encyclopedia of Philosophy*, première publication le 3 janvier 2026 ; version archivée Spring 2026. Éditeurs : Edward N. Zalta & Uri Nodelman. [Version stable archivée Spring 2026](https://plato.stanford.edu/archives/spr2026/entries/ontology-is/) · [Informations bibliographiques officielles](https://plato.stanford.edu/cgi-bin/encyclopedia/archinfo.cgi?entry=ontology-is). Présentation philosophique et informatique des ontologies comme dispositifs de représentation et de partage de significations dans les systèmes d'information, couvrant notamment les engagements ontologiques, les langages logiques, l'évaluation des ontologies et leurs usages avec les modèles de langage.
+
+### Ordre de lecture suggéré
+
+Pour une première progression transversale, l'ordre de lecture conseillé est le suivant :
+
+1. **Mosses (11)** et **The Philosophy of Computer Science (12)** : établir le vocabulaire de la sémantique, des spécifications et des systèmes computationnels.
+2. **Moggi (1)** puis **Plotkin & Power (2)** : comprendre les calculs, les opérations et les effets.
+3. **Spivak (5)** : aborder directement la composition de composants et les diagrammes de câblage.
+4. **Spivak (3)** puis **Schultz & Wisnesky (4)** : étudier la structuration et la migration de données.
+5. **Fritz (6)**, **Fritz & Klingler (7)** puis **Perrone (8)** : construire une compréhension progressive des noyaux de Markov, des indépendances, des modèles causaux et de l'information.
+6. **Jia et al. (9)** : disposer d'une cartographie plus large des usages de la théorie des catégories et des topoi en apprentissage automatique.
+7. **Cousot & Cousot (10)** : approfondir les sémantiques abstraites et les approximations, sans assimiler cela à la composition fonctionnelle.
+8. **Schneider & Šimkus (17)**, **SWO (16)** puis **Pease (18)** : comparer les approches des ontologies, des systèmes d'information et des descriptions concrètes de logiciels.
+9. **CSLib (13–15)** : examiner ce qui peut être formalisé et réutilisé dans une bibliothèque Lean d'informatique.
+
+Cet ordre est une proposition de parcours, pas une dépendance logique stricte. Les références couvrent des objets mathématiques et informatiques distincts ; leur intérêt pour MACLE devra être évalué en fonction des problèmes de composition, de concrétisation, de découverte et de partage des capacités logicielles.
+
