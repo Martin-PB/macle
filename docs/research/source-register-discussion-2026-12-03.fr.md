@@ -72,6 +72,8 @@ Ces sources figurent dans la section 24 du dossier principal et ne font pas part
 
 32. **Chloé Santoro — profil et publications du laboratoire Logiques de l’Agir (Université Marie et Louis Pasteur).** [Page institutionnelle et bibliographie](https://logiquesagir.umlp.fr/chloe-santoro/). Cette page donne accès à plusieurs publications et communications, notamment sur la Convention citoyenne sur la fin de vie, la coopération inter-statutaire, la délibération et l'intelligence collective. C'est un index de travaux, et non une publication unique.
 
+**Note de cohérence avec le dossier principal :** la réserve formulée en section 23.7 du dossier principal (« titre exact, statut de publication et lien stable restent à retrouver ») est désormais dépassée pour les deux ressources du Collège de France : leurs titres, dates et pages officielles sont explicités en section 24.3. La page du laboratoire Logiques de l’Agir fournit en outre une bibliographie institutionnelle plus large. Il faudra harmoniser cette ancienne réserve lors d'une révision éditoriale du dossier principal.
+
 ## 5. IA générative et recomposition du conseil
 
 33. **Matthias Tuczek, Kenan Degirmenci, Michael H. Breitner, Kevin C. Desouza & Richard T. Watson (2026), “Where Automation Meets Augmentation: Balancing the Double-Edged Role of Generative AI in Management Consulting”.** *Business & Information Systems Engineering*. Publication en ligne : 5 mars 2026. DOI : [10.1007/s12599-026-00992-4](https://doi.org/10.1007/s12599-026-00992-4). [Article Springer](https://link.springer.com/article/10.1007/s12599-026-00992-4).
