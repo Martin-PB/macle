@@ -317,9 +317,9 @@ Intérêt MACLE :
 
 Il faudra préciser les limites : une catégorie de Markov n'est pas une ontologie générale des opérations logicielles et ne couvre pas à elle seule les effets, ressources et interactions opérationnelles.
 
-### 6.6 Coalgebres, systèmes de transitions et sémantique opérationnelle
+### 6.6 Coalgèbres, systèmes de transitions et sémantique opérationnelle
 
-Étudier les systèmes de transitions étiquetées, les coalgebres, les traces et la bisimulation.
+Étudier les systèmes de transitions étiquetées, les coalgèbres, les traces et la bisimulation.
 
 Intérêt :
 - décrire les comportements dans le temps ;
@@ -771,7 +771,7 @@ Pour chaque cas, documenter :
 - Étudier catégories monoïdales et opérades.
 - Étudier monades et théories algébriques des effets.
 - Étudier catégories de Markov.
-- Étudier coalgebres, transitions, traces et bisimulation.
+- Étudier coalgèbres, transitions, traces et bisimulation.
 - Étudier treillis et interprétation abstraite.
 - Étudier les structures de schémas et migrations de données.
 - Établir une matrice des domaines de validité et limites.
@@ -924,7 +924,7 @@ Les références ci-dessous constituent un point de départ. Elles devront être
 
 La question centrale pour MACLE n'est pas seulement de savoir comment exécuter des opérations informatiques. Elle est de comprendre comment des opérations hétérogènes deviennent des capacités composables, comment ces capacités peuvent être mobilisées pour concrétiser des pratiques professionnelles, et comment les compositions ainsi obtenues peuvent circuler entre personnes et organisations comme des savoir-faire partageables.
 
-La théorie des catégories, les monades, les opérades, les catégories de Markov, les coalgebres et les treillis offrent des outils potentiellement complémentaires pour comprendre différents aspects de ce problème. CSLib et Lean peuvent aider à préciser certains concepts et à formaliser des propriétés. Les théories des pratiques, des espaces conceptuels, des communs et de la transindividuation apportent d'autres dimensions indispensables.
+La théorie des catégories, les monades, les opérades, les catégories de Markov, les coalgèbres et les treillis offrent des outils potentiellement complémentaires pour comprendre différents aspects de ce problème. CSLib et Lean peuvent aider à préciser certains concepts et à formaliser des propriétés. Les théories des pratiques, des espaces conceptuels, des communs et de la transindividuation apportent d'autres dimensions indispensables.
 
 L'objectif n'est donc pas de trouver une taxonomie abstraite qui résoudrait tout, mais de construire progressivement un langage commun et un métamodèle suffisamment rigoureux pour permettre la découverte, l'assemblage, l'adaptation et le partage de capacités logicielles au service du travail réel.
 
