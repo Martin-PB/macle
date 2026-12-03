@@ -294,6 +294,76 @@ MACLE should represent composition obligations explicitly:
 
 Assume-guarantee reasoning, behavioral types, refinement, and compositional verification are candidates for the formal foundation. The exact method should be selected per property and system model.
 
+### 6.4 Shared assets are heterogeneous: assurance must fit the object
+
+MACLE should not treat every shared asset as if it were an executable software library, nor impose one universal proof requirement. The sharing model may cover objects at several levels and of different natures:
+
+- source packages, libraries, binaries, plugins, and services;
+- reusable components, subsystems, and complete software products;
+- compositions, architectures, deployment configurations, and infrastructure definitions;
+- workflows, pipelines, orchestration recipes, and automation sequences;
+- methods, methodologies, procedures, and operational playbooks;
+- business processes, domain practices, decision models, and organizational approaches;
+- templates, schemas, ontologies, rulesets, datasets, and other knowledge assets.
+
+These objects have different semantics and different possible forms of assurance. A cryptographic implementation may warrant formal properties and machine-checked proofs. A workflow may be assessed through execution traces, failure-injection tests, and operational evidence. A business methodology may be supported by empirical studies, documented case histories, expert review, and explicit limits on the populations and contexts in which it was evaluated. A conceptual model may be assessed for consistency, coverage, traceability, and agreement with domain stakeholders.
+
+The absence of a formal proof is therefore not, by itself, a defect in a shared asset. Conversely, an asset must not be presented as formally verified merely because some other kind of evidence exists. MACLE should identify the applicable assurance methods for the asset's nature and intended use, and make the absence of expected evidence visible.
+
+### 6.5 Explicit assurance coverage, not a single badge or score
+
+For every shared asset, MACLE should expose an **assurance coverage profile**. This profile should make clear, at minimum:
+
+1. **What is being assessed:** the asset, its exact version or revision, constituent parts, configuration, and dependencies.
+2. **Which claims are made:** functional, behavioral, safety, security, privacy, reliability, performance, legal, operational, methodological, or other claims.
+3. **Which claims have supporting evidence:** with links to the evidence and its provenance.
+4. **What kind of evidence supports each claim:** documentation, expert review, empirical study, tests, audits, static analysis, model checking, formal proof, certification, field observations, or other method.
+5. **What the evidence actually covers:** properties, scenarios, inputs, interfaces, states, workflows, populations, threat classes, platforms, and operating conditions.
+6. **What is not covered:** explicit exclusions, untested paths, unmodeled threats, unverified dependencies, assumptions, and known limitations.
+7. **How strong and current the evidence is:** method, independence where relevant, reproducibility, date, tool/version, artifact identity, and status.
+8. **What remains uncertain or disputed:** missing evidence, conflicting results, stale reports, unverified claims, and unresolved assumptions.
+
+Coverage should be represented claim by claim, not compressed into an unexplained global label. A summary indicator may help navigation, but it must link to the underlying coverage map and must not hide critical gaps. “No evidence supplied” is different from “evidence considered and found insufficient”, and both differ from “property assessed and failed”.
+
+A useful presentation is a matrix of **claims × evidence × scope × status**, with separate indicators for:
+- supported within the stated scope;
+- partially supported;
+- tested or assessed only in specified scenarios;
+- contradicted or failed;
+- not assessed;
+- unknown or evidence unavailable;
+- stale or superseded.
+
+The matrix must not imply that different evidence methods are interchangeable or linearly ranked. A proof may be strong for a precise formal property while saying nothing about usability, operational security, or the correctness of the formal model. An empirical study may be more relevant than a proof for a claim about a human-centered methodology. The relevant question is whether the evidence is appropriate to the claim and context.
+
+### 6.6 Reuse decisions are relative to the consumer's context and threat model
+
+A shared asset's assurance profile describes evidence in its declared context; it does not decide whether every consumer should accept the asset.
+
+A consumer may have a different:
+- threat model, adversary capability, attack surface, or trust boundary;
+- safety or security objective and consequence of failure;
+- legal, regulatory, contractual, or organizational obligation;
+- deployment environment, platform, configuration, and operational control;
+- tolerance for residual risk and uncertainty;
+- required assurance level or independence of assessment.
+
+MACLE should therefore distinguish **publisher-provided assurance** from **consumer acceptance**. The publisher describes the asset, its intended context, assumptions, claims, evidence, and known limitations. The consumer describes its own requirements and context, then evaluates whether the published coverage is sufficient and applicable.
+
+A component may be acceptable to one consumer and unacceptable to another without either assessment being irrational. For example, a library whose evidence covers accidental faults and a limited attacker model may be suitable for a low-consequence internal tool but unacceptable for a system exposed to a capable adversary or protecting high-value assets.
+
+The consumer must be able to reject reuse and choose to build an alternative, strengthen the component, isolate it, wrap it, or combine it with additional controls. MACLE should support that decision with an explicit gap analysis: which required claims are uncovered, which assumptions do not hold, which threats are outside the evidence, and what additional work would be needed to close the gap.
+
+A stricter consumer implementation may later be shared as a new asset or derivative. Its description should identify its lineage and differences from the upstream asset, the additional requirements it addresses, the changes made, and the new evidence obtained. It must not inherit upstream claims indiscriminately: each inherited claim should be mapped to the derivative and marked as preserved, conditionally preserved, revalidated, invalidated, or unknown.
+
+This creates a virtuous cycle of shared improvement. One participant can contribute a broadly useful asset; another can harden it for a stricter context; a third can reuse the hardened derivative where its requirements match. MACLE should preserve provenance and credit while allowing independent consumers to make different acceptance decisions.
+
+### 6.7 Sharing is not certification or universal endorsement
+
+Publication in a MACLE-compatible catalogue must not be interpreted as MACLE certification, a guarantee of quality, or a recommendation for every use. The catalogue should expose the publisher's assertions and the evidence available, along with independent assessments where present. It should distinguish self-declared metadata from independently verified results and from machine-checkable proof artifacts.
+
+The act of sharing should not require an asset to meet one universal assurance threshold. Instead, it should require honest, structured disclosure of identity, intended use, known limitations, evidence, and coverage to the extent available. Consumers then apply their own acceptance criteria. Separate curated profiles or assurance policies may be defined for particular domains, but they must be explicit about their scope and authority.
+
 ## 7. Environmental objective: reduce avoidable work, measure the real effect
 
 The environmental argument is important, but must be made carefully.
