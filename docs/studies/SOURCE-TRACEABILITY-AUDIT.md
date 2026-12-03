@@ -64,3 +64,10 @@ This cadence is proposed, not adopted policy.
 ## 6. No decision made
 
 This audit does not establish that a platform capability works in MACLE, select a provider, or adopt a release version. Empirical verification remains separate and is tracked by issue #5.
+
+
+## 7. Additional discovery and matching research (3 December 2026)
+
+The new PERCOLATION-AND-NEED-OFFER-MATCHING.md dossier adds 21 external URL references across research on social/economic percolation, network structure, search-and-matching economics, knowledge brokerage, folksonomies, ontology matching, and semantic service discovery. The sources were consulted for this research update on 3 December 2026. This is a research bibliography, not a claim-level verification of every proposition or a complete bibliographic audit.
+
+The dossier deliberately distinguishes foundational works whose full bibliographic metadata still needs verification (including the original Star–Griesemer boundary-object paper and the Solomon et al. social-percolation paper). Before treating these as formal reference-register entries, verify the canonical publication metadata and add stable identifiers where available. The dossier's links and access dates should be reviewed again before any implementation decision based on fast-changing service-discovery or AI-retrieval techniques.
