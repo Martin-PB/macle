@@ -2,7 +2,7 @@
 
 **Status:** Research dossier and architectural proposal; not an accepted implementation specification or technology decision.  
 **Prepared:** 2026-12-03  
-**Scope:** General software and digital components that MACLE-enabled agents may discover, qualify, compose, adapt, and reuse.  
+**Scope:** Reusable assets and collective arrangements across technical, informational, organizational, procedural, social, institutional, and physical domains; software is one important case.  
 **Primary concern:** Avoid unnecessary software reimplementation while improving reliability and reducing the lifecycle resources spent on software.
 
 ## 1. Executive summary
@@ -11,7 +11,7 @@ Generative software agents make it increasingly inexpensive to produce a new imp
 
 MACLE should help reverse this default. Before proposing a new implementation, an agent should be able to search for existing capabilities, compare them precisely with the need, inspect their constraints and evidence, and determine whether direct reuse, composition, or a small adaptation is preferable. New development remains appropriate when no acceptable candidate exists or when reuse would create greater total cost or risk.
 
-The distinctive ambition is not merely a better package search engine. It is a **capability- and assurance-aware discovery process**:
+The broader ambition is not merely a better package search engine. It is a **capability-, sharing-, and evidence-aware discovery process**. Software reuse is one important application, but the same model must also cover knowledge, methods, workflows, functions, services, infrastructure, and collectively governed resources. The kind of evidence required depends on the nature of the asset and the claim being made. The process should:
 
 1. express the need in a structured, machine-processable form;
 2. discover candidate components across registries, repositories, catalogues, and local inventories;
