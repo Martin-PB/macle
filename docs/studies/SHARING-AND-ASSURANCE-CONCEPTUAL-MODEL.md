@@ -481,3 +481,37 @@ The same principle applies to knowledge sharing: some knowledge is explicit and 
 - [Data as an economic good, data as a commons, and data governance](https://doi.org/10.1080/17579961.2023.2265270), discussion of the economic classification of goods and data governance.
 - Whitham, M. M. and Clarke, H. (2016), [Getting is Giving: Time Banking as Formalized Generalized Exchange](https://doi.org/10.1111/soc4.12343).
 - Seyfang, G. (2002), [Tackling social exclusion with community currencies: learning from LETS to Time Banks](https://doi.org/10.15133/j.ijccr.2002.002).
+
+
+## 18. Proposed semantic invariants
+
+The following are candidate integrity rules for a future machine-readable model. They are stronger than descriptive conventions, but remain proposals until reviewed and adopted.
+
+1. **Identity separation:** an Asset, AssetVersion, SharingOffer, SharingArrangement, Claim, Assessment, EvidenceItem, and ConsumerDecision are distinct identifiable records. One must not be used as a substitute for another.
+2. **Claim subject:** every Assessment evaluates at least one explicit Claim; every Claim identifies its subject and, where needed, the relevant version, arrangement, population, or context.
+3. **Criteria typing:** a conformity Assessment identifies specified requirements and their applicable version. An effectiveness or good-practice appraisal identifies its evaluation framework and context. A mathematical proof identifies its proposition and formal assumptions.
+4. **Evidence provenance:** every EvidenceItem used in an Assessment has an origin or an explicit declaration that its origin is unknown. Its method, date, scope, and limitations are recorded when applicable.
+5. **No unsupported inheritance:** a derivative, adaptation, or composition does not automatically inherit every Claim or Assessment attached to its source assets.
+6. **Explicit transfer status:** when evidence is reused for a derivative, each relevant claim receives a transfer status: preserved, preserved conditionally, requires revalidation, invalidated, or unknown, with rationale.
+7. **No global consumer verdict:** a ConsumerDecision is made by or for a specific consumer, against identified requirements and context. It cannot be silently promoted to universal certification.
+8. **No universal assurance scalar:** the model does not infer a single trust score from heterogeneous evidence. Any aggregate rating must identify its framework, inputs, weighting, intended use, and limitations.
+9. **Temporal validity:** claims, offers, assessments, access rights, and decisions may have validity intervals or change triggers. Expired or superseded records remain in provenance history but must not be represented as current.
+10. **Governance accountability:** a SharingArrangement identifies accountable roles for access decisions, operation, maintenance, incident handling, dispute resolution, and withdrawal, or explicitly marks them as unassigned.
+11. **Rights are not inferred from access:** the fact that an asset is visible, downloadable, or technically accessible does not imply a licence or legal right to reuse, modify, redistribute, or commercialize it.
+12. **Composite scope:** a composite Asset or service identifies its constituent assets and the new claims introduced by their interaction. Component assessments do not substitute for end-to-end assessment.
+13. **Uncertainty is explicit:** unknown, not assessed, inconclusive, contested, contradicted, expired, and revoked are distinct states; missing data must not be silently interpreted as a positive or negative result.
+14. **Context changes trigger review:** a material change to jurisdiction, population, threat model, dependencies, operating environment, method, or asset version can trigger reassessment of affected claims.
+15. **No equivalence by label:** two assets sharing the same category, maturity label, certification family, or good-practice name are not presumed equivalent without explicit comparison of their relevant properties and context.
+
+### 18.1 Candidate formalization path
+
+A staged formalization could be:
+1. define the vocabulary and definitions in a human-readable glossary;
+2. represent controlled taxonomies with SKOS where appropriate;
+3. represent identities, typed relations, provenance, and version lineage in a graph model;
+4. express structural constraints (required fields, cardinalities, permitted relation domains/ranges, mutually exclusive states) using SHACL or an equivalent validation language;
+5. reserve formal logic, temporal logic, or model checking for claims whose semantics genuinely require them;
+6. create conformance fixtures and negative examples for each adopted constraint;
+7. publish mappings to external vocabularies with explicit semantic-loss notes.
+
+Do not choose RDF, JSON-LD, SHACL, or a particular graph database solely because they can represent a graph. The format and validation technology should follow the competency questions, interoperability requirements, operational constraints, and governance needs.
