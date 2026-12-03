@@ -1007,3 +1007,54 @@ Pour chaque nouvelle source, conserver systématiquement :
 - une annotation expliquant l'intérêt potentiel pour MACLE et les limites de portée de la source.
 
 Une référence non vérifiée doit rester explicitement marquée comme telle. Une prépublication arXiv ne doit pas être présentée comme une publication évaluée par les pairs. Les métadonnées des auteurs et des titres doivent être vérifiées sur la page éditeur, l'archive institutionnelle ou le dépôt primaire avant toute citation définitive.
+
+
+---
+
+## 24. Références complémentaires issues des échanges sur les pratiques, les organisations et le travail numérique
+
+Ces références proviennent des autres volets de recherche abordés autour de MACLE : capitalisation des savoir-faire, communautés de pratique, mutualisation des expertises, transformation du conseil et environnement numérique de travail. Elles complètent les fondements informatiques des sections précédentes ; elles ne doivent pas être confondues avec les références de théorie du calcul.
+
+### 24.1 Capitalisation et partage des connaissances
+
+20. **Morten T. Hansen, Nitin Nohria & Thomas J. Tierney (1999), “What’s Your Strategy for Managing Knowledge?”.** *Harvard Business Review*, vol. 77, no. 2, mars–avril 1999, p. 106–116 et 187. [Article HBR](https://hbr.org/1999/03/whats-your-strategy-for-managing-knowledge) · [Notice PubMed](https://pubmed.ncbi.nlm.nih.gov/10387767/). Présente la distinction entre stratégies de codification (capitalisation dans des documents et bases réutilisables) et de personnalisation (transmission par relations directes entre personnes). Il s'agit d'un article de revue professionnelle, pas d'un article scientifique avec DOI.
+
+21. **Igor Pyrko, Viktor Dörfler & Colin Eden (2017), “Thinking Together: What Makes Communities of Practice Work?”.** *Human Relations*, vol. 70, no. 4, avril 2017, p. 389–409. Publication en ligne : 25 août 2016. DOI : [10.1177/0018726716661040](https://doi.org/10.1177/0018726716661040). [Notice PubMed](https://pubmed.ncbi.nlm.nih.gov/28232754/). Analyse les processus d'apprentissage et de partage du savoir tacite dans les communautés de pratique, notamment le fait de « penser ensemble » autour de problèmes partagés.
+
+### 24.2 Environnements numériques de travail
+
+22. **Elizabeth Marsh, Elvira Perez Vallejos & Alexa Spence (2022), “The Digital Workplace and Its Dark Side: An Integrative Review”.** *Computers in Human Behavior*, vol. 128, article 107118, mars 2022. DOI : [10.1016/j.chb.2021.107118](https://doi.org/10.1016/j.chb.2021.107118). [Notice ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0747563221004416). Cette revue intégrative analyse 194 études sur les effets négatifs non intentionnels des technologies du travail numérique. Elle est utile pour ne pas réduire un environnement de travail à son catalogue d'outils et prendre en compte l'expérience globale des personnes.
+
+### 24.3 Intelligence collective et délibération — Chloé Santoro
+
+Les ressources suivantes ont été mentionnées dans les échanges. Elles documentent des travaux et une intervention publique, mais ne sont pas toutes des articles scientifiques évalués par les pairs.
+
+23. **Chloé Santoro (10 décembre 2025), “Athènes : la démocratie comme institution de l’intelligence collective”.** Conférence du Prix du Collège de France pour les jeunes chercheuses et les jeunes chercheurs 2025, Collège de France, amphithéâtre Maurice Halbwachs. [Page officielle de la conférence, avec audio](https://www.college-de-france.fr/fr/agenda/grand-evenement/athenes-la-democratie-comme-institution-de-intelligence-collective/athenes-la-democratie-comme-institution-de-intelligence-collective) · [Affiche et résumé PDF](https://www.college-de-france.fr/sites/default/files/media/document/2025-11/santoro-prix-du-cdf-conference-du-10-dec-2025.pdf). Porte sur la démocratie athénienne, la délibération et les institutions comme dispositifs de production d'intelligence collective.
+
+24. **Chloé Santoro (4 novembre 2025), “En démocratie, toute forme de délégation du pouvoir est un pis-aller”.** Entretien publié par le Collège de France. [Entretien officiel et PDF](https://www.college-de-france.fr/fr/actualites/en-democratie-toute-forme-de-delegation-du-pouvoir-est-un-pis-aller). Ressource complémentaire à la conférence, sur la citoyenneté active, la délibération et les institutions qui rendent possible la formation d'un jugement collectif.
+
+25. **Chloé Santoro — page institutionnelle et liste de publications.** [Profil et publications, laboratoire Logiques de l'agir (Université Marie et Louis Pasteur)](https://logiquesagir.umlp.fr/chloe-santoro/). Cette page recense notamment ses travaux sur la Convention citoyenne sur la fin de vie, la délibération, la coopération inter-statutaire et l'intelligence collective. Elle constitue un point d'entrée institutionnel pour retrouver les publications exactes et leurs versions éditoriales.
+
+### 24.4 Intelligence artificielle générative et recomposition du travail de conseil
+
+26. **Matthias Tuczek, Kenan Degirmenci, Michael H. Breitner, Kevin C. Desouza & Richard T. Watson (2026), “Where Automation Meets Augmentation: Balancing the Double-Edged Role of Generative AI in Management Consulting”.** *Business & Information Systems Engineering*. Publication en ligne : 5 mars 2026. DOI : [10.1007/s12599-026-00992-4](https://doi.org/10.1007/s12599-026-00992-4). [Article en accès ouvert](https://link.springer.com/article/10.1007/s12599-026-00992-4) · [Notice institutionnelle](https://research.uni-hannover.de/en/publications/where-automation-meets-augmentation-balancing-the-double-edged-ro/). Étudie, à partir d'entretiens qualitatifs dans des cabinets allemands, l'ajustement entre tâches et capacités de l'IA générative, et les tensions entre automatisation, augmentation et maintien des compétences.
+
+27. **Carl Bezuidenhout, Michael Mehmet, Roba Abbas & Troy Heffernan (2026), “AI in Professional Services: Power, Perceptions and Tension”.** *Journal of Responsible Technology*, vol. 26, article 100172, juin 2026. DOI : [10.1016/j.jrt.2026.100172](https://doi.org/10.1016/j.jrt.2026.100172). [Article en accès ouvert, ScienceDirect](https://www.sciencedirect.com/science/article/pii/S2666659626000259). Étudie les discours et tensions autour de l'IA dans les professions réglementées, notamment la dissociation possible entre production d'un conseil et responsabilité professionnelle.
+
+28. **Robin Killewald, Thomas Haskamp & Jan vom Brocke, “Repositioning Consulting Value in the Age of Generative AI”.** [Notice AIS eLibrary](https://aisel.aisnet.org/misqe/vol25/iss4/5/). Étude qualitative de deux cabinets, fondée sur 41 entretiens, qui examine la manière dont l'IA générative transforme la valeur perçue du conseil. Les métadonnées de date, de volume et de pagination doivent être reprises de la notice éditoriale au moment de la citation formelle.
+
+29. **Ymane Hamuli (2026), “Generative Artificial Intelligence in Consulting Organizations: Implications for Human Expertise, Trust and Transparency”.** Mémoire de master, Louvain School of Management, UCLouvain, 2026. [Notice et dépôt institutionnel](https://hdl.handle.net/2078.2/49189). Travail universitaire fondé sur seize entretiens avec des professionnels du conseil en Belgique. À conserver comme mémoire de recherche, et non comme article de revue évalué par les pairs.
+
+### 24.5 Ressources industrielles et documentations techniques citées
+
+Les ressources de cette catégorie sont des documentations de produits ou de plateformes, pas des publications scientifiques. Elles avaient été mentionnées comme exemples de l'évolution des environnements de travail et des possibilités d'intégration :
+
+- **Microsoft Teams et Microsoft Graph** : documentation des applications Teams, intégrations et permissions/consentements — [Microsoft Learn](https://learn.microsoft.com/en-us/microsoftteams/platform/).
+- **Slack App Home et Block Kit** : documentation des surfaces d'application et interfaces interactives — [Slack API](https://api.slack.com/surfaces/app-home) et [Block Kit](https://api.slack.com/block-kit).
+- **Discord Activities** : documentation des applications embarquées dans Discord — [Discord Developer Documentation](https://discord.com/developers/docs/activities/overview).
+- **SAP et digital workplace** : piste industrielle à documenter à partir des pages produit et publications officielles SAP ; aucune référence précise n'est retenue ici sans titre stable.
+- **OWASP et service workers** : les recommandations de sécurité des service workers doivent être reliées à une page OWASP précisément identifiée avant d'être citées comme référence technique.
+
+### 24.6 Limites de récupération des références historiques
+
+Cette bibliographie rassemble les références que nous avons pu identifier à partir des échanges et des notices primaires accessibles. Elle ne prétend pas reconstituer mot pour mot chaque lien affiché dans les réponses antérieures si ces liens ne sont plus présents dans l'historique récupérable. Les pistes pour lesquelles le titre ou la notice n'a pas pu être établi restent signalées comme telles plutôt que remplacées par une source seulement ressemblante.
