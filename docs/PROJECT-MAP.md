@@ -77,6 +77,7 @@ A study recommendation is not a decision. A vendor feature is not automatically 
 - [Data protection and governance study](studies/DATA-PROTECTION-AND-GOVERNANCE.md)
 - [Adjacent tools and components study](studies/ADJACENT-TOOLS.md)
 - [Software discovery, reuse, assurance reuse, and sustainability study](studies/SOFTWARE-DISCOVERY-REUSE-AND-SUSTAINABILITY.md) (research dossier; reuse-first discovery and waste reduction are strategic proposals, not implemented capabilities)
+- [Sharing, mutualisation, and differentiated assurance conceptual model](studies/SHARING-AND-ASSURANCE-CONCEPTUAL-MODEL.md) (PROPOSED cross-domain conceptual model; assets, arrangements, claims, assessments, evidence, contexts, and consumer decisions)
 - [External source and version traceability audit](studies/SOURCE-TRACEABILITY-AUDIT.md) (PROPOSED audit)
 - [Provenance, temporal relations, and event-envelope standards study](studies/PROVENANCE-TIME-EVENT-STANDARDS.md)
 - [Open reference environments study](studies/REFERENCE-ENVIRONMENTS.md)
