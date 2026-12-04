@@ -175,5 +175,32 @@
   "assurance": {
     "status": "not-assessed",
     "statement": "A successful mapping plan is not a LeanUI validation, executable composition, compatibility verdict or proof."
-  }
+  },
+  "protocolAnalysis": [
+    {
+      "connectionId": "ui-to-sql",
+      "status": "unknown",
+      "reason": "Data types match, but one or both endpoint protocols are undeclared."
+    },
+    {
+      "connectionId": "sql-to-compute",
+      "status": "unknown",
+      "reason": "Data types match, but one or both endpoint protocols are undeclared."
+    },
+    {
+      "connectionId": "compute-to-ai",
+      "status": "unknown",
+      "reason": "Data types match, but one or both endpoint protocols are undeclared."
+    },
+    {
+      "connectionId": "ai-to-rules",
+      "status": "unknown",
+      "reason": "Data types match, but one or both endpoint protocols are undeclared."
+    },
+    {
+      "connectionId": "rules-to-ui",
+      "status": "unknown",
+      "reason": "Data types match, but one or both endpoint protocols are undeclared."
+    }
+  ]
 }
