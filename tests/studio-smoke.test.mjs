@@ -31,6 +31,17 @@ page.on("response",response=>{if(response.status()>=400)failedResponses.push(res
 try{
   await page.goto(`http://127.0.0.1:${address.port}/studio.html`);
   await page.waitForTimeout(1200);
+  const brandLayout=await page.locator(".brand").evaluate(el=>{
+    const logo=el.querySelector(".brand-logo"),label=el.querySelector(".brand-context");
+    const logoBox=logo.getBoundingClientRect(),labelBox=label.getBoundingClientRect();
+    return {direction:getComputedStyle(el).flexDirection,loaded:logo.complete&&logo.naturalWidth>0,logoBottom:logoBox.bottom,labelTop:labelBox.top,label:label.textContent.trim()};
+  });
+  assert.equal(brandLayout.direction,"column","MACLE et Studio doivent être composés verticalement");
+  assert.ok(brandLayout.loaded,"Le logo MACLE doit être chargé");
+  assert.ok(brandLayout.labelTop>=brandLayout.logoBottom-1,"Le libellé Studio doit se trouver sous le logo sans le recouvrir");
+  assert.equal(brandLayout.label,"STUDIO");
+  await page.locator(".brand").click();
+  await page.locator("#canvas .preview-component").first().waitFor();
   assert.ok(await page.locator("#canvas .preview-component").count()>0,
     "Le Studio doit afficher les composants. Canvas: "+await page.locator("#canvas").innerText()+"; page errors: "+pageErrors.join(" | ")+"; console: "+consoleErrors.join(" | ")+"; HTTP: "+failedResponses.join(" | "));
   assert.equal(await page.locator("#tree .tree-item").count(),4,"Les objets métier doivent être affichés et sélectionnables");
