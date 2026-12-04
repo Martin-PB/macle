@@ -331,7 +331,8 @@
           "id": "decision",
           "type": "decision-panel",
           "label": "Critères d'appariement",
-          "object": "expertise-need"
+          "object": "expertise-need",
+          "process": "qualify-match-need"
         },
         {
           "id": "messages",
