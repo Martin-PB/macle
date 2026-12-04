@@ -114,7 +114,7 @@ function renderInspector(){
   const box=$("#inspector");
   if(mode==="domain"){
     const o=currentObject();if(!o){box.innerHTML='<p class="empty-state">Ajoutez un objet métier.</p>';return;}
-    box.innerHTML='<div class="selection-kind"><span class="selection-icon">◇</span><span>OBJET MÉTIER</span></div>'+field("Nom affiché","label",o.label)+field("Identifiant","id",o.id)+
+    box.innerHTML='<div class="selection-kind"><span class="selection-icon">◇</span><span>OBJET MÉTIER</span></div>'+field("Nom affiché","label",o.label)+
       '<label class="inspector-field"><span>Description</span><textarea data-edit="description">'+esc(o.description)+'</textarea></label>'+
       '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Propriétés</b><button data-action="add-property" class="link-button">＋ Ajouter</button></div>'+
       o.properties.map((p,i)=>'<div class="property-inspector"><input aria-label="Nom de propriété" data-property="'+i+'" value="'+esc(p.label)+'"><select aria-label="Type de propriété" data-property-type="'+i+'">'+["string","text","number","boolean","date","datetime","email","url","enum","reference"].map(t=>'<option '+(p.type===t?"selected":"")+'>'+t+'</option>').join("")+'</select><button data-action="remove-property" data-index="'+i+'" class="remove-button" aria-label="Supprimer la propriété">×</button></div><div class="property-meta"><label><input type="checkbox" data-property-required="'+i+'" '+(p.required?"checked":"")+'> Obligatoire</label>'+(p.type==="enum"?'<input aria-label="Valeurs autorisées séparées par des virgules" data-property-values="'+i+'" value="'+esc((p.values||[]).join(", "))+'" placeholder="Valeurs séparées par des virgules">':"")+(p.type==="reference"?'<select aria-label="Objet de référence" data-property-target="'+i+'"><option value="">Objet cible…</option>'+model.domain.objects.filter(x=>x.id!==o.id).map(x=>'<option value="'+esc(x.id)+'" '+(p.targetObject===x.id?"selected":"")+'>'+esc(x.label)+'</option>').join("")+'</select>':"")+'</div>').join("")+
@@ -195,13 +195,12 @@ $("#inspector").addEventListener("change",e=>{
     const target=mode==="domain"?currentObject():mode==="process"?currentStep():currentComponent();
     if(!target)return;
     target[key]=e.target.value;
-    if(key==="id"&&mode==="domain")target.id=makeId(e.target.value);
-    if(key==="label"&&mode==="domain"){target.id=makeId(e.target.value);selectedObject=target.id;}
+    if(key==="object"&&mode==="interface")delete target.property;
     if(key==="type"&&mode==="interface"&&!["process-timeline"].includes(target.type))delete target.process;
     save();render();
   }
   const property=e.target.dataset.property;
-  if(property!==undefined){const p=currentObject().properties[Number(property)];p.label=e.target.value;p.id=makeId(e.target.value);save();render();}
+  if(property!==undefined){const p=currentObject().properties[Number(property)];p.label=e.target.value;save();render();}
   const propertyType=e.target.dataset.propertyType;
   if(propertyType!==undefined){const property=currentObject().properties[Number(propertyType)];property.type=e.target.value;if(property.type!=="enum")delete property.values;if(property.type!=="reference")delete property.targetObject;save();render();}
   const requiredProperty=e.target.dataset.propertyRequired;
