@@ -13,6 +13,7 @@
     {
       "realizationId": "ui.workspace",
       "capabilityId": "cap.query-workspace",
+      "selected": true,
       "status": "partial",
       "candidateNodeKinds": [
         "container",
@@ -42,6 +43,7 @@
     {
       "realizationId": "sql.records",
       "capabilityId": "cap.retrieve-records",
+      "selected": true,
       "status": "partial",
       "candidateNodeKinds": [
         "datasource",
@@ -68,6 +70,7 @@
     {
       "realizationId": "compute.features",
       "capabilityId": "cap.compute-features",
+      "selected": true,
       "status": "partial",
       "candidateNodeKinds": [
         "service_contract",
@@ -95,6 +98,7 @@
     {
       "realizationId": "ai.classifier",
       "capabilityId": "cap.classify",
+      "selected": true,
       "status": "partial",
       "candidateNodeKinds": [
         "service_contract",
@@ -122,6 +126,7 @@
     {
       "realizationId": "rules.policy",
       "capabilityId": "cap.apply-policy",
+      "selected": true,
       "status": "partial",
       "candidateNodeKinds": [
         "service_contract",
@@ -145,11 +150,39 @@
           "status": "requires-schema-and-port-resolution"
         }
       ]
+    },
+    {
+      "realizationId": "compute.features.remote",
+      "capabilityId": "cap.compute-features",
+      "selected": false,
+      "status": "partial",
+      "candidateNodeKinds": [
+        "service_contract",
+        "service_class",
+        "service_method"
+      ],
+      "rationale": "Service nodes can describe a callable interface and implementation shape, but not every compute runtime or resource guarantee.",
+      "ports": [
+        {
+          "portId": "records",
+          "direction": "input",
+          "macleType": "Records",
+          "leanUiPort": "unresolved",
+          "status": "requires-schema-and-port-resolution"
+        },
+        {
+          "portId": "features",
+          "direction": "output",
+          "macleType": "Features",
+          "leanUiPort": "unresolved",
+          "status": "requires-schema-and-port-resolution"
+        }
+      ]
     }
   ],
   "capabilityHandling": {
     "status": "retained-outside-projection",
-    "reason": "Capability is an abstract MACLE concept; mapping it directly to service_class or view would collapse capability and realization."
+    "reason": "Capability is an abstract MACLE concept; one capability may have several alternative realizations, and mapping it directly to service_class or view would collapse those levels."
   },
   "connectionHandling": {
     "count": 5,
