@@ -232,6 +232,8 @@ $("#canvas").addEventListener("submit",e=>{
 $("#canvas").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-component]")){e.preventDefault();selectedComponent=e.target.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
 $("#view-select").addEventListener("change",e=>{selectedView=e.target.value;selectedComponent=currentView()?.components[0]?.id||"";render();});
 $("#add-component").addEventListener("click",addComponent);
+$("#help-button").addEventListener("click",()=>$("#help-dialog").showModal());
+$("#close-help").addEventListener("click",()=>$("#help-dialog").close());
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
 $("#export-button").addEventListener("click",()=>{
   const errors=validateWorkbench(model);if(errors.length){alert(errors.join("\n"));return;}
