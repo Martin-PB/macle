@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {createRecord, validateRecord, validateRecordCollection} from "../apps/workbench/data.mjs";
+const organization = {id:"organization",label:"Organisation",properties:[{id:"name",label:"Nom",type:"string",required:true}]};
+const need = {id:"need",label:"Besoin",properties:[{id:"title",label:"Intitulé",type:"string",required:true},{id:"requester",label:"Demandeur",type:"reference",targetObject:"organization",required:true},{id:"budget",label:"Budget",type:"number"}]};
+const org = createRecord(organization,{name:"Atelier Nord"});
+assert.equal(org.errors.length,0);
+const valid = createRecord(need,{title:"Migration",requester:org.record.id,budget:"1200"},{organization:[org.record]});
+assert.equal(valid.errors.length,0);
+assert.equal(valid.record.budget,1200);
+assert.ok(validateRecord(need,{title:"",requester:"missing"},{organization:[]}).length >= 2);
+assert.ok(validateRecordCollection({domain:{objects:[organization,need]},data:{records:{organization:[org.record],need:[valid.record]}}}).length===0);
+assert.ok(validateRecordCollection({domain:{objects:[organization,need]},data:{records:{need:[{id:"bad",title:"X",requester:"missing"}]}}}).some(x=>x.includes("référence non résolue")));
+console.log("MACLE record data layer: 5 assertions passed.");
