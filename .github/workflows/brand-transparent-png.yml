@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/workbench/assets/brand/macle-logo.jpeg apps/workbench/assets/brand/macle-logo-transparent.png
+          git add apps/workbench/assets/brand/macle-logo.jpeg apps/workbench/assets/brand/*.png
           if ! git diff --cached --quiet; then
             git commit -m "build(brand): generate transparent PNG from original artwork"
             git pull --rebase origin "$GITHUB_REF_NAME"
