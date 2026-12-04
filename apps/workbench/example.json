@@ -19,7 +19,7 @@
   {"id":"intro","type":"heading","label":"Réseau d'expertise"},
   {"id":"needs-count","type":"metric","label":"Besoins à qualifier","object":"expertise-need","property":"status"},
   {"id":"needs-list","type":"object-list","label":"Besoins récents","object":"expertise-need"},
-  {"id":"process-flow","type":"process-timeline","label":"Parcours de qualification","process":"qualify-match-need"},
+  {"id":"process-flow","type":"process-timeline","label":"Parcours de qualification","process":"qualify-match-need","process":"qualify-match-need"},
   {"id":"decision","type":"decision-panel","label":"Critères d'appariement","object":"expertise-need"},
   {"id":"messages","type":"message-inbox","label":"Échanges contextualisés"}
  ]}],
