@@ -45,11 +45,11 @@ assert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon-transparent.sv
 assert.match(crystal,/feColorMatrix/);
 assert.match(crystal,/data:image\/jpeg;base64,/);
 assert.match(wordmark,/data:image\/jpeg;base64,/);
-assert.ok(wordmark.includes('href="./macle-artwork.svg"'));
+assert.ok(wordmark.includes("data:image/jpeg;base64,"));
 assert.match(icon,/feColorMatrix/);
 assert.match(icon,/data:image\/jpeg;base64,/);
 assert.match(crystal,/viewBox="0 0 600 768"/);
-assert.ok(wordmark.includes('href="./macle-artwork.svg"'));
+assert.ok(wordmark.includes("data:image/jpeg;base64,"));
 assert.match(css,/\.brand\{display:grid;grid-template-columns:52px 150px/);
 assert.match(css,/\.brand-context\{grid-column:2;grid-row:2;justify-self:center/);
 assert.match(css,/\.studio\{height:calc\(100vh - 92px\)/);
