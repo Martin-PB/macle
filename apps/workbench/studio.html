@@ -5,8 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101b2d">
   <meta name="description" content="MACLE Studio — composer un langage métier, des processus et des interfaces dans un même espace.">
-  <link rel="icon" type="image/svg+xml" href="./assets/brand/macle-icon-transparent.svg?v=0.3.6">
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/macle-icon-transparent.svg?v=0.3.7">
   <link rel="manifest" href="./manifest.webmanifest">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("macle-studio-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = savedTheme === "dark" || (!savedTheme && prefersDark) ? "dark" : "light";
+    } catch {
+      document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+  </script>
   <link rel="stylesheet" href="./studio.css">
   <title>MACLE Studio</title>
 </head>
