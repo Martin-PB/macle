@@ -278,10 +278,14 @@ function applyTheme(theme){
   const themeColor=document.querySelector('meta[name="theme-color"]');
   if(themeColor)themeColor.content=dark?"#263244":"#ffffff";
 }
-applyTheme(localStorage.getItem(THEME_STORAGE_KEY)==="dark"?"dark":"light");
+const systemTheme=window.matchMedia?.("(prefers-color-scheme: dark)");
+function readSavedTheme(){try{return localStorage.getItem(THEME_STORAGE_KEY);}catch{return null;}}
+function applyPreferredTheme(){const saved=readSavedTheme();applyTheme(saved==="dark"||(!saved&&systemTheme?.matches)?"dark":"light");}
+applyPreferredTheme();
+systemTheme?.addEventListener?.("change",()=>{if(!readSavedTheme())applyPreferredTheme();});
 themeToggle?.addEventListener("click",()=>{
   const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
-  localStorage.setItem(THEME_STORAGE_KEY,next);
+  try{localStorage.setItem(THEME_STORAGE_KEY,next);}catch{}
   applyTheme(next);
 });
 
