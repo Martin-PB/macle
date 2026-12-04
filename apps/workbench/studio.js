@@ -84,9 +84,9 @@ function objectCard(c){
   if(c.type==="text")return '<div class="text-block"><p>'+esc(c.description||c.label)+'</p></div>';
   if(c.type==="divider")return '<hr class="preview-divider">';
   if(c.type==="metric"){const rows=recordsFor(c.object);return '<div class="metric-block"><span class="block-label">'+esc(c.label)+'</span><div class="metric-value">'+rows.length+'</div><span class="metric-foot">'+rows.length+' enregistrement(s) · '+esc(o?.label||"objet non lié")+'</span></div>';}
-  if(c.type==="object-list"||c.type==="object-form"){
+  if(c.type==="object-list"||c.type==="object-form"||(c.type==="message-inbox"&&c.object)){
     if(!o)return '<div class="generic-block"><h3>'+esc(c.label)+'</h3><p>Associez un objet métier dans l’inspecteur.</p></div>';
-    const rows=recordsFor(o.id),columns=(o.properties||[]).slice(0,3);
+    const rows=recordsFor(o.id),properties=o.properties||[],columns=c.property?properties.filter(p=>p.id===c.property):properties.slice(0,3);
     const table='<div class="record-table">'+(rows.length?'<div class="record-table-head">'+columns.map(p=>'<span>'+esc(p.label)+'</span>').join("")+'<span>Actions</span></div>':"")+rows.map(row=>'<div class="record-table-row">'+columns.map(p=>'<span>'+esc(recordValue(p,row[p.id]))+'</span>').join("")+'<span class="record-row-actions"><button type="button" data-action="record-edit" data-id="'+esc(row.id)+'">Modifier</button><button type="button" data-action="record-delete" data-id="'+esc(row.id)+'" aria-label="Supprimer l’enregistrement">×</button></span></div>').join("")+(rows.length?"":'<p class="muted record-empty">Aucun enregistrement. Ajoutez le premier.</p>')+'</div>';
     const editor=activeRecord?.objectId===o.id?recordEditor(o,rows.find(r=>r.id===activeRecord.recordId)):"";
     return '<div class="list-block"><div class="block-heading"><div><span class="block-eyebrow">'+(c.type==="object-form"?"SAISIE MÉTIER":"DONNÉES MÉTIER")+'</span><h3>'+esc(c.label)+'</h3><small>'+rows.length+' enregistrement(s) · '+esc(o.label)+'</small></div><button type="button" class="small-action" data-action="record-add">＋ Nouveau</button></div>'+table+editor+'</div>';
