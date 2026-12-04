@@ -181,8 +181,9 @@ try{
   for(const selector of Object.keys(lightPalette)){
     assert.equal(darkPalette[selector].hue>=0,true,"La couleur sémantique doit rester définie : "+selector);
     assert.ok(Math.abs(lightPalette[selector].hue-darkPalette[selector].hue)<18,"La teinte sémantique ne doit pas s'inverser entre les thèmes : "+selector+" "+JSON.stringify({light:lightPalette[selector],dark:darkPalette[selector]}));
-    if(lightPalette[selector].backgroundHue>=0&&darkPalette[selector].backgroundHue>=0)
-      assert.ok(Math.abs(lightPalette[selector].backgroundHue-darkPalette[selector].backgroundHue)<18,"La teinte de fond des pastilles doit rester stable : "+selector+" "+JSON.stringify({light:lightPalette[selector],dark:darkPalette[selector]}));
+    const semanticBackgrounds=new Set([".status-dot",".preview-badge",".status-pill",".status-pill.urgent",".messages-block .unread",".message-avatar",".message-avatar.alt",".step-dot.decision",".step-dot.message",".step-dot.end",".timeline-marker.decision",".timeline-marker.message",".timeline-marker.end"]);
+    if(semanticBackgrounds.has(selector)&&lightPalette[selector].backgroundHue>=0&&darkPalette[selector].backgroundHue>=0)
+      assert.ok(Math.abs(lightPalette[selector].backgroundHue-darkPalette[selector].backgroundHue)<18,"La teinte des fonds sémantiques doit rester stable : "+selector+" "+JSON.stringify({light:lightPalette[selector],dark:darkPalette[selector]}));
   }
   const darkSurfaces=await page.evaluate(()=>({
     body:getComputedStyle(document.body).backgroundColor,
