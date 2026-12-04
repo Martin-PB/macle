@@ -65,8 +65,6 @@ assert.match(css,/html\[data-theme="dark"\]/);
 assert.match(css,/theme-toggle/);
 assert.match(js,/THEME_STORAGE_KEY/);
 assert.match(js,/applyTheme/);
-assert.match(css,/html\[data-theme="dark"\]/);
-assert.match(css,/theme-toggle/);
 assert.doesNotMatch(css,/fonts\.googleapis\.com/);
 const smoke=await readFile(new URL("./studio-smoke.test.mjs",import.meta.url),"utf8");
 assert.match(smoke,/contrastAudit/);
