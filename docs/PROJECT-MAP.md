@@ -2,45 +2,54 @@
 
 This document separates the project's conceptual foundation, initial product scope, platform integrations, candidate tools, and unresolved decisions. It is a navigation document, not an implementation specification.
 
-## 1. Conceptual foundation
+## 1. Current product framing
 
 **MACLE — Multimodal Articulation through Concrescence of Linked Events**
 
-MACLE is conceived as a perception and articulation layer: it captures, extracts, normalizes, structures, correlates, and exposes observations about a situation. Its value lies in preserving relations between signals, participants, events, time, and context—not merely collecting independent media streams.
+MACLE is a platform-independent, local-first cognitive work and composition environment. It helps people and collectives describe their professional domains, discover and compose heterogeneous capabilities, make their own practices explicit when useful, and assemble interfaces that support work and decisions in context.
 
-The consuming system (an agent, an LLM, or another application) remains responsible for interpretation, reasoning, projection, and action. MACLE does not require a proprietary LLM or a specific agent architecture.
+MACLE does not prescribe a universal organizational method, deliberation protocol, business ontology, agent, model provider, or workflow engine. Organizations and professional communities remain responsible for their vocabularies, practices, authorities and decisions.
 
-This conceptual foundation is deliberately broader than the first product.
+Meeting capture and multimodal observation remain useful capabilities and possible inputs; they no longer define the product identity.
 
-## 2. First application domain: meetings
+## 2. Three connected descriptions
 
-The focus is the meeting, not only what is said but the wider situation in which the meeting unfolds.
+The core composition model connects:
 
-The meeting is treated as a temporally evolving situation involving people, interactions, media, shared content, and technical events. Speech is only one observable dimension.
+- **Business domain** — concepts, objects, properties, states, relations, constraints and events.
+- **Processes and practices** — activities, actors, decisions, interactions, transitions, exceptions and human responsibilities.
+- **Interfaces** — views, components, layouts, bindings, context and actions that make relevant information available at the right moment.
 
-## 3. Initial operational scope: videoconferencing
+Messages and collaboration are contextualized around the same objects, processes, decisions and artifacts. The descriptions are distinct but cross-referenced: an interface component can present a domain object in the context of a process step; an operation can read or update typed business objects; a decision can refer to evidence and human authority.
 
-**Confirmed scope:** the first operational target is a meeting mediated by videoconferencing software.
+The model must remain independent of its renderers and execution engines. The initial prototype uses a versioned JSON representation and a controlled component catalogue; this is an implementation experiment, not a final universal DSL.
 
-This includes meetings where:
-- one person participates from one computer;
-- several people share one computer, camera, or room endpoint;
-- participants join from multiple devices;
-- audio, camera video, screen sharing, chat, and platform events coexist.
+## 3. Product and implementation status
 
-A shared camera or endpoint does not turn this initial use case into an in-person meeting. Dedicated in-person and room-sensing scenarios are outside the initial operational scope.
+The first workbench slice is implemented in `apps/workbench/`:
+
+- [Original step-by-step editor](../apps/workbench/index.html)
+- [Visual three-panel Studio](../apps/workbench/studio.html)
+- [Versioned example model](../apps/workbench/example.json)
+- [Model validation](../apps/workbench/model.mjs)
+- [Business-domain/process/interface MVP study](research/BUSINESS-DOMAIN-PROCESS-INTERFACE-MVP-2026-12-04.fr.md)
+- [Studio interface proposal](research/STUDIO-INTERFACE-PROPOSAL-2026-12-04.fr.md)
+
+The Studio exposes a model explorer, a live composition surface and a context-sensitive inspector. It supports local editing of objects, properties, process steps and interface components, local persistence, import/export, and structural validation. Its sample data are illustrative; business actions and messaging transport are not connected.
+
+Meeting capture remains a separate workstream. Existing Chrome and Android prototypes are retained as capabilities and data sources, not as the center of the product.
 
 ## 4. Separate workstreams
 
 | Workstream | Purpose | Status |
 |---|---|---|
-| Conceptual foundation | Situation, events, relations, time, concrescence | Established as framing |
-| Meeting domain model | Describe what can happen in a meeting independently of vendors | PROPOSED conceptual draft added; review and validation pending |
-| Videoconferencing platforms | Study platform APIs, SDKs, permissions, limitations | Google Meet is the first product integration priority; Discord is deferred; comparative research remains |
-| Capture mechanisms | Native SDK, bot participant, desktop capture, post-meeting artifacts | Candidate strategies documented; repeatable evaluation protocol added |
-| Adjacent tools | Transcription, diarization, recording, calendar, chat, documents, workflow tools | Study candidates |
-| MACLE product requirements | Decide what MACLE itself must provide | Not yet baselined; competency questions drafted as proposals |
-| Architecture and implementation | Select interfaces, storage, runtime, languages, deployment | Shared Rust session/observation core with Chrome WebAssembly and Android native/JNI hosts is implemented as a first source-level slice. Android currently records screen only; Chrome captures the rendered Meet tab and tab audio. Offline/local operation and synthetic-only validation remain authoritative. Native/WASM builds and physical-device/browser compatibility validation are still outstanding; modality parity is not established. |
+| Product model | Compose business domains, processes/practices and contextual interfaces | Initial local-first workbench implemented; conceptual model remains open |
+| Generative UI | Render declarative, controlled component compositions | Static allowlisted catalogue and visual preview prototyped; agent-driven generation not integrated |
+| Capability discovery | Discover existing software, human, organizational and infrastructural capabilities | Research dossiers and heuristic test cases; no production recommender |
+| Messaging and sharing | Contextual exchanges and controlled model sharing | Message contracts described; transport tracked in issue #51 |
+| Collaboration | Concurrent multi-user editing, authority, permissions and provenance | Deferred; issue #51 separates this from messaging and package sharing |
+| Meeting observation | Capture meetings and multimodal events | Existing separate Chrome/Android prototypes; modality parity and real-world validation remain incomplete |
+| Execution and integrations | Connect specialized engines and customer systems | Candidate technologies researched; no universal execution engine selected |
 
 ## 5. Document governance
 
