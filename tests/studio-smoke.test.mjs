@@ -152,7 +152,9 @@ try{
         temporary.className=parentClass;
         if(parts.length===1){el=temporary;}
         else{
-          const targetSelector=parts.at(-1);\n          const targetTag=targetSelector.startsWith(".")?"span":targetSelector.split(".")[0];\n          el=document.createElement(targetTag);
+          const targetSelector=parts.at(-1);
+          const targetTag=targetSelector.startsWith(".")?"span":targetSelector.split(".")[0];
+          el=document.createElement(targetTag);
           el.className=parts.at(-1).split(".").slice(1).join(" ");
           temporary.append(el);
         }
