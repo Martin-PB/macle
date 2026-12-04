@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "experiments/leanui-capability-spike/**"
+      - "tests/leanui-specgraph-projection.test.mjs"
       - "tests/leanui-capability-spike.test.mjs"
       - ".github/workflows/leanui-capability-spike.yml"
   push:
