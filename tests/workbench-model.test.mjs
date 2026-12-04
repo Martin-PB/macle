@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {validateWorkbench,makeId,COMPONENT_TYPES} from "../apps/workbench/model.mjs";
+const sample=JSON.parse(await readFile(new URL("../apps/workbench/example.json",import.meta.url),"utf8"));
+assert.deepEqual(validateWorkbench(sample),[]);
+assert.equal(makeId("Besoin d'expertise"),"besoin-d-expertise");
+assert.ok(COMPONENT_TYPES.includes("message-inbox"));
+const badRelation=structuredClone(sample);badRelation.domain.relations[0].to="absent";assert.ok(validateWorkbench(badRelation).some(x=>x.includes("Relation")));
+const badTransition=structuredClone(sample);badTransition.processes[0].steps[0].next=["absent"];assert.ok(validateWorkbench(badTransition).some(x=>x.includes("Transition")));
+const badComponent=structuredClone(sample);badComponent.interfaces[0].components[0].type="raw-html";assert.ok(validateWorkbench(badComponent).some(x=>x.includes("non autorisé")));
+const badBinding=structuredClone(sample);badBinding.interfaces[0].components[0].object="absent";assert.ok(validateWorkbench(badBinding).some(x=>x.includes("objet inconnu")));
+console.log("Workbench model: 6 assertions passed.");
