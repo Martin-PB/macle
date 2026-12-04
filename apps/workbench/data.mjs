@@ -36,10 +36,7 @@ export function validateRecordCollection(model) {
     for (const row of rows || []) {
       if (!row.id || ids.has(row.id)) errors.push("Identifiant d'enregistrement absent ou dupliqué pour " + object.label + ".");
       ids.add(row.id);
-      for (const property of object.properties || []) {
-        const value = row[property.id];
-        for (const detail of validateRecord(object, row, records)) errors.push("Enregistrement " + row.id + " : " + detail);
-      }
+      for (const detail of validateRecord(object, row, records)) errors.push("Enregistrement " + row.id + " : " + detail);
     }
   }
   return errors;
