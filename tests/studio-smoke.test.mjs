@@ -23,10 +23,16 @@ const address=server.address();
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({acceptDownloads:true});
 const pageErrors=[];
+const consoleErrors=[];
+const failedResponses=[];
 page.on("pageerror",error=>pageErrors.push(error.message));
+page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text());});
+page.on("response",response=>{if(response.status()>=400)failedResponses.push(response.status()+" "+response.url());});
 try{
   await page.goto(`http://127.0.0.1:${address.port}/studio.html`);
-  await page.locator("#canvas .preview-component").first().waitFor();
+  await page.waitForTimeout(1200);
+  assert.ok(await page.locator("#canvas .preview-component").count()>0,
+    "Le Studio doit afficher les composants. Canvas: "+await page.locator("#canvas").innerText()+"; page errors: "+pageErrors.join(" | ")+"; console: "+consoleErrors.join(" | ")+"; HTTP: "+failedResponses.join(" | "));
   assert.equal(await page.locator("#tree .tree-item").count(),4,"Les objets métier doivent être affichés et sélectionnables");
 
   await page.getByRole("button",{name:"Guide"}).click();
