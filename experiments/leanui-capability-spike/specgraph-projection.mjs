@@ -59,9 +59,10 @@ export function analyzeConnectionCompatibility(model, connection) {
   };
   const dimensions = ["pattern", "cardinality", "ordering", "delivery"];
   const differences = dimensions.filter(key => out.protocol[key] !== undefined && input.protocol[key] !== undefined && out.protocol[key] !== input.protocol[key]);
-  return differences.length
-    ? {connectionId: connection.id, status: "incompatible", differences, reason: "Declared endpoint protocol dimensions conflict."}
-    : {connectionId: connection.id, status: "compatible-at-declared-protocol-level", reason: "Declared protocol dimensions match; semantic and runtime compatibility remain unproven."};
+  if (differences.length) return {connectionId: connection.id, status: "incompatible", differences, reason: "Declared endpoint protocol dimensions conflict."};
+  const incomplete = dimensions.filter(key => out.protocol[key] === undefined || input.protocol[key] === undefined);
+  if (incomplete.length) return {connectionId: connection.id, status: "unknown", incomplete, reason: "Protocol descriptions do not cover every required comparison dimension."};
+  return {connectionId: connection.id, status: "compatible-at-declared-protocol-level", reason: "Declared protocol dimensions match; semantic and runtime compatibility remain unproven."};
 }
 
 export function buildProjectionPlan(model) {
@@ -119,6 +120,7 @@ export function buildProjectionPlan(model) {
       status: "not-emitted",
       reason: "Matching MACLE dataType labels is insufficient to prove LeanUI port compatibility or protocol/semantic compatibility."
     },
+    protocolAnalysis: model.connections.map(connection => analyzeConnectionCompatibility(model, connection)),
     nonProjectedFields: [...NON_PROJECTED_FIELDS],
     structuralBlockers,
     assurance: {
