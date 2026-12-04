@@ -19,6 +19,8 @@
 
 
 /* Contrast-safe text tokens shared by both themes. */
+.inspector-field{color:#5f6d82}
+.block-label{color:#65748b}
 .panel-kicker,.workspace-title small,.model-name small,.tree-item small,.left-footer small,
 .preview-kicker,.block-eyebrow,.eyebrow-light,.preview-date span,.preview-date small,
 .preview-metrics span,.preview-metrics small,.metric-foot,.table-head,.timeline-index,
