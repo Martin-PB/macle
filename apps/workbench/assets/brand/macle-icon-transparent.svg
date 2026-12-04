@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 768"><title>MACLE</title><defs><filter id="remove-white" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -1.063 -3.576 -0.361 0 5"/></filter></defs><image x="0" y="0" width="1376" height="768" href="./macle-artwork.svg" filter="url(#remove-white)"/></svg>
