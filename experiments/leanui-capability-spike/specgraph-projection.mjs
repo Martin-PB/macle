@@ -44,6 +44,26 @@ const NON_PROJECTED_FIELDS = [
   "assurance claims, evidence, scope and confidence"
 ];
 
+
+export function analyzeConnectionCompatibility(model, connection) {
+  const source = model.realizations.find(item => item.id === connection.from?.node);
+  const target = model.realizations.find(item => item.id === connection.to?.node);
+  const out = source?.ports?.find(port => port.id === connection.from?.port);
+  const input = target?.ports?.find(port => port.id === connection.to?.port);
+  if (!out || !input) return {connectionId: connection.id, status: "unknown", reason: "Endpoint or port is unresolved."};
+  if (out.dataType !== input.dataType) return {connectionId: connection.id, status: "incompatible", reason: "Declared data types differ."};
+  if (!out.protocol || !input.protocol) return {
+    connectionId: connection.id,
+    status: "unknown",
+    reason: "Data types match, but one or both endpoint protocols are undeclared."
+  };
+  const dimensions = ["pattern", "cardinality", "ordering", "delivery"];
+  const differences = dimensions.filter(key => out.protocol[key] !== undefined && input.protocol[key] !== undefined && out.protocol[key] !== input.protocol[key]);
+  return differences.length
+    ? {connectionId: connection.id, status: "incompatible", differences, reason: "Declared endpoint protocol dimensions conflict."}
+    : {connectionId: connection.id, status: "compatible-at-declared-protocol-level", reason: "Declared protocol dimensions match; semantic and runtime compatibility remain unproven."};
+}
+
 export function buildProjectionPlan(model) {
   const realizationPlans = model.realizations.map(realization => {
     const mapping = NODE_MAPPING[realization.kind];
