@@ -46,7 +46,7 @@ Meeting capture and multimodal observation remain useful capabilities and possib
 
 ## Research and navigation
 
-See [the project map](docs/PROJECT-MAP.md), the [business-domain/process/interface MVP study](docs/research/BUSINESS-DOMAIN-PROCESS-INTERFACE-MVP-2026-12-04.fr.md), and the [cognitive composition and infrastructure study](docs/studies/COGNITIVE-COMPOSITION-AND-INFRASTRUCTURE-ECOSYSTEM.md).
+See the [Studio getting-started guide](docs/guides/STUDIO-GETTING-STARTED.fr.md), [the project map](docs/PROJECT-MAP.md), the [business-domain/process/interface MVP study](docs/research/BUSINESS-DOMAIN-PROCESS-INTERFACE-MVP-2026-12-04.fr.md), and the [cognitive composition and infrastructure study](docs/studies/COGNITIVE-COMPOSITION-AND-INFRASTRUCTURE-ECOSYSTEM.md).
 
 ## License
 
