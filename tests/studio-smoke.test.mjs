@@ -54,13 +54,14 @@ try{
   await page.locator('#inspector [data-edit="decisionQuestion"]').fill("Faut-il poursuivre ?");
   await page.locator("#inspector [data-edit-guards]").fill("Le besoin est qualifié\nUne offre est disponible");
   await page.locator("#inspector [data-edit-guards]").press("Tab");
+  await page.locator("#inspector [data-edit-guards]").evaluate(el=>el.dispatchEvent(new Event("change",{bubbles:true})));
   await page.locator('#inspector [data-edit-array="reads"]').selectOption("expertise-need");
   await page.locator('#inspector [data-edit-array="next"]').selectOption("receive");
   const processState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-workbench-model")));
   const smokeStep=processState.processes[0].steps.find(step=>step.label==="Étape smoke test");
   assert.equal(smokeStep.kind,"decision");
   assert.equal(smokeStep.decisionQuestion,"Faut-il poursuivre ?");
-  assert.deepEqual(smokeStep.guards,["Le besoin est qualifié","Une offre est disponible"]);
+  assert.deepEqual(smokeStep.guards,["Le besoin est qualifié","Une offre est disponible"],JSON.stringify(smokeStep));
   assert.deepEqual(smokeStep.reads,["expertise-need"]);
   assert.deepEqual(smokeStep.next,["receive"]);
 
