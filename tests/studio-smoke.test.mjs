@@ -73,10 +73,10 @@ try{
   assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.svg")),"Le favicon doit utiliser le cristal détouré");
 
   const contrastAudit=()=>page.evaluate(()=>{
-    const rgb=value=>{const m=value.match(/[\\d.]+/g);return m?m.slice(0,3).map(Number):null;};
+    const rgb=value=>{const m=value.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):null;};
     const luminance=value=>{const c=rgb(value);if(!c)return 0;const v=c.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2];};
     const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
-    const background=el=>{for(let node=el;node;node=node.parentElement){const value=getComputedStyle(node).backgroundColor;const m=value.match(/[\\d.]+/g);if(m&&Number(m[3]??1)>.01)return value;}return "rgb(255,255,255)";};
+    const background=el=>{for(let node=el;node;node=node.parentElement){const value=getComputedStyle(node).backgroundColor;const m=value.match(/[\d.]+/g);if(m&&Number(m[3]??1)>.01)return value;}return "rgb(255,255,255)";};
     const selectors=[".workspace-title",".canvas-heading h1",".mode.active",".tree-item.selected",".preview-welcome h2",".preview-welcome p",".quiet-button",".primary-button",".inspector-field",".inspector-field input",".panel-kicker",".block-label",".validation-good"];
     return selectors.map(selector=>{const el=document.querySelector(selector);if(!el)return {selector,missing:true};const style=getComputedStyle(el);return {selector,ratio:ratio(style.color,background(el)),color:style.color,background:background(el)};});
   });
