@@ -101,7 +101,7 @@ function renderCanvas(){
   $("#canvas-title").textContent=v.label;
   $("#view-select").innerHTML=model.interfaces.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===v.id?"selected":"")+'>'+esc(x.label)+'</option>').join("");
   const components=v.components;
-  $("#canvas").innerHTML='<div class="work-preview"><div class="preview-welcome"><div><span class="preview-kicker">ESPACE COLLABORATIF · EXEMPLE</span><h2>'+esc(v.label)+'</h2><p>'+esc(v.purpose)+'</p></div><div class="preview-date"><span>ESPACE</span><b>LOCAL</b><small>DONNÉES PRIVÉES</small></div></div>'+
+  $("#canvas").innerHTML='<div class="work-preview"><div class="preview-welcome"><div><span class="preview-kicker">ESPACE MÉTIER · DONNÉES LOCALES</span><h2>'+esc(v.label)+'</h2><p>'+esc(v.purpose)+'</p></div><div class="preview-date"><span>ESPACE</span><b>LOCAL</b><small>DONNÉES PRIVÉES</small></div></div>'+
     '<div class="preview-metrics"><div><span>OBJETS MÉTIER</span><b>'+model.domain.objects.length+'</b><small>Types définis</small></div><div><span>PROCESSUS</span><b>'+model.processes.length+'</b><small>Parcours décrits</small></div><div><span>ENREGISTREMENTS</span><b>'+Object.values(model.data?.records||{}).reduce((n,rows)=>n+rows.length,0)+'</b><small>Données locales</small></div></div>'+
     '<div class="preview-components">'+components.map(c=>'<article tabindex="0" role="button" aria-label="Sélectionner le composant '+esc(c.label)+'" class="preview-component '+(c.id===selectedComponent?"focused":"")+'" data-component="'+esc(c.id)+'">'+objectCard(c)+'</article>').join("")+
     (components.length?"":'<div class="empty-canvas"><span>＋</span><h3>Votre vue commence ici</h3><p>Ajoutez des blocs depuis le bouton « Bloc » ou l’explorateur.</p></div>')+'</div>'+
