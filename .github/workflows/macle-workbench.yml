@@ -1,0 +1,32 @@
+name: MACLE business workbench
+on:
+  pull_request:
+    branches: [main]
+    paths: ["apps/workbench/**","schemas/workbench-model.schema.json","tests/workbench-model.test.mjs",".github/workflows/macle-workbench.yml"]
+  push:
+    branches: [main]
+    paths: ["apps/workbench/**","schemas/workbench-model.schema.json","tests/workbench-model.test.mjs",".github/workflows/macle-workbench.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: macle-workbench-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  model-and-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check apps/workbench/model.mjs
+          node --check apps/workbench/app.js
+          node --check tests/workbench-model.test.mjs
+      - name: Validate example model
+        run: node tests/workbench-model.test.mjs
+      - name: Validate JSON
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('schemas/workbench-model.schema.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('apps/workbench/example.json','utf8'))"
