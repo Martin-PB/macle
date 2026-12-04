@@ -68,3 +68,12 @@ test("matching complete protocol declarations receive only a scoped compatibilit
   assert.equal(result.status, "compatible-at-declared-protocol-level");
   assert.match(result.reason, /remain unproven/);
 });
+
+test("marks an alternative realization as available but not selected", () => {
+  const plan = buildProjectionPlan(model);
+  const local = plan.realizationPlans.find(item => item.realizationId === "compute.features");
+  const remote = plan.realizationPlans.find(item => item.realizationId === "compute.features.remote");
+  assert.equal(local.selected, true);
+  assert.equal(remote.selected, false);
+  assert.equal(remote.capabilityId, local.capabilityId);
+});
