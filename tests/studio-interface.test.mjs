@@ -39,7 +39,7 @@ assert.match(html,/rel="icon"/);
 const manifestData=JSON.parse(manifest);
 assert.equal(manifestData.short_name,"MACLE");
 assert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon.svg");
-assert.match(logo,/macle-logo\.jpeg/);
+assert.match(logo,/data:image\/jpeg;base64,/);\nassert.match(icon,/data:image\/jpeg;base64,/);
 assert.match(icon,/viewBox="55 125 520 520"/);
 assert.ok(logoArtwork.byteLength>100_000);
 assert.doesNotMatch(css,/fonts\.googleapis\.com/);
