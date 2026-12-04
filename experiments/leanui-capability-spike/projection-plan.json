@@ -1,0 +1,98 @@
+{
+  "format": "macle-leanui-projection-plan",
+  "formatVersion": "1.0.0",
+  "sourceModel": "MACLE capability composition spike: interface, SQL, compute, AI, rules",
+  "status": "analysis-only",
+  "target": {
+    "project": "LeanUI",
+    "graphFormat": "SpecGraph",
+    "emitted": false,
+    "reason": "This artifact is a loss-aware mapping plan, deliberately not a fabricated SpecGraph."
+  },
+  "realizationPlans": [
+    {
+      "realizationId": "ui.workspace",
+      "capabilityId": "cap.query-workspace",
+      "status": "partial",
+      "candidateNodeKinds": ["view"],
+      "rationale": "LeanUI can model a view, but MACLE's abstract capability and its realization contract are not represented by the view node alone.",
+      "ports": [
+        {"portId":"query","direction":"output","macleType":"Query","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"},
+        {"portId":"decision","direction":"input","macleType":"Decision","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"}
+      ]
+    },
+    {
+      "realizationId": "sql.records",
+      "capabilityId": "cap.retrieve-records",
+      "status": "partial",
+      "candidateNodeKinds": ["datasource","data_query"],
+      "rationale": "Datasource and query nodes cover data access structure; authorization, transaction semantics and the provider binding need separate modelling.",
+      "ports": [
+        {"portId":"query","direction":"input","macleType":"Query","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"},
+        {"portId":"records","direction":"output","macleType":"Records","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"}
+      ]
+    },
+    {
+      "realizationId": "compute.features",
+      "capabilityId": "cap.compute-features",
+      "status": "partial",
+      "candidateNodeKinds": ["service_contract","service_class","service_method"],
+      "rationale": "Service nodes can describe a callable interface and implementation shape, but not every compute runtime or resource guarantee.",
+      "ports": [
+        {"portId":"records","direction":"input","macleType":"Records","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"},
+        {"portId":"features","direction":"output","macleType":"Features","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"}
+      ]
+    },
+    {
+      "realizationId": "ai.classifier",
+      "capabilityId": "cap.classify",
+      "status": "partial",
+      "candidateNodeKinds": ["service_contract","service_class","service_method"],
+      "rationale": "The service abstraction can expose an AI endpoint; probabilistic behaviour, model identity, evaluation evidence and provider policy remain external MACLE contract data.",
+      "ports": [
+        {"portId":"features","direction":"input","macleType":"Features","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"},
+        {"portId":"classification","direction":"output","macleType":"Classification","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"}
+      ]
+    },
+    {
+      "realizationId": "rules.policy",
+      "capabilityId": "cap.apply-policy",
+      "status": "partial",
+      "candidateNodeKinds": ["service_contract","service_class","service_method"],
+      "rationale": "An external rules engine can be exposed as a service. Predicate/validator/action nodes are alternatives only when rules are explicitly modelled inside LeanUI.",
+      "ports": [
+        {"portId":"classification","direction":"input","macleType":"Classification","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"},
+        {"portId":"decision","direction":"output","macleType":"Decision","leanUiPort":"unresolved","status":"requires-schema-and-port-resolution"}
+      ]
+    }
+  ],
+  "capabilityHandling": {
+    "status": "retained-outside-projection",
+    "reason": "Capability is an abstract MACLE concept; mapping it directly to service_class or view would collapse capability and realization."
+  },
+  "connectionHandling": {
+    "count": 5,
+    "status": "not-emitted",
+    "reason": "Matching MACLE dataType labels is insufficient to prove LeanUI port compatibility or protocol/semantic compatibility."
+  },
+  "nonProjectedFields": [
+    "capability identity and its many-to-many relation to realizations",
+    "preconditions and postconditions as general structured predicates",
+    "protocol, temporal and interaction semantics",
+    "effects and resource budgets as compositional contracts",
+    "determinism and probabilistic uncertainty",
+    "assumptions and environment constraints",
+    "security, privacy, authorization and data-residency obligations",
+    "provenance, licence and version lifecycle",
+    "assurance claims, evidence, scope and confidence"
+  ],
+  "structuralBlockers": [
+    "No LeanUI SpecGraph object is emitted: actual node schemas, identifiers, port declarations and edge constructors must be validated against a pinned LeanUI checkout.",
+    "MACLE port data types (Query, Records, Features, Classification, Decision) are not asserted to equal LeanUI PortType values.",
+    "No edge is emitted until source and target port compatibility is established using LeanUI's actual port definitions."
+  ],
+  "assurance": {
+    "status": "not-assessed",
+    "statement": "A successful mapping plan is not a LeanUI validation, executable composition, compatibility verdict or proof."
+  }
+}
