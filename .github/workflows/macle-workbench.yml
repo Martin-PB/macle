@@ -23,6 +23,7 @@ jobs:
         run: |
           node --check apps/workbench/model.mjs
           node --check apps/workbench/app.js
+          node --check apps/workbench/studio.js
           node --check tests/workbench-model.test.mjs
       - name: Validate example model
         run: node tests/workbench-model.test.mjs
