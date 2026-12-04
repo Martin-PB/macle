@@ -9,5 +9,5 @@ assert.equal(valid.errors.length,0);
 assert.equal(valid.record.budget,1200);
 assert.ok(validateRecord(need,{title:"",requester:"missing"},{organization:[]}).length >= 2);
 assert.ok(validateRecordCollection({domain:{objects:[organization,need]},data:{records:{organization:[org.record],need:[valid.record]}}}).length===0);
-assert.ok(validateRecordCollection({domain:{objects:[organization,need]},data:{records:{need:[{id:"bad",title:"X",requester:"missing"}]}}}).some(x=>x.includes("référence non résolue")));
+assert.ok(validateRecordCollection({domain:{objects:[organization,need]},data:{records:{need:[{id:"bad",title:"X",requester:"missing"}]}}}).some(x=>x.includes("ne cible aucun enregistrement")));
 console.log("MACLE record data layer: 5 assertions passed.");
