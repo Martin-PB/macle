@@ -46,3 +46,17 @@ html[data-theme="dark"] .brand-wordmark{filter:invert(1)}
   .brand-crystal{width:38px;height:56px}
   .brand-wordmark{width:110px;height:49px}
 }
+
+
+/* Additional AA-safe foregrounds for semantic states and secondary labels. */
+.preview-badge,.trend{color:#217554}
+.status-pill{color:#40549c}
+.status-pill.urgent{color:#8f4b24}
+.decision-tags span,.timeline-next span{color:#59677c}
+.messages-block .unread,.message-avatar{color:#40549c}
+.message-avatar.alt{color:#7d4a2d}
+.empty-canvas{color:#65748b}
+.validation ul{color:#8f4935}
+.danger-button,.remove-button,.record-row-actions button:last-child{color:#8f4444}
+.record-field>span{color:#8f4935}
+.record-form-actions>span,.decision-context small{color:#65748b}
