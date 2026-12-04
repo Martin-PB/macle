@@ -71,3 +71,12 @@ This audit does not establish that a platform capability works in MACLE, select 
 The new PERCOLATION-AND-NEED-OFFER-MATCHING.md dossier adds 21 external URL references across research on social/economic percolation, network structure, search-and-matching economics, knowledge brokerage, folksonomies, ontology matching, and semantic service discovery. The sources were consulted for this research update on 3 December 2026. This is a research bibliography, not a claim-level verification of every proposition or a complete bibliographic audit.
 
 The dossier deliberately distinguishes foundational works whose full bibliographic metadata still needs verification (including the original Star–Griesemer boundary-object paper and the Solomon et al. social-percolation paper). Before treating these as formal reference-register entries, verify the canonical publication metadata and add stable identifiers where available. The dossier's links and access dates should be reviewed again before any implementation decision based on fast-changing service-discovery or AI-retrieval techniques.
+
+
+## 8. Computational execution engines research (4 December 2026)
+
+The new COMPUTATIONAL-EXECUTION-ENGINES.md dossier adds 98 URL occurrences across official documentation and project references for Effect, SQL/analytical engines, Arrow/Substrait, spreadsheet engines, Datalog/RDF/policy engines, SMT/optimization, probabilistic programming, symbolic/numerical computing, ML/LLM runtimes, workflow orchestration, and proof assistants. The sources were consulted on 4 December 2026.
+
+Version observations recorded in the dossier include Effect API v4.2.0 and HyperFormula documentation v4.0.0. Many other links are rolling documentation and are not release-pinned by the page itself. This research is a comparative landscape, not a reproducible benchmark or a claim that every feature has been tested. Before a technical spike, pin exact package/release versions, licensing terms, runtime requirements, and supported operation profiles. The 98 URL occurrences include repeated references and must not be interpreted as 98 distinct products.
+
+The inventory in section 2 remains the historical snapshot of the earlier audit; sections 7 and 8 record subsequent additions and do not retroactively recalculate that snapshot.
