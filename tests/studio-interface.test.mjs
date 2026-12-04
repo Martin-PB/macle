@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 const root=new URL("../apps/workbench/",import.meta.url);
-const [html,js,css,sw,data]=await Promise.all(["studio.html","studio.js","studio.css","service-worker.js","data.mjs"].map(x=>readFile(new URL(x,root),"utf8")));
+const [html,js,css,sw,data,manifest,logo,icon,logoArtwork]=await Promise.all(["studio.html","studio.js","studio.css","service-worker.js","data.mjs","manifest.webmanifest","assets/brand/macle-logo.svg","assets/brand/macle-icon.svg","assets/brand/macle-logo.jpeg"].map(x=>readFile(new URL(x,root),x.endsWith(".jpeg")?undefined:"utf8")));
 assert.match(html,/id="tree"/);
 assert.match(html,/id="canvas"/);
 assert.match(html,/id="inspector"/);
@@ -35,6 +35,6 @@ assert.match(sw,/\.\/data\.mjs/);
 assert.match(sw,/assets\/brand\/macle-logo\.jpeg/);
 assert.match(sw,/assets\/brand\/macle-icon\.svg/);
 assert.match(html,/assets\/brand\/macle-logo\.svg/);
-assert.match(html,/rel="icon"/);
+assert.match(html,/rel="icon"/);\nconst manifestData=JSON.parse(manifest);\nassert.equal(manifestData.short_name,"MACLE");\nassert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon.svg");\nassert.match(logo,/macle-logo\\.jpeg/);\nassert.match(icon,/viewBox="55 125 520 520"/);\nassert.ok(logoArtwork.byteLength>100_000);
 assert.doesNotMatch(css,/fonts\.googleapis\.com/);
-console.log("Studio interface: 30 assertions passed.");
+console.log("Studio interface: 40 assertions passed.");
