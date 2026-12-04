@@ -214,6 +214,7 @@ $("#inspector").addEventListener("change",e=>{
 });
 $("#canvas").addEventListener("click",e=>{
   const action=e.target.closest("[data-action]");
+  if(e.target.closest("[data-record-form]")&&!action)return;
   const card=e.target.closest("[data-component]");
   if(action&&["record-add","record-edit","record-delete","record-cancel","open-process","select-object","add-relation","remove-relation"].includes(action.dataset.action)){if(card)selectedComponent=card.dataset.component;act(action.dataset.action,action.dataset.id||"",Number(action.dataset.index||0));return;}
   if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}
