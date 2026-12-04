@@ -15,7 +15,9 @@ export function validateWorkbench(model) {
     for (const prop of object.properties || []) {
       if (!prop.id || props.has(prop.id)) errors.push("Propriété dupliquée dans " + object.label + " : " + (prop.id || "(vide)") + ".");
       props.add(prop.id);
+      if (prop.type === "reference" && !prop.targetObject) errors.push("La propriété de référence " + prop.label + " doit désigner un objet cible.");
       if (prop.type === "reference" && prop.targetObject && !objects.some(x => x.id === prop.targetObject)) errors.push("Référence vers un objet inconnu : " + prop.targetObject + ".");
+      if (prop.type === "enum" && (!Array.isArray(prop.values) || prop.values.length === 0)) errors.push("La propriété énumérée " + prop.label + " doit définir au moins une valeur autorisée.");
     }
   }
   for (const rel of model?.domain?.relations || []) if (!objectIds.has(rel.from) || !objectIds.has(rel.to)) errors.push("Relation " + rel.label + " : objet source ou cible inconnu.");
