@@ -262,4 +262,27 @@ fetch("./example.json").then(r=>{if(!r.ok)throw Error("Exemple indisponible");re
   render();$("#save-status").textContent="● Modèle chargé";
 }).catch(error=>{$("#canvas").innerHTML='<div class="empty-canvas">Impossible de charger le modèle : '+esc(error.message)+'</div>';});
 
+
+const THEME_STORAGE_KEY="macle-studio-theme";
+const themeToggle=$("#theme-toggle");
+function applyTheme(theme){
+  const dark=theme==="dark";
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  document.documentElement.style.colorScheme=dark?"dark":"light";
+  if(themeToggle){
+    themeToggle.textContent=dark?"☀":"☾";
+    themeToggle.setAttribute("aria-label",dark?"Mode clair":"Mode sombre");
+    themeToggle.setAttribute("aria-pressed",String(dark));
+    themeToggle.title=dark?"Activer le mode clair":"Activer le mode sombre";
+  }
+  const themeColor=document.querySelector('meta[name="theme-color"]');
+  if(themeColor)themeColor.content=dark?"#121826":"#ffffff";
+}
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY)==="dark"?"dark":"light");
+themeToggle?.addEventListener("click",()=>{
+  const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  localStorage.setItem(THEME_STORAGE_KEY,next);
+  applyTheme(next);
+});
+
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).catch(()=>{});
