@@ -71,3 +71,6 @@ html[data-theme="dark"] .brand-wordmark{filter:invert(1)}
 .record-form-actions>span,.decision-context small{color:#526078}
 .avatar{color:#40549c}
 .eyebrow-light{color:#a8b8d7}
+
+.tree-item.selected .tree-glyph{color:#40549c}
+.canvas-foot,.preview-disclaimer{color:#526078}
