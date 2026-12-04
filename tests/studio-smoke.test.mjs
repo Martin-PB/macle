@@ -32,14 +32,24 @@ try{
   await page.goto(`http://127.0.0.1:${address.port}/studio.html`);
   await page.waitForTimeout(1200);
   const brandLayout=await page.locator(".brand").evaluate(el=>{
-    const logo=el.querySelector(".brand-logo"),label=el.querySelector(".brand-context");
-    const logoBox=logo.getBoundingClientRect(),labelBox=label.getBoundingClientRect();
-    return {direction:getComputedStyle(el).flexDirection,loaded:logo.complete&&logo.naturalWidth>0,logoBottom:logoBox.bottom,labelTop:labelBox.top,label:label.textContent.trim()};
+    const crystal=el.querySelector(".brand-crystal"),wordmark=el.querySelector(".brand-wordmark"),label=el.querySelector(".brand-context");
+    const box=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+    const c=box(crystal),w=box(wordmark),st=box(label);
+    return {crystalLoaded:crystal.complete&&crystal.naturalWidth>0,wordmarkLoaded:wordmark.complete&&wordmark.naturalWidth>0,crystal:c,wordmark:w,studio:st,label:label.textContent.trim(),brand:box(el)};
   });
-  assert.equal(brandLayout.direction,"column","MACLE et Studio doivent être composés verticalement");
-  assert.ok(brandLayout.loaded,"Le logo MACLE doit être chargé");
-  assert.ok(brandLayout.labelTop>=brandLayout.logoBottom-1,"Le libellé Studio doit se trouver sous le logo sans le recouvrir");
+  assert.ok(brandLayout.crystalLoaded,"Le cristal autonome doit être chargé");
+  assert.ok(brandLayout.wordmarkLoaded,"Le mot MACLE autonome doit être chargé");
+  assert.ok(brandLayout.crystal.width>0&&brandLayout.crystal.height>0,"Le cristal doit être visible");
+  assert.ok(brandLayout.wordmark.width>0&&brandLayout.wordmark.height>0,"Le mot MACLE doit être visible");
+  assert.ok(brandLayout.crystal.left>=brandLayout.brand.left-1&&brandLayout.crystal.right<=brandLayout.brand.right+1,"Le cristal ne doit pas être rogné horizontalement");
+  assert.ok(brandLayout.crystal.top>=brandLayout.brand.top-1&&brandLayout.crystal.bottom<=brandLayout.brand.bottom+1,"Le cristal ne doit pas être rogné verticalement");
+  assert.ok(brandLayout.studio.top>=brandLayout.wordmark.bottom-1,"STUDIO doit se trouver sous MACLE");
+  const wordmarkCenter=(brandLayout.wordmark.left+brandLayout.wordmark.right)/2;
+  const studioCenter=(brandLayout.studio.left+brandLayout.studio.right)/2;
+  assert.ok(Math.abs(wordmarkCenter-studioCenter)<=1,"STUDIO doit être centré par rapport au mot MACLE seul");
   assert.equal(brandLayout.label,"STUDIO");
+  assert.equal(await page.locator(".brand-crystal").count(),1);
+  assert.equal(await page.locator(".brand-wordmark").count(),1);
   await page.locator(".brand").click();
   await page.locator("#canvas .preview-component").first().waitFor();
   assert.ok(await page.locator("#canvas .preview-component").count()>0,
