@@ -18,17 +18,17 @@ Messages and collaboration are contextualized around these same objects, process
 
 ## First workbench prototype
 
-The first experimental slice is a local-first, declarative workbench:
+The first experimental slice is a local-first, declarative workbench with an operational local data layer:
 
 - edit a business dictionary and relations;
 - describe a process with actors, activities and decisions;
-- assemble an interface from an allowlisted component catalogue;
-- preview the composed view;
+- assemble an interface from an allowlisted component catalogue and edit domain relations;
+- preview the composed view and create, edit and delete local business records through bound lists and forms;
 - validate structural references;
 - save locally and import/export a versioned JSON model;
 - define contextual message types.
 
-To run it locally, use `python -m http.server 8000 --directory apps/workbench` from the repository root, then open `http://localhost:8000/studio.html` for the visual three-panel Studio, or `http://localhost:8000/index.html` for the original step-by-step editor. The Studio keeps the model explorer, live preview and context-sensitive inspector visible together; see the [interface proposal](docs/research/STUDIO-INTERFACE-PROPOSAL-2026-12-04.fr.md). The sample domain is a network for sharing professional expertise.
+To run it locally, use `python3 -m http.server 8000 --directory apps/workbench` from the repository root, then open `http://localhost:8000/studio.html` for the visual three-panel Studio, or `http://localhost:8000/index.html` for the original step-by-step editor. The Studio keeps the model explorer, live preview and context-sensitive inspector visible together; see the [interface proposal](docs/research/STUDIO-INTERFACE-PROPOSAL-2026-12-04.fr.md). The sample domain is a network for sharing professional expertise. Its example records can be edited locally; changes are saved in the browser storage and included in model export. Process steps are described and navigable but are not executed as an automated workflow.
 
 This is an early prototype, not yet a production DSL, workflow execution engine, messaging transport or real-time collaborative editor. Structural checks do not prove that a business model is complete, a process is appropriate or an interface is ergonomic.
 
@@ -46,7 +46,7 @@ Meeting capture and multimodal observation remain useful capabilities and possib
 
 ## Research and navigation
 
-See [the project map](docs/PROJECT-MAP.md), the [business-domain/process/interface MVP study](docs/research/BUSINESS-DOMAIN-PROCESS-INTERFACE-MVP-2026-12-04.fr.md), and the [cognitive composition and infrastructure study](docs/studies/COGNITIVE-COMPOSITION-AND-INFRASTRUCTURE-ECOSYSTEM.md).
+See the [Studio getting-started guide](docs/guides/STUDIO-GETTING-STARTED.fr.md), [the project map](docs/PROJECT-MAP.md), the [business-domain/process/interface MVP study](docs/research/BUSINESS-DOMAIN-PROCESS-INTERFACE-MVP-2026-12-04.fr.md), and the [cognitive composition and infrastructure study](docs/studies/COGNITIVE-COMPOSITION-AND-INFRASTRUCTURE-ECOSYSTEM.md).
 
 ## License
 

@@ -113,3 +113,9 @@ A study recommendation is not a decision. A vendor feature is not automatically 
 ## 7. Important restraint
 
 The README remains the concise public introduction. These working documents carry the detailed distinctions and may evolve without forcing premature technical commitments into the README.
+
+### Studio — première tranche opérationnelle
+
+- Guide utilisateur : [`docs/guides/STUDIO-GETTING-STARTED.fr.md`](guides/STUDIO-GETTING-STARTED.fr.md)
+- Studio fournit désormais un CRUD local sur les enregistrements des objets liés aux listes/formulaires, des références typées, une validation des contraintes de données et l'édition des relations métier.
+- Les processus sont encore descriptifs et navigables ; leur moteur d'exécution, la messagerie transportée, les permissions et la coédition ne sont pas inclus dans cette tranche.

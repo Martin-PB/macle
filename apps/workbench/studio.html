@@ -13,7 +13,7 @@
   <header class="studio-topbar">
     <a class="brand" href="./studio.html" aria-label="MACLE Studio"><span class="brand-mark">M</span><span>MACLE <small>STUDIO</small></span></a>
     <div class="workspace-title"><span class="status-dot"></span><span id="workspace-name">Chargement du modèle…</span><small>ESPACE DE CONCEPTION</small></div>
-    <div class="top-actions"><span id="save-status" role="status">Exemple</span><button class="quiet-button" id="import-button">Importer</button><button class="primary-button" id="export-button">Exporter le modèle ↗</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
+    <div class="top-actions"><span id="save-status" role="status">Exemple</span><button class="quiet-button" id="help-button">Guide</button><button class="quiet-button" id="import-button">Importer</button><button class="primary-button" id="export-button">Exporter le modèle ↗</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
   </header>
   <main class="studio">
     <aside class="left-panel" aria-label="Explorateur du modèle">
@@ -43,6 +43,18 @@
       <div id="validation" class="validation" aria-live="polite"></div>
     </aside>
   </main>
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+    <div class="help-head"><div><span class="panel-kicker">PRISE EN MAIN</span><h2 id="help-title">Construire votre premier espace métier</h2></div><button type="button" class="quiet-button" id="close-help">Fermer</button></div>
+    <p>MACLE relie trois descriptions qui doivent rester cohérentes entre elles.</p>
+    <ol class="help-steps">
+      <li><b>Décrire le domaine</b><span>Dans « Domaine », sélectionnez un objet. Ajoutez ses propriétés et ses relations métier.</span></li>
+      <li><b>Décrire le travail</b><span>Dans « Processus », sélectionnez une étape pour préciser son acteur, son opération et les objets lus, créés ou modifiés.</span></li>
+      <li><b>Composer une vue</b><span>Dans « Vues », sélectionnez un bloc de liste ou de formulaire et liez-le à un objet métier. Le centre affiche le résultat.</span></li>
+      <li><b>Manipuler les données</b><span>Dans une liste liée, cliquez sur « ＋ Nouveau », remplissez les champs puis enregistrez. Vous pouvez ensuite modifier ou supprimer chaque ligne.</span></li>
+      <li><b>Conserver le travail</b><span>Les changements sont enregistrés dans ce navigateur. « Exporter le modèle » produit un fichier JSON contenant la description et les enregistrements.</span></li>
+    </ol>
+    <div class="help-notice"><b>Important :</b> les données du démonstrateur sont locales et modifiables. Les processus sont décrits, pas encore exécutés automatiquement ; les messages ne sont pas transmis à d’autres personnes.</div>
+  </dialog>
   <script type="module" src="./studio.js"></script>
 </body>
 </html>

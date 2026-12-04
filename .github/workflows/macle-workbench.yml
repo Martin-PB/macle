@@ -2,7 +2,7 @@ name: MACLE business workbench
 on:
   pull_request:
     branches: [main]
-    paths: ["apps/workbench/**","schemas/workbench-model.schema.json","tests/workbench-model.test.mjs",".github/workflows/macle-workbench.yml"]
+    paths: ["apps/workbench/**","schemas/workbench-model.schema.json","tests/workbench-model.test.mjs","tests/workbench-data.test.mjs","tests/studio-interface.test.mjs",".github/workflows/macle-workbench.yml"]
   push:
     branches: [main]
     paths: ["apps/workbench/**","schemas/workbench-model.schema.json","tests/workbench-model.test.mjs",".github/workflows/macle-workbench.yml"]
@@ -22,12 +22,16 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check apps/workbench/model.mjs
+          node --check apps/workbench/data.mjs
           node --check apps/workbench/app.js
           node --check apps/workbench/studio.js
           node --check tests/workbench-model.test.mjs
+          node --check tests/workbench-data.test.mjs
           node --check tests/studio-interface.test.mjs
-      - name: Validate example model
-        run: node tests/workbench-model.test.mjs
+      - name: Validate example model and data layer
+        run: |
+          node tests/workbench-model.test.mjs
+          node tests/workbench-data.test.mjs
           node tests/studio-interface.test.mjs
       - name: Validate JSON
         run: |
