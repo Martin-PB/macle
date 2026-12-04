@@ -1,0 +1,116 @@
+import {readFile, writeFile} from "node:fs/promises";
+import {fileURLToPath} from "node:url";
+import {dirname, resolve} from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+const NODE_MAPPING = {
+  "user-interface": {
+    nodeKinds: ["view"],
+    status: "partial",
+    rationale: "LeanUI can model a view, but MACLE's abstract capability and its realization contract are not represented by the view node alone."
+  },
+  "database-service": {
+    nodeKinds: ["datasource", "data_query"],
+    status: "partial",
+    rationale: "Datasource and query nodes cover data access structure; authorization, transaction semantics and the provider binding need separate modelling."
+  },
+  "compute-service": {
+    nodeKinds: ["service_contract", "service_class", "service_method"],
+    status: "partial",
+    rationale: "Service nodes can describe a callable interface and implementation shape, but not every compute runtime or resource guarantee."
+  },
+  "ai-service": {
+    nodeKinds: ["service_contract", "service_class", "service_method"],
+    status: "partial",
+    rationale: "The service abstraction can expose an AI endpoint; probabilistic behaviour, model identity, evaluation evidence and provider policy remain external MACLE contract data."
+  },
+  "rules-engine": {
+    nodeKinds: ["service_contract", "service_class", "service_method"],
+    status: "partial",
+    rationale: "An external rules engine can be exposed as a service. Predicate/validator/action nodes are alternatives only when rules are explicitly modelled inside LeanUI."
+  }
+};
+
+const NON_PROJECTED_FIELDS = [
+  "capability identity and its many-to-many relation to realizations",
+  "preconditions and postconditions as general structured predicates",
+  "protocol, temporal and interaction semantics",
+  "effects and resource budgets as compositional contracts",
+  "determinism and probabilistic uncertainty",
+  "assumptions and environment constraints",
+  "security, privacy, authorization and data-residency obligations",
+  "provenance, licence and version lifecycle",
+  "assurance claims, evidence, scope and confidence"
+];
+
+export function buildProjectionPlan(model) {
+  const realizationPlans = model.realizations.map(realization => {
+    const mapping = NODE_MAPPING[realization.kind];
+    if (!mapping) {
+      return {
+        realizationId: realization.id,
+        status: "no-mapping",
+        candidateNodeKinds: [],
+        rationale: "No reviewed LeanUI node mapping exists for this realization kind."
+      };
+    }
+    return {
+      realizationId: realization.id,
+      capabilityId: realization.capabilityId,
+      status: mapping.status,
+      candidateNodeKinds: [...mapping.nodeKinds],
+      rationale: mapping.rationale,
+      ports: realization.ports.map(port => ({
+        portId: port.id,
+        direction: port.direction,
+        macleType: port.dataType,
+        leanUiPort: "unresolved",
+        status: "requires-schema-and-port-resolution"
+      }))
+    };
+  });
+
+  const unsupportedKinds = [...new Set(realizationPlans.filter(item => item.status === "no-mapping").map(item => item.realizationId))];
+  const structuralBlockers = [
+    "No LeanUI SpecGraph object is emitted: actual node schemas, identifiers, port declarations and edge constructors must be validated against a pinned LeanUI checkout.",
+    "MACLE port data types (Query, Records, Features, Classification, Decision) are not asserted to equal LeanUI PortType values.",
+    "No edge is emitted until source and target port compatibility is established using LeanUI's actual port definitions."
+  ];
+
+  return {
+    format: "macle-leanui-projection-plan",
+    formatVersion: "1.0.0",
+    sourceModel: model.title,
+    status: unsupportedKinds.length ? "blocked" : "analysis-only",
+    target: {
+      project: "LeanUI",
+      graphFormat: "SpecGraph",
+      emitted: false,
+      reason: "This artifact is a loss-aware mapping plan, deliberately not a fabricated SpecGraph."
+    },
+    realizationPlans,
+    capabilityHandling: {
+      status: "retained-outside-projection",
+      reason: "Capability is an abstract MACLE concept; mapping it directly to service_class or view would collapse capability and realization."
+    },
+    connectionHandling: {
+      count: model.connections.length,
+      status: "not-emitted",
+      reason: "Matching MACLE dataType labels is insufficient to prove LeanUI port compatibility or protocol/semantic compatibility."
+    },
+    nonProjectedFields: [...NON_PROJECTED_FIELDS],
+    structuralBlockers,
+    assurance: {
+      status: "not-assessed",
+      statement: "A successful mapping plan is not a LeanUI validation, executable composition, compatibility verdict or proof."
+    }
+  };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const model = JSON.parse(await readFile(resolve(here, "model.json"), "utf8"));
+  const plan = buildProjectionPlan(model);
+  await writeFile(resolve(here, "projection-plan.json"), JSON.stringify(plan, null, 2) + "\n");
+  process.stdout.write("Wrote projection-plan.json (analysis only; not a SpecGraph).\n");
+}
