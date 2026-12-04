@@ -87,7 +87,7 @@ function renderCanvas(){
   const components=v.components;
   $("#canvas").innerHTML='<div class="work-preview"><div class="preview-welcome"><div><span class="preview-kicker">ESPACE COLLABORATIF · EXEMPLE</span><h2>'+esc(v.label)+'</h2><p>'+esc(v.purpose)+'</p></div><div class="preview-date"><span>VENDREDI</span><b>04</b><small>DÉCEMBRE 2026</small></div></div>'+
     '<div class="preview-metrics"><div><span>BESOINS OUVERTS</span><b>08</b><small>3 à qualifier</small></div><div><span>OFFRES DISPONIBLES</span><b>14</b><small>5 organisations</small></div><div><span>MISES EN RELATION</span><b>06</b><small>Ce mois-ci</small></div></div>'+
-    '<div class="preview-components">'+components.map(c=>'<article class="preview-component '+(c.id===selectedComponent?"focused":"")+'" data-component="'+esc(c.id)+'">'+objectCard(c)+'</article>').join("")+
+    '<div class="preview-components">'+components.map(c=>'<article tabindex="0" role="button" aria-label="Sélectionner le composant '+esc(c.label)+'" class="preview-component '+(c.id===selectedComponent?"focused":"")+'" data-component="'+esc(c.id)+'">'+objectCard(c)+'</article>').join("")+
     (components.length?"":'<div class="empty-canvas"><span>＋</span><h3>Votre vue commence ici</h3><p>Ajoutez des blocs depuis le bouton « Bloc » ou l’explorateur.</p></div>')+'</div>'+
     '<div class="preview-disclaimer">Interface de démonstration · données fictives · aucune action métier n’est exécutée</div></div>';
 }
@@ -183,7 +183,8 @@ $("#inspector").addEventListener("change",e=>{
   const viewLabel=e.target.dataset.edit;
   if(viewLabel==="view-label"){currentView().label=e.target.value;save();render();}
 });
-$("#canvas").addEventListener("click",e=>{const card=e.target.closest("[data-component]");if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
+$("#canvas").addEventListener("click",e=>{const object=e.target.closest("[data-action='select-object']");if(object){selectedObject=object.dataset.id;setMode("domain");return;}const card=e.target.closest("[data-component]");if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
+$("#canvas").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-component]")){e.preventDefault();selectedComponent=e.target.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
 $("#view-select").addEventListener("change",e=>{selectedView=e.target.value;selectedComponent=currentView()?.components[0]?.id||"";render();});
 $("#add-component").addEventListener("click",addComponent);
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
