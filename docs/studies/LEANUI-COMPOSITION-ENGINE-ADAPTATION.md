@@ -363,8 +363,9 @@ Ces tests valident le comportement du plan MACLE, pas la compatibilité avec Lea
 Le prototype distingue désormais la compatibilité des types de données de celle des protocoles d'interaction. La fonction analyzeConnectionCompatibility examine les deux ports d'une connexion :
 - si les types de données déclarés diffèrent, le résultat est incompatible ;
 - si les types correspondent mais qu'au moins un protocole manque, le résultat est unknown ;
-- si les deux protocoles sont déclarés, les dimensions communes pattern, cardinality, ordering et delivery sont comparées ;
-- même lorsque ces dimensions correspondent, le résultat est limité à compatible-at-declared-protocol-level et ne prouve ni la sémantique métier ni le comportement d'exécution.
+- si les dimensions pattern, cardinality, ordering et delivery sont en conflit, le résultat est incompatible ;
+- si une dimension requise n'est pas déclarée aux deux extrémités, le résultat reste unknown ;
+- uniquement lorsque les quatre dimensions sont présentes et identiques, le résultat est limité à compatible-at-declared-protocol-level et ne prouve ni la sémantique métier ni le comportement d'exécution.
 
 Un test négatif démontre un cas important : deux ports Features peuvent avoir le même type, mais rester incompatibles si l'un émet un flux de plusieurs valeurs et que l'autre attend une réponse unique. Le test vérifie que le type seul n'autorise pas la connexion.
 
