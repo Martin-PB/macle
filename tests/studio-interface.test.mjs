@@ -29,7 +29,7 @@ assert.match(js,/validateRecordCollection/);
 assert.match(data,/export function createRecord/);
 assert.doesNotMatch(js,/\beval\s*\(|new Function\s*\(/);
 assert.match(css,/\.preview-component:focus-visible/);
-assert.match(sw,/macle-workbench-0\.3\.6/);
+assert.match(sw,/macle-workbench-0\.3\.7/);
 assert.match(sw,/\.\/studio\.html/);
 assert.match(sw,/\.\/studio\.js/);
 assert.match(sw,/\.\/studio\.css/);
