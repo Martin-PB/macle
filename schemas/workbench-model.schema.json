@@ -10,8 +10,7 @@
     "domain",
     "processes",
     "interfaces",
-    "messages",
-    "data"
+    "messages"
   ],
   "additionalProperties": false,
   "properties": {
