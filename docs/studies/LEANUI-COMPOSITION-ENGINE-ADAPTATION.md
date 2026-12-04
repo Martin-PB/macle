@@ -358,3 +358,18 @@ Ces tests valident le comportement du plan MACLE, pas la compatibilité avec Lea
 - 2026-12-04 — Identification d'extensions spécialisées (DataSourceRegistry) et distinction avec un registre universel de nœuds, non établi.
 - 2026-12-04 — Ajout d'un plan de projection MACLE → LeanUI avec pertes explicites ; aucun SpecGraph n'est fabriqué.
 - 2026-12-04 — Ajout de tests négatifs sur la non-projection, la conservation des dimensions MACLE et le blocage des types inconnus.
+## 16. Expérience E3 — compatibilité de protocole distincte du typage
+
+Le prototype distingue désormais la compatibilité des types de données de celle des protocoles d'interaction. La fonction analyzeConnectionCompatibility examine les deux ports d'une connexion :
+- si les types de données déclarés diffèrent, le résultat est incompatible ;
+- si les types correspondent mais qu'au moins un protocole manque, le résultat est unknown ;
+- si les deux protocoles sont déclarés, les dimensions communes pattern, cardinality, ordering et delivery sont comparées ;
+- même lorsque ces dimensions correspondent, le résultat est limité à compatible-at-declared-protocol-level et ne prouve ni la sémantique métier ni le comportement d'exécution.
+
+Un test négatif démontre un cas important : deux ports Features peuvent avoir le même type, mais rester incompatibles si l'un émet un flux de plusieurs valeurs et que l'autre attend une réponse unique. Le test vérifie que le type seul n'autorise pas la connexion.
+
+Dans le modèle initial, les protocoles ne sont pas déclarés ; les cinq connexions reçoivent donc un statut unknown. C'est volontaire : l'absence de description n'est pas interprétée comme une compatibilité par défaut.
+
+Cette expérience ne définit pas encore un langage complet de protocoles. Elle fournit un contre-exemple testable et une première séparation des verdicts. Les prochains travaux devront traiter les protocoles conversationnels, la temporalité, les erreurs, les reprises, l'idempotence, les annulations et les flux partiels.
+
+Tests ajoutés : même type sans protocole déclaré → unknown ; même type avec pattern/cardinality incompatibles → incompatible.
