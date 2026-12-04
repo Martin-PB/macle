@@ -66,11 +66,13 @@ export function analyzeConnectionCompatibility(model, connection) {
 }
 
 export function buildProjectionPlan(model) {
+  const selectedRealizations = new Set(model.composition?.realizationIds ?? []);
   const realizationPlans = model.realizations.map(realization => {
     const mapping = NODE_MAPPING[realization.kind];
     if (!mapping) {
       return {
         realizationId: realization.id,
+        selected: selectedRealizations.has(realization.id),
         status: "no-mapping",
         candidateNodeKinds: [],
         rationale: "No reviewed LeanUI node mapping exists for this realization kind."
@@ -79,6 +81,7 @@ export function buildProjectionPlan(model) {
     return {
       realizationId: realization.id,
       capabilityId: realization.capabilityId,
+      selected: selectedRealizations.has(realization.id),
       status: mapping.status,
       candidateNodeKinds: [...mapping.nodeKinds],
       rationale: mapping.rationale,
@@ -113,7 +116,7 @@ export function buildProjectionPlan(model) {
     realizationPlans,
     capabilityHandling: {
       status: "retained-outside-projection",
-      reason: "Capability is an abstract MACLE concept; mapping it directly to service_class or view would collapse capability and realization."
+      reason: "Capability is an abstract MACLE concept; one capability may have several alternative realizations, and mapping it directly to service_class or view would collapse those levels."
     },
     connectionHandling: {
       count: model.connections.length,
