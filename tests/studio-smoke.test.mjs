@@ -53,7 +53,7 @@ try{
   await page.locator('#inspector [data-edit="operation"]').fill("Évaluer les critères");
   await page.locator('#inspector [data-edit="decisionQuestion"]').fill("Faut-il poursuivre ?");
   await page.locator("#inspector [data-edit-guards]").fill("Le besoin est qualifié\nUne offre est disponible");
-  await page.locator("#inspector [data-edit-guards]").press("Tab");
+  assert.equal(await page.locator("#inspector [data-edit-guards]").inputValue(),"Le besoin est qualifié\\nUne offre est disponible");
   await page.locator("#inspector [data-edit-guards]").evaluate(el=>el.dispatchEvent(new Event("change",{bubbles:true})));
   await page.locator('#inspector [data-edit-array="reads"]').selectOption("expertise-need");
   await page.locator('#inspector [data-edit-array="next"]').selectOption("receive");
