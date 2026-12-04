@@ -13,7 +13,7 @@ test("validates the heterogeneous UI → SQL → compute → AI → rules compos
 
 test("rejects a connection whose data types differ", () => {
   const invalid = structuredClone(model);
-  invalid.connections[1].to.port = "classification";
+  invalid.realizations.find(item => item.id === "sql.records").ports.find(port => port.id === "records").dataType = "Rows";
   assert.ok(validateModel(invalid).some(message => message.includes("incompatible data types")));
 });
 
