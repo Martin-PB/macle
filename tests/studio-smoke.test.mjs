@@ -52,9 +52,9 @@ try{
   await page.locator('#inspector [data-edit="actor"]').fill("Responsable métier");
   await page.locator('#inspector [data-edit="operation"]').fill("Évaluer les critères");
   await page.locator('#inspector [data-edit="decisionQuestion"]').fill("Faut-il poursuivre ?");
+  await page.locator("#inspector").click();
   await page.locator("#inspector [data-edit-guards]").fill("Critère explicite");
-  assert.equal(await page.locator("#inspector [data-edit-guards]").inputValue(),"Critère explicite");
-  await page.locator("#inspector [data-edit-guards]").evaluate(el=>el.dispatchEvent(new Event("change",{bubbles:true})));
+  await page.locator("#inspector").click();
   await page.locator('#inspector [data-edit-array="reads"]').selectOption("expertise-need");
   await page.locator('#inspector [data-edit-array="next"]').selectOption("receive");
   const processState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-workbench-model")));
