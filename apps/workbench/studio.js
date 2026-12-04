@@ -204,3 +204,5 @@ fetch("./example.json").then(r=>{if(!r.ok)throw Error("Exemple indisponible");re
   selectedObject=model.domain.objects[0]?.id||"";selectedProcess=model.processes[0]?.id||"";selectedStep=currentProcess()?.steps[0]?.id||"";selectedView=model.interfaces[0]?.id||"";selectedComponent=currentView()?.components[0]?.id||"";
   render();$("#save-status").textContent="● Modèle chargé";
 }).catch(error=>{$("#canvas").innerHTML='<div class="empty-canvas">Impossible de charger le modèle : '+esc(error.message)+'</div>';});
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
