@@ -25,6 +25,16 @@ const page=await browser.newPage({acceptDownloads:true});
 const pageErrors=[];
 const consoleErrors=[];
 const failedResponses=[];
+const preferencePage=await browser.newPage({colorScheme:"dark"});
+try{
+  await preferencePage.goto(`http://127.0.0.1:${address.port}/studio.html`);
+  await preferencePage.locator("#canvas .preview-component").first().waitFor();
+  assert.equal(await preferencePage.locator("html").getAttribute("data-theme"),"dark","Sans choix enregistré, le premier affichage doit suivre le thème système sombre");
+  await preferencePage.emulateMedia({colorScheme:"light"});
+  await preferencePage.waitForTimeout(50);
+  assert.equal(await preferencePage.locator("html").getAttribute("data-theme"),"light","Sans choix manuel, le thème doit suivre un changement de préférence système");
+  await preferencePage.close();
+}catch(error){await preferencePage.close();throw error;}
 page.on("pageerror",error=>pageErrors.push(error.message));
 page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text());});
 page.on("response",response=>{if(response.status()>=400)failedResponses.push(response.status()+" "+response.url());});
@@ -64,7 +74,7 @@ try{
       const alpha=pixels[(y*canvas.width+x)*4+3];
       if(alpha>16){opaque++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
         const offset=(y*canvas.width+x)*4;
-        if(pixels[offset]>245&&pixels[offset+1]>245&&pixels[offset+2]>245){
+        if(pixels[offset]>220&&pixels[offset+1]>220&&pixels[offset+2]>220){
           let edge=false;
           for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){
             const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=canvas.width||ny>=canvas.height||pixels[(ny*canvas.width+nx)*4+3]<16)edge=true;
@@ -83,6 +93,8 @@ try{
   const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.svg");
   const iconAlpha=await inspectAlpha("/assets/brand/macle-icon-transparent.svg");
   assert.ok(crystalAlpha.opaque>100,"Le cristal doit contenir des pixels visibles");
+  assert.equal(crystalAlpha.whiteEdge,0,"Le cristal ne doit conserver aucun pixel blanc ou quasi blanc opaque sur son contour");
+  assert.equal(wordmarkAlpha.whiteEdge,0,"Le lettrage ne doit conserver aucun pixel blanc ou quasi blanc opaque sur son contour");
   assert.ok(wordmarkAlpha.opaque>100,"Le lettrage MACLE doit contenir des pixels visibles");
   assert.ok(iconAlpha.opaque>100,"Le favicon doit contenir le cristal visible");
   assert.ok(crystalAlpha.corners.every(alpha=>alpha<16),"Le fond du cristal doit être transparent sur les quatre coins");
