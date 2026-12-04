@@ -156,26 +156,6 @@
     "status": "not-emitted",
     "reason": "Matching MACLE dataType labels is insufficient to prove LeanUI port compatibility or protocol/semantic compatibility."
   },
-  "nonProjectedFields": [
-    "capability identity and its many-to-many relation to realizations",
-    "preconditions and postconditions as general structured predicates",
-    "protocol, temporal and interaction semantics",
-    "effects and resource budgets as compositional contracts",
-    "determinism and probabilistic uncertainty",
-    "assumptions and environment constraints",
-    "security, privacy, authorization and data-residency obligations",
-    "provenance, licence and version lifecycle",
-    "assurance claims, evidence, scope and confidence"
-  ],
-  "structuralBlockers": [
-    "No LeanUI SpecGraph object is emitted: actual node schemas, identifiers, port declarations and edge constructors must be validated against a pinned LeanUI checkout.",
-    "MACLE port data types (Query, Records, Features, Classification, Decision) are not asserted to equal LeanUI PortType values.",
-    "No edge is emitted until source and target port compatibility is established using LeanUI's actual port definitions."
-  ],
-  "assurance": {
-    "status": "not-assessed",
-    "statement": "A successful mapping plan is not a LeanUI validation, executable composition, compatibility verdict or proof."
-  },
   "protocolAnalysis": [
     {
       "connectionId": "ui-to-sql",
@@ -202,5 +182,25 @@
       "status": "unknown",
       "reason": "Data types match, but one or both endpoint protocols are undeclared."
     }
-  ]
+  ],
+  "nonProjectedFields": [
+    "capability identity and its many-to-many relation to realizations",
+    "preconditions and postconditions as general structured predicates",
+    "protocol, temporal and interaction semantics",
+    "effects and resource budgets as compositional contracts",
+    "determinism and probabilistic uncertainty",
+    "assumptions and environment constraints",
+    "security, privacy, authorization and data-residency obligations",
+    "provenance, licence and version lifecycle",
+    "assurance claims, evidence, scope and confidence"
+  ],
+  "structuralBlockers": [
+    "No LeanUI SpecGraph object is emitted: actual node schemas, identifiers, port declarations and edge constructors must be validated against a pinned LeanUI checkout.",
+    "MACLE port data types (Query, Records, Features, Classification, Decision) are not asserted to equal LeanUI PortType values.",
+    "No edge is emitted until source and target port compatibility is established using LeanUI's actual port definitions."
+  ],
+  "assurance": {
+    "status": "not-assessed",
+    "statement": "A successful mapping plan is not a LeanUI validation, executable composition, compatibility verdict or proof."
+  }
 }
