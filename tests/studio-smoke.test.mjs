@@ -80,12 +80,12 @@ try{
     const selectors=[".workspace-title",".canvas-heading h1",".mode.active",".tree-item.selected",".preview-welcome h2",".preview-welcome p",".quiet-button",".primary-button",".inspector-field",".inspector-field input",".panel-kicker",".block-label",".validation-good"];
     return selectors.map(selector=>{const el=document.querySelector(selector);if(!el)return {selector,missing:true};const style=getComputedStyle(el);return {selector,ratio:ratio(style.color,background(el)),color:style.color,background:background(el)};});
   });
-  const lightAudit=await contrastAudit();
+  const lightTextFailures=await visibleTextAudit();\n  assert.deepEqual(lightTextFailures,[],"Contraste de tous les textes visibles insuffisant en mode clair : "+JSON.stringify(lightTextFailures));\n  const lightAudit=await contrastAudit();
   assert.ok(lightAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode clair : "+JSON.stringify(lightAudit.filter(item=>item.missing||item.ratio<4.5)));
   await page.getByRole("button",{name:"Mode sombre"}).click();
   assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","Le mode sombre doit s'activer");
   assert.equal(await page.locator("#theme-toggle").getAttribute("aria-pressed"),"true");
-  const darkAudit=await contrastAudit();
+  const darkTextFailures=await visibleTextAudit();\n  assert.deepEqual(darkTextFailures,[],"Contraste de tous les textes visibles insuffisant en mode sombre : "+JSON.stringify(darkTextFailures));\n  const darkAudit=await contrastAudit();
   assert.ok(darkAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode sombre : "+JSON.stringify(darkAudit.filter(item=>item.missing||item.ratio<4.5)));
   await page.reload();
   await page.locator("#canvas .preview-component").first().waitFor();
