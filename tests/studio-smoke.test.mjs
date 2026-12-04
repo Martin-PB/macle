@@ -125,7 +125,7 @@ try{
   assert.ok(lightAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode clair : "+JSON.stringify(lightAudit.filter(item=>item.missing||item.ratio<4.5)));
   const semanticPalette=async()=>page.evaluate(()=>{
     const selectors=[".status-dot",".preview-badge",".trend",".brand-context",".validation-good"];
-    const hue=color=>{const m=color.match(/[\\d.]+/g);if(!m)return -1;let [r,g,b]=m.slice(0,3).map(v=>Number(v)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return h;};
+    const hue=color=>{const m=color.match(/[\d.]+/g);if(!m)return -1;let [r,g,b]=m.slice(0,3).map(v=>Number(v)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return h;};
     return Object.fromEntries(selectors.map(selector=>{const el=document.querySelector(selector);if(!el)return null;const style=getComputedStyle(el),color=selector===".status-dot"?style.backgroundColor:style.color;return [selector,{color,hue:hue(color)}];}).filter(Boolean));
   });
   const lightPalette=await semanticPalette();
@@ -153,7 +153,7 @@ try{
   assert.equal(darkSurfaces.crystalFilter,"none","Le cristal ne doit pas être inversé en mode sombre");
   assert.notEqual(darkSurfaces.body,darkSurfaces.header,"Le fond général et l'en-tête doivent être distincts");
   assert.notEqual(darkSurfaces.canvas,darkSurfaces.card,"L'aperçu doit se détacher du fond du canevas");
-  assert.ok(darkSurfaces.body.match(/[\\d.]+/g).slice(0,3).every(value=>Number(value)>30),"Le mode sombre doit rester ardoise et ne pas devenir noir");
+  assert.ok(darkSurfaces.body.match(/[\d.]+/g).slice(0,3).every(value=>Number(value)>30),"Le mode sombre doit rester ardoise et ne pas devenir noir");
   assert.ok(darkPalette[".brand-context"].hue>=25&&darkPalette[".brand-context"].hue<=65,"STUDIO doit rester doré en mode sombre");
   assert.ok(darkPalette[".preview-badge"].hue>=90&&darkPalette[".preview-badge"].hue<=175,"La pastille APERÇU doit rester verte en mode sombre");
   assert.ok(darkPalette[".trend"].hue>=90&&darkPalette[".trend"].hue<=175,"L'indicateur d'expertise doit rester vert en mode sombre");
