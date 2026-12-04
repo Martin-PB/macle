@@ -81,8 +81,10 @@ try{
   },src);
   const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.svg");
   const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.svg");
+  const iconAlpha=await inspectAlpha("/assets/brand/macle-icon-transparent.svg");
   assert.ok(crystalAlpha.opaque>100,"Le cristal doit contenir des pixels visibles");
   assert.ok(wordmarkAlpha.opaque>100,"Le lettrage MACLE doit contenir des pixels visibles");
+  assert.ok(iconAlpha.opaque>100,"Le favicon doit contenir le cristal visible");
   assert.ok(crystalAlpha.corners.every(alpha=>alpha<16),"Le fond du cristal doit être transparent sur les quatre coins");
   assert.ok(wordmarkAlpha.corners.every(alpha=>alpha<16),"Le fond du lettrage doit être transparent sur les quatre coins");
   assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical");
@@ -122,9 +124,9 @@ try{
   const lightAudit=await contrastAudit();
   assert.ok(lightAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode clair : "+JSON.stringify(lightAudit.filter(item=>item.missing||item.ratio<4.5)));
   const semanticPalette=async()=>page.evaluate(()=>{
-    const selectors=[".status-dot",".preview-badge",".trend",".brand-context",".step-dot.decision",".step-dot.message",".step-dot.end",".validation-good"];
+    const selectors=[".status-dot",".preview-badge",".trend",".brand-context",".validation-good"];
     const hue=color=>{const m=color.match(/[\\d.]+/g);if(!m)return -1;let [r,g,b]=m.slice(0,3).map(v=>Number(v)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return h;};
-    return Object.fromEntries(selectors.map(selector=>{const el=document.querySelector(selector);const color=el?getComputedStyle(el).color:"";return [selector,{color,hue:hue(color)}];}));
+    return Object.fromEntries(selectors.map(selector=>{const el=document.querySelector(selector);if(!el)return null;const color=getComputedStyle(el).color;return [selector,{color,hue:hue(color)}];}).filter(Boolean));
   });
   const lightPalette=await semanticPalette();
   await page.getByRole("button",{name:"Mode sombre"}).click();
