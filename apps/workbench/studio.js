@@ -106,7 +106,7 @@ function renderInspector(){
   } else if(mode==="process"){
     const p=currentProcess(),s=currentStep();if(!p){box.innerHTML='<p class="empty-state">Ajoutez un processus.</p>';return;}
     if(!s){box.innerHTML='<p class="empty-state">Ajoutez une étape à ce processus.</p>';return;}
-    box.innerHTML='<div class="selection-kind"><span class="selection-icon">↝</span><span>ÉTAPE DE PROCESSUS</span></div>'+field("Nom de l'étape","label",s.label)+
+    box.innerHTML='<div class="selection-kind"><span class="selection-icon">↝</span><span>PROCESSUS</span></div>'+field("Nom du processus","process-label",p.label)+'<label class="inspector-field"><span>Finalité du processus</span><textarea data-edit-process="purpose">'+esc(p.purpose)+'</textarea></label><div class="inspector-divider"></div><div class="selection-kind"><span class="selection-icon">·</span><span>ÉTAPE SÉLECTIONNÉE</span></div>'+field("Nom de l'étape","label",s.label)+
       '<label class="inspector-field"><span>Type</span><select data-edit="kind">'+["event","task","decision","message","end"].map(t=>'<option '+(s.kind===t?"selected":"")+'>'+t+'</option>').join("")+'</select></label>'+
       field("Acteur responsable","actor",s.actor)+field("Opération","operation",s.operation||"")+
       '<label class="inspector-field"><span>Objet principal</span><select data-edit="object"><option value="">Aucun</option>'+model.domain.objects.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===s.object?"selected":"")+'>'+esc(o.label)+'</option>').join("")+'</select></label>'+
