@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 const root=new URL("../apps/workbench/",import.meta.url);
-const [html,js,css,sw,data,manifest,logo,icon,logoArtwork]=await Promise.all(["studio.html","studio.js","studio.css","service-worker.js","data.mjs","manifest.webmanifest","assets/brand/macle-logo.svg","assets/brand/macle-icon.svg","assets/brand/macle-logo.jpeg"].map(x=>readFile(new URL(x,root),x.endsWith(".jpeg")?undefined:"utf8")));
+const [html,js,css,sw,data,manifest,logo,icon]=await Promise.all(["studio.html","studio.js","studio.css","service-worker.js","data.mjs","manifest.webmanifest","assets/brand/macle-logo.svg","assets/brand/macle-icon.svg"].map(x=>readFile(new URL(x,root),"utf8")));
 assert.match(html,/id="tree"/);
 assert.match(html,/id="canvas"/);
 assert.match(html,/id="inspector"/);
