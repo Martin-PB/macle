@@ -28,7 +28,7 @@ The first experimental slice is a local-first, declarative workbench:
 - save locally and import/export a versioned JSON model;
 - define contextual message types.
 
-To run it locally, use `python -m http.server 8000 --directory apps/workbench` from the repository root, then open `http://localhost:8000/studio.html` for the visual three-panel Studio, or `http://localhost:8000/index.html` for the original step-by-step editor. The sample domain is a network for sharing professional expertise.
+To run it locally, use `python -m http.server 8000 --directory apps/workbench` from the repository root, then open `http://localhost:8000/studio.html` for the visual three-panel Studio, or `http://localhost:8000/index.html` for the original step-by-step editor. The Studio keeps the model explorer, live preview and context-sensitive inspector visible together; see the [interface proposal](docs/research/STUDIO-INTERFACE-PROPOSAL-2026-12-04.fr.md). The sample domain is a network for sharing professional expertise.
 
 This is an early prototype, not yet a production DSL, workflow execution engine, messaging transport or real-time collaborative editor. Structural checks do not prove that a business model is complete, a process is appropriate or an interface is ergonomic.
 
