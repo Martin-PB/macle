@@ -1,27 +1,434 @@
 {
- "modelVersion":"0.1.0",
- "workspace":{"id":"mutualisation-expertise","name":"Mutualisation d'expertise","language":"fr","description":"Conception d'un service partagé entre organisations."},
- "domain":{"objects":[
-  {"id":"organization","label":"Organisation","description":"Organisation membre du réseau.","tags":["acteur"],"properties":[{"id":"name","label":"Nom","type":"string","required":true},{"id":"sector","label":"Secteur","type":"string"},{"id":"contact","label":"Contact principal","type":"email"}]},
-  {"id":"expertise-need","label":"Besoin d'expertise","description":"Demande contextualisée d'une organisation.","tags":["besoin"],"properties":[{"id":"title","label":"Intitulé","type":"string","required":true},{"id":"description","label":"Description","type":"text","required":true},{"id":"urgency","label":"Urgence","type":"enum","values":["faible","normale","élevée"]},{"id":"status","label":"Statut","type":"enum","values":["nouveau","qualifié","apparié","pourvu","clos"]},{"id":"requester","label":"Organisation demandeuse","type":"reference","targetObject":"organization","required":true}]},
-  {"id":"expertise-offer","label":"Offre d'expertise","description":"Compétence, disponibilité ou capacité proposée.","tags":["offre"],"properties":[{"id":"title","label":"Compétence proposée","type":"string","required":true},{"id":"scope","label":"Périmètre","type":"text"},{"id":"availability","label":"Disponibilité","type":"string"},{"id":"provider","label":"Organisation contributrice","type":"reference","targetObject":"organization","required":true}]},
-  {"id":"work-message","label":"Message de travail","description":"Échange contextualisé entre acteurs.","tags":["communication"],"properties":[{"id":"subject","label":"Objet","type":"string","required":true},{"id":"body","label":"Contenu","type":"text","required":true},{"id":"sender","label":"Expéditeur","type":"string","required":true},{"id":"recipients","label":"Destinataires","type":"text","required":true},{"id":"visibility","label":"Visibilité","type":"enum","values":["privé","équipe","organisation","externe"]},{"id":"context","label":"Référence métier","type":"string"}]}
- ],"relations":[{"id":"organization-requests","label":"formule","from":"organization","to":"expertise-need","cardinality":"one-to-many"},{"id":"organization-offers","label":"propose","from":"organization","to":"expertise-offer","cardinality":"one-to-many"}]},
- "processes":[{"id":"qualify-match-need","label":"Qualifier et apparier un besoin","purpose":"Faire émerger une réponse adaptée sans score unique.","trigger":"Une organisation publie un besoin.","steps":[
-  {"id":"receive","label":"Recevoir le besoin","kind":"event","actor":"Système","object":"expertise-need","operation":"Créer une demande","creates":["expertise-need"],"emits":["NeedSubmitted"],"next":["qualify"]},
-  {"id":"qualify","label":"Clarifier le contexte","kind":"task","actor":"Référent métier","object":"expertise-need","operation":"Compléter critères et contraintes","reads":["expertise-need"],"updates":["expertise-need"],"next":["explore"]},
-  {"id":"explore","label":"Explorer les offres","kind":"task","actor":"Coordinateur","object":"expertise-offer","operation":"Comparer compétences, disponibilité et contexte","reads":["expertise-need","expertise-offer"],"next":["decide"]},
-  {"id":"decide","label":"Choisir une suite","kind":"decision","actor":"Demandeur et contributeur","object":"expertise-need","operation":"Accepter, préciser ou refuser","reads":["expertise-need","expertise-offer"],"decisionQuestion":"Cette offre répond-elle au besoin dans ce contexte ?","guards":["Les contraintes explicites du besoin sont satisfaites"],"next":["notify"]},
-  {"id":"notify","label":"Échanger et convenir","kind":"message","actor":"Parties concernées","object":"work-message","operation":"Envoyer une proposition contextualisée","creates":["work-message"],"emits":["ProposalSent"],"next":["close"]},
-  {"id":"close","label":"Capitaliser le résultat","kind":"end","actor":"Coordinateur","object":"expertise-need","operation":"Enregistrer issue et apprentissages","updates":["expertise-need"],"emits":["NeedOutcomeRecorded"],"next":[]}
- ]}],
- "interfaces":[{"id":"network-overview","label":"Vue du réseau","purpose":"Voir besoins, offres et échanges actifs.","audience":"Coordinateurs et membres","components":[
-  {"id":"intro","type":"heading","label":"Réseau d'expertise"},
-  {"id":"needs-count","type":"metric","label":"Besoins à qualifier","object":"expertise-need","property":"status"},
-  {"id":"needs-list","type":"object-list","label":"Besoins récents","object":"expertise-need"},
-  {"id":"process-flow","type":"process-timeline","label":"Parcours de qualification","process":"qualify-match-need","process":"qualify-match-need"},
-  {"id":"decision","type":"decision-panel","label":"Critères d'appariement","object":"expertise-need"},
-  {"id":"messages","type":"message-inbox","label":"Échanges contextualisés"}
- ]}],
- "messages":{"messageTypes":[{"id":"contextual-work-message","label":"Message lié à un travail","purpose":"Partager une question, proposition, décision ou demande de précision.","fields":["sender","recipients","subject","body","contextReference","visibility","createdAt","replyTo"],"contextReferences":["expertise-need","expertise-offer","qualify-match-need"],"visibility":"external"}]}
+  "modelVersion": "0.1.0",
+  "workspace": {
+    "id": "mutualisation-expertise",
+    "name": "Mutualisation d'expertise",
+    "language": "fr",
+    "description": "Conception d'un service partagé entre organisations."
+  },
+  "domain": {
+    "objects": [
+      {
+        "id": "organization",
+        "label": "Organisation",
+        "description": "Organisation membre du réseau.",
+        "tags": [
+          "acteur"
+        ],
+        "properties": [
+          {
+            "id": "name",
+            "label": "Nom",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "sector",
+            "label": "Secteur",
+            "type": "string"
+          },
+          {
+            "id": "contact",
+            "label": "Contact principal",
+            "type": "email"
+          }
+        ]
+      },
+      {
+        "id": "expertise-need",
+        "label": "Besoin d'expertise",
+        "description": "Demande contextualisée d'une organisation.",
+        "tags": [
+          "besoin"
+        ],
+        "properties": [
+          {
+            "id": "title",
+            "label": "Intitulé",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "description",
+            "label": "Description",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "urgency",
+            "label": "Urgence",
+            "type": "enum",
+            "values": [
+              "faible",
+              "normale",
+              "élevée"
+            ]
+          },
+          {
+            "id": "status",
+            "label": "Statut",
+            "type": "enum",
+            "values": [
+              "nouveau",
+              "qualifié",
+              "apparié",
+              "pourvu",
+              "clos"
+            ]
+          },
+          {
+            "id": "requester",
+            "label": "Organisation demandeuse",
+            "type": "reference",
+            "targetObject": "organization",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "expertise-offer",
+        "label": "Offre d'expertise",
+        "description": "Compétence, disponibilité ou capacité proposée.",
+        "tags": [
+          "offre"
+        ],
+        "properties": [
+          {
+            "id": "title",
+            "label": "Compétence proposée",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "scope",
+            "label": "Périmètre",
+            "type": "text"
+          },
+          {
+            "id": "availability",
+            "label": "Disponibilité",
+            "type": "string"
+          },
+          {
+            "id": "provider",
+            "label": "Organisation contributrice",
+            "type": "reference",
+            "targetObject": "organization",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "work-message",
+        "label": "Message de travail",
+        "description": "Échange contextualisé entre acteurs.",
+        "tags": [
+          "communication"
+        ],
+        "properties": [
+          {
+            "id": "subject",
+            "label": "Objet",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "body",
+            "label": "Contenu",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "sender",
+            "label": "Expéditeur",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "recipients",
+            "label": "Destinataires",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "visibility",
+            "label": "Visibilité",
+            "type": "enum",
+            "values": [
+              "privé",
+              "équipe",
+              "organisation",
+              "externe"
+            ]
+          },
+          {
+            "id": "context",
+            "label": "Référence métier",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "id": "organization-requests",
+        "label": "formule",
+        "from": "organization",
+        "to": "expertise-need",
+        "cardinality": "one-to-many"
+      },
+      {
+        "id": "organization-offers",
+        "label": "propose",
+        "from": "organization",
+        "to": "expertise-offer",
+        "cardinality": "one-to-many"
+      }
+    ]
+  },
+  "processes": [
+    {
+      "id": "qualify-match-need",
+      "label": "Qualifier et apparier un besoin",
+      "purpose": "Faire émerger une réponse adaptée sans score unique.",
+      "trigger": "Une organisation publie un besoin.",
+      "steps": [
+        {
+          "id": "receive",
+          "label": "Recevoir le besoin",
+          "kind": "event",
+          "actor": "Système",
+          "object": "expertise-need",
+          "operation": "Créer une demande",
+          "creates": [
+            "expertise-need"
+          ],
+          "emits": [
+            "NeedSubmitted"
+          ],
+          "next": [
+            "qualify"
+          ]
+        },
+        {
+          "id": "qualify",
+          "label": "Clarifier le contexte",
+          "kind": "task",
+          "actor": "Référent métier",
+          "object": "expertise-need",
+          "operation": "Compléter critères et contraintes",
+          "reads": [
+            "expertise-need"
+          ],
+          "updates": [
+            "expertise-need"
+          ],
+          "next": [
+            "explore"
+          ]
+        },
+        {
+          "id": "explore",
+          "label": "Explorer les offres",
+          "kind": "task",
+          "actor": "Coordinateur",
+          "object": "expertise-offer",
+          "operation": "Comparer compétences, disponibilité et contexte",
+          "reads": [
+            "expertise-need",
+            "expertise-offer"
+          ],
+          "next": [
+            "decide"
+          ]
+        },
+        {
+          "id": "decide",
+          "label": "Choisir une suite",
+          "kind": "decision",
+          "actor": "Demandeur et contributeur",
+          "object": "expertise-need",
+          "operation": "Accepter, préciser ou refuser",
+          "reads": [
+            "expertise-need",
+            "expertise-offer"
+          ],
+          "decisionQuestion": "Cette offre répond-elle au besoin dans ce contexte ?",
+          "guards": [
+            "Les contraintes explicites du besoin sont satisfaites"
+          ],
+          "next": [
+            "notify"
+          ]
+        },
+        {
+          "id": "notify",
+          "label": "Échanger et convenir",
+          "kind": "message",
+          "actor": "Parties concernées",
+          "object": "work-message",
+          "operation": "Envoyer une proposition contextualisée",
+          "creates": [
+            "work-message"
+          ],
+          "emits": [
+            "ProposalSent"
+          ],
+          "next": [
+            "close"
+          ]
+        },
+        {
+          "id": "close",
+          "label": "Capitaliser le résultat",
+          "kind": "end",
+          "actor": "Coordinateur",
+          "object": "expertise-need",
+          "operation": "Enregistrer issue et apprentissages",
+          "updates": [
+            "expertise-need"
+          ],
+          "emits": [
+            "NeedOutcomeRecorded"
+          ],
+          "next": []
+        }
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "network-overview",
+      "label": "Vue du réseau",
+      "purpose": "Voir besoins, offres et échanges actifs.",
+      "audience": "Coordinateurs et membres",
+      "components": [
+        {
+          "id": "intro",
+          "type": "heading",
+          "label": "Réseau d'expertise"
+        },
+        {
+          "id": "needs-count",
+          "type": "metric",
+          "label": "Besoins à qualifier",
+          "object": "expertise-need",
+          "property": "status"
+        },
+        {
+          "id": "needs-list",
+          "type": "object-list",
+          "label": "Besoins récents",
+          "object": "expertise-need"
+        },
+        {
+          "id": "process-flow",
+          "type": "process-timeline",
+          "label": "Parcours de qualification",
+          "process": "qualify-match-need"
+        },
+        {
+          "id": "decision",
+          "type": "decision-panel",
+          "label": "Critères d'appariement",
+          "object": "expertise-need"
+        },
+        {
+          "id": "messages",
+          "type": "message-inbox",
+          "label": "Échanges contextualisés"
+        }
+      ]
+    }
+  ],
+  "messages": {
+    "messageTypes": [
+      {
+        "id": "contextual-work-message",
+        "label": "Message lié à un travail",
+        "purpose": "Partager une question, proposition, décision ou demande de précision.",
+        "fields": [
+          "sender",
+          "recipients",
+          "subject",
+          "body",
+          "contextReference",
+          "visibility",
+          "createdAt",
+          "replyTo"
+        ],
+        "contextReferences": [
+          "expertise-need",
+          "expertise-offer",
+          "qualify-match-need"
+        ],
+        "visibility": "external"
+      }
+    ]
+  },
+  "data": {
+    "records": {
+      "organization": [
+        {
+          "id": "org-atelier-nord",
+          "name": "Atelier Nord",
+          "sector": "Industrie",
+          "contact": "contact@atelier-nord.example"
+        },
+        {
+          "id": "org-cooperative-rives",
+          "name": "Coopérative des Rives",
+          "sector": "Économie sociale",
+          "contact": "bonjour@rives.example"
+        },
+        {
+          "id": "org-numerique-solidaire",
+          "name": "Numérique Solidaire",
+          "sector": "Numérique",
+          "contact": "equipe@numerique-solidaire.example"
+        },
+        {
+          "id": "org-collectif-secu",
+          "name": "Collectif Sécu",
+          "sector": "Cybersécurité",
+          "contact": "contact@collectif-secu.example"
+        }
+      ],
+      "expertise-need": [
+        {
+          "id": "need-migration",
+          "title": "Sécuriser une migration de données",
+          "description": "Besoin d'accompagnement pour préparer et sécuriser la migration d'un outil métier.",
+          "urgency": "élevée",
+          "status": "nouveau",
+          "requester": "org-atelier-nord"
+        },
+        {
+          "id": "need-cyber",
+          "title": "Accompagnement cybersécurité",
+          "description": "Clarifier les risques et les priorités de sécurisation.",
+          "urgency": "normale",
+          "status": "qualifié",
+          "requester": "org-cooperative-rives"
+        }
+      ],
+      "expertise-offer": [
+        {
+          "id": "offer-data",
+          "title": "Architecture de données",
+          "scope": "Cartographie, architecture cible et stratégie de migration.",
+          "availability": "2 jours par semaine",
+          "provider": "org-numerique-solidaire"
+        },
+        {
+          "id": "offer-audit",
+          "title": "Audit de sécurité",
+          "scope": "Diagnostic initial et plan de réduction des risques.",
+          "availability": "Disponible en janvier",
+          "provider": "org-collectif-secu"
+        }
+      ],
+      "work-message": []
+    }
+  }
 }
