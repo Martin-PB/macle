@@ -58,7 +58,9 @@ try{
     const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(image,0,0);
     const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
     let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1,opaque=0,whiteEdge=0,leftBlackRun=0,currentLeftBlackRun=0;
-    for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+    for(let y=0;y<canvas.height;y++){
+      let blackAtLeft=false;
+      for(let x=0;x<canvas.width;x++){
       const alpha=pixels[(y*canvas.width+x)*4+3];
       if(alpha>16){opaque++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
         const offset=(y*canvas.width+x)*4;
@@ -70,8 +72,9 @@ try{
           if(edge)whiteEdge++;
         }
       }
-      if(x<3&&pixels[(y*canvas.width+x)*4+3]>200&&pixels[(y*canvas.width+x)*4]<35&&pixels[(y*canvas.width+x)*4+1]<35&&pixels[(y*canvas.width+x)*4+2]<35)currentLeftBlackRun=Math.max(currentLeftBlackRun,1);
-      else if(x===2){leftBlackRun=Math.max(leftBlackRun,currentLeftBlackRun);currentLeftBlackRun=0;}
+      if(x<3&&pixels[(y*canvas.width+x)*4+3]>200&&pixels[(y*canvas.width+x)*4]<35&&pixels[(y*canvas.width+x)*4+1]<35&&pixels[(y*canvas.width+x)*4+2]<35)blackAtLeft=true;
+      }
+      if(blackAtLeft){currentLeftBlackRun++;leftBlackRun=Math.max(leftBlackRun,currentLeftBlackRun);}else currentLeftBlackRun=0;
     }
     return {width:canvas.width,height:canvas.height,opaque,minX,minY,maxX,maxY,whiteEdge,leftBlackRun,
       corners:[pixels[3],pixels[(canvas.width-1)*4+3],pixels[((canvas.height-1)*canvas.width)*4+3],pixels[(canvas.width*canvas.height-1)*4+3]]};
