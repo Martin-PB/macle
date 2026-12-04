@@ -50,7 +50,7 @@ assert.match(wordmark,/data:image\/jpeg;base64,/);
 assert.ok(wordmark.includes("data:image/jpeg;base64,"));
 assert.match(icon,/feColorMatrix/);
 assert.match(icon,/icon-crop/);
-assert.match(icon,/feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1 1"/);
+assert.match(icon,/feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 1 1 1 1"/);
 assert.match(icon,/data:image\/jpeg;base64,/);
 assert.match(crystal,/viewBox="0 0 600 768"/);
 assert.ok(wordmark.includes("data:image/jpeg;base64,"));
