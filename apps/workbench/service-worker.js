@@ -1,4 +1,4 @@
-const CACHE="macle-workbench-0.3.0";
+const CACHE="macle-workbench-0.3.1";
 const SHELL=["./","./index.html","./style.css","./app.js","./model.mjs","./data.mjs","./example.json","./manifest.webmanifest","./studio.html","./studio.css","./studio.js"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
