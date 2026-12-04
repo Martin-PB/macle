@@ -50,7 +50,9 @@ try{
   await page.getByText("Étape smoke test",{exact:true}).first().waitFor();
   await page.locator('#inspector [data-edit="kind"]').selectOption("decision");
   await page.locator('#inspector [data-edit="actor"]').fill("Responsable métier");
+  await page.locator("#inspector").click();
   await page.locator('#inspector [data-edit="operation"]').fill("Évaluer les critères");
+  await page.locator("#inspector").click();
   await page.locator('#inspector [data-edit="decisionQuestion"]').fill("Faut-il poursuivre ?");
   await page.locator("#inspector").click();
   await page.locator("#inspector [data-edit-guards]").fill("Critère explicite");
