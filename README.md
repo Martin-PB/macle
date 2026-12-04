@@ -28,7 +28,7 @@ The first experimental slice is a local-first, declarative workbench:
 - save locally and import/export a versioned JSON model;
 - define contextual message types.
 
-Open [the MACLE Workbench](apps/workbench/index.html) from a local static web server. The sample domain is a network for sharing professional expertise.
+To run it locally, use `python -m http.server 8000 --directory apps/workbench` from the repository root, then open `http://localhost:8000`. The sample domain is a network for sharing professional expertise.
 
 This is an early prototype, not yet a production DSL, workflow execution engine, messaging transport or real-time collaborative editor. Structural checks do not prove that a business model is complete, a process is appropriate or an interface is ergonomic.
 
