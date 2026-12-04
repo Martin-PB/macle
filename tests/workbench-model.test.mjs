@@ -9,4 +9,5 @@ const badRelation=structuredClone(sample);badRelation.domain.relations[0].to="ab
 const badTransition=structuredClone(sample);badTransition.processes[0].steps[0].next=["absent"];assert.ok(validateWorkbench(badTransition).some(x=>x.includes("Transition")));
 const badComponent=structuredClone(sample);badComponent.interfaces[0].components[0].type="raw-html";assert.ok(validateWorkbench(badComponent).some(x=>x.includes("non autorisé")));
 const badBinding=structuredClone(sample);badBinding.interfaces[0].components[0].object="absent";assert.ok(validateWorkbench(badBinding).some(x=>x.includes("objet inconnu")));
-console.log("Workbench model: 7 assertions passed.");
+const badObjectFlow=structuredClone(sample);badObjectFlow.processes[0].steps[0].reads=["unknown-object"];assert.ok(validateWorkbench(badObjectFlow).some(x=>x.includes("reads")));
+console.log("Workbench model: 8 assertions passed.");
