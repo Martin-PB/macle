@@ -4,7 +4,7 @@
   "status": "illustrative-not-production",
   "notes": [
     "A capability is distinct from its concrete realization.",
-    "All providers are illustrative local adapters; no service is invoked by this fixture.",
+    "All provider bindings are illustrative; no service is invoked by this fixture.",
     "Port type equality checks only structural data compatibility, not protocol or semantic compatibility.",
     "Assurance claims are declarations in this fixture, not independently verified evidence."
   ],
