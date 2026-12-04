@@ -48,6 +48,52 @@ try{
   const studioCenter=(brandLayout.studio.left+brandLayout.studio.right)/2;
   assert.ok(Math.abs(wordmarkCenter-studioCenter)<=1,"STUDIO doit être centré par rapport au mot MACLE seul");
   assert.equal(brandLayout.label,"STUDIO");
+
+  const inspectAlpha=async src=>page.evaluate(async source=>{
+    const image=new Image();image.src=source;await image.decode();
+    const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+    const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(image,0,0);
+    const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
+    let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1,opaque=0;
+    for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+      const alpha=pixels[(y*canvas.width+x)*4+3];
+      if(alpha>16){opaque++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+    }
+    return {width:canvas.width,height:canvas.height,opaque,minX,minY,maxX,maxY,
+      corners:[pixels[3],pixels[(canvas.width-1)*4+3],pixels[((canvas.height-1)*canvas.width)*4+3],pixels[(canvas.width*canvas.height-1)*4+3]]};
+  },src);
+  const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.svg");
+  const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.svg");
+  assert.ok(crystalAlpha.opaque>100,"Le cristal doit contenir des pixels visibles");
+  assert.ok(wordmarkAlpha.opaque>100,"Le lettrage MACLE doit contenir des pixels visibles");
+  assert.ok(crystalAlpha.corners.every(alpha=>alpha<16),"Le fond du cristal doit être transparent sur les quatre coins");
+  assert.ok(wordmarkAlpha.corners.every(alpha=>alpha<16),"Le fond du lettrage doit être transparent sur les quatre coins");
+  assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical");
+  assert.ok(wordmarkAlpha.minY>2&&wordmarkAlpha.maxY<wordmarkAlpha.height-3,"Le lettrage complet doit tenir dans son viewBox sans rognage vertical");
+  assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.svg")),"Le favicon doit utiliser le cristal détouré");
+
+  const contrastAudit=()=>page.evaluate(()=>{
+    const rgb=value=>{const m=value.match(/[\\d.]+/g);return m?m.slice(0,3).map(Number):null;};
+    const luminance=value=>{const c=rgb(value);if(!c)return 0;const v=c.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2];};
+    const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+    const background=el=>{for(let node=el;node;node=node.parentElement){const value=getComputedStyle(node).backgroundColor;const m=value.match(/[\\d.]+/g);if(m&&Number(m[3]??1)>.01)return value;}return "rgb(255,255,255)";};
+    const selectors=[".workspace-title",".canvas-heading h1",".mode.active",".tree-item.selected",".preview-welcome h2",".preview-welcome p",".quiet-button",".primary-button",".inspector-field",".inspector-field input",".panel-kicker",".block-label",".validation-good"];
+    return selectors.map(selector=>{const el=document.querySelector(selector);if(!el)return {selector,missing:true};const style=getComputedStyle(el);return {selector,ratio:ratio(style.color,background(el)),color:style.color,background:background(el)};});
+  });
+  const lightAudit=await contrastAudit();
+  assert.ok(lightAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode clair : "+JSON.stringify(lightAudit.filter(item=>item.missing||item.ratio<4.5)));
+  await page.getByRole("button",{name:"Mode sombre"}).click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","Le mode sombre doit s'activer");
+  assert.equal(await page.locator("#theme-toggle").getAttribute("aria-pressed"),"true");
+  const darkAudit=await contrastAudit();
+  assert.ok(darkAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode sombre : "+JSON.stringify(darkAudit.filter(item=>item.missing||item.ratio<4.5)));
+  await page.reload();
+  await page.locator("#canvas .preview-component").first().waitFor();
+  assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","Le thème sombre doit être mémorisé après rechargement");
+  await page.getByRole("button",{name:"Mode clair"}).click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"),"light","Le retour au mode clair doit fonctionner");
+  assert.equal(await page.locator("#theme-toggle").getAttribute("aria-pressed"),"false");
+
   assert.equal(await page.locator(".brand-crystal").count(),1);
   assert.equal(await page.locator(".brand-wordmark").count(),1);
   await page.locator(".brand").click();
