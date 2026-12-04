@@ -276,7 +276,7 @@ function applyTheme(theme){
     themeToggle.title=dark?"Activer le mode clair":"Activer le mode sombre";
   }
   const themeColor=document.querySelector('meta[name="theme-color"]');
-  if(themeColor)themeColor.content=dark?"#121826":"#ffffff";
+  if(themeColor)themeColor.content=dark?"#263244":"#ffffff";
 }
 applyTheme(localStorage.getItem(THEME_STORAGE_KEY)==="dark"?"dark":"light");
 themeToggle?.addEventListener("click",()=>{
