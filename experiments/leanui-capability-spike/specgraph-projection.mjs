@@ -6,9 +6,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 const NODE_MAPPING = {
   "user-interface": {
-    nodeKinds: ["view"],
+    nodeKinds: ["container", "input", "button", "text", "table"],
     status: "partial",
-    rationale: "LeanUI can model a view, but MACLE's abstract capability and its realization contract are not represented by the view node alone."
+    rationale: "LeanUI exposes composable view atoms (container, input, button, text, table); these represent the presentation surface, not the abstract capability or its full realization contract."
   },
   "database-service": {
     nodeKinds: ["datasource", "data_query"],
