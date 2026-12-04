@@ -374,3 +374,4 @@ Dans le modèle initial, les protocoles ne sont pas déclarés ; les cinq connex
 Cette expérience ne définit pas encore un langage complet de protocoles. Elle fournit un contre-exemple testable et une première séparation des verdicts. Les prochains travaux devront traiter les protocoles conversationnels, la temporalité, les erreurs, les reprises, l'idempotence, les annulations et les flux partiels.
 
 Tests ajoutés : même type sans protocole déclaré → unknown ; même type avec pattern/cardinality incompatibles → incompatible.
+- 2026-12-04 — Le workflow GitHub Actions dédié a réussi sur le HEAD courant de la PR #72 (run 12) : syntaxe, treize tests Node, régénération déterministe du plan, comparaison du fichier généré et parsing JSON.
