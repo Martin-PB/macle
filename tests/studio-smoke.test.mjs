@@ -44,6 +44,9 @@ try{
   assert.ok(brandLayout.crystal.left>=brandLayout.brand.left-1&&brandLayout.crystal.right<=brandLayout.brand.right+1,"Le cristal ne doit pas être rogné horizontalement");
   assert.ok(brandLayout.crystal.top>=brandLayout.brand.top-1&&brandLayout.crystal.bottom<=brandLayout.brand.bottom+1,"Le cristal ne doit pas être rogné verticalement");
   assert.ok(brandLayout.studio.top>=brandLayout.wordmark.bottom-1,"STUDIO doit se trouver sous MACLE");
+  assert.ok(brandLayout.studio.top-brandLayout.wordmark.bottom<=6,"STUDIO doit rester proche du lettrage et ne pas tomber trop bas");
+  const studioFontSize=await page.locator(".brand-context").evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(studioFontSize>=9,"STUDIO doit être suffisamment grand pour être lisible");
   const wordmarkCenter=(brandLayout.wordmark.left+brandLayout.wordmark.right)/2;
   const studioCenter=(brandLayout.studio.left+brandLayout.studio.right)/2;
   assert.ok(Math.abs(wordmarkCenter-studioCenter)<=1,"STUDIO doit être centré par rapport au mot MACLE seul");
@@ -54,18 +57,34 @@ try{
     const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
     const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(image,0,0);
     const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
-    let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1,opaque=0;
-    for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+    let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1,opaque=0,whiteEdge=0,leftBlackRun=0,currentLeftBlackRun=0;
+    for(let y=0;y<canvas.height;y++){
+      let blackAtLeft=false;
+      for(let x=0;x<canvas.width;x++){
       const alpha=pixels[(y*canvas.width+x)*4+3];
-      if(alpha>16){opaque++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+      if(alpha>16){opaque++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+        const offset=(y*canvas.width+x)*4;
+        if(pixels[offset]>245&&pixels[offset+1]>245&&pixels[offset+2]>245){
+          let edge=false;
+          for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){
+            const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=canvas.width||ny>=canvas.height||pixels[(ny*canvas.width+nx)*4+3]<16)edge=true;
+          }
+          if(edge)whiteEdge++;
+        }
+      }
+      if(x<3&&pixels[(y*canvas.width+x)*4+3]>200&&pixels[(y*canvas.width+x)*4]<35&&pixels[(y*canvas.width+x)*4+1]<35&&pixels[(y*canvas.width+x)*4+2]<35)blackAtLeft=true;
+      }
+      if(blackAtLeft){currentLeftBlackRun++;leftBlackRun=Math.max(leftBlackRun,currentLeftBlackRun);}else currentLeftBlackRun=0;
     }
-    return {width:canvas.width,height:canvas.height,opaque,minX,minY,maxX,maxY,
+    return {width:canvas.width,height:canvas.height,opaque,minX,minY,maxX,maxY,whiteEdge,leftBlackRun,
       corners:[pixels[3],pixels[(canvas.width-1)*4+3],pixels[((canvas.height-1)*canvas.width)*4+3],pixels[(canvas.width*canvas.height-1)*4+3]]};
   },src);
   const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.svg");
   const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.svg");
+  const iconAlpha=await inspectAlpha("/assets/brand/macle-icon-transparent.svg");
   assert.ok(crystalAlpha.opaque>100,"Le cristal doit contenir des pixels visibles");
   assert.ok(wordmarkAlpha.opaque>100,"Le lettrage MACLE doit contenir des pixels visibles");
+  assert.ok(iconAlpha.opaque>100,"Le favicon doit contenir le cristal visible");
   assert.ok(crystalAlpha.corners.every(alpha=>alpha<16),"Le fond du cristal doit être transparent sur les quatre coins");
   assert.ok(wordmarkAlpha.corners.every(alpha=>alpha<16),"Le fond du lettrage doit être transparent sur les quatre coins");
   assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical");
@@ -93,9 +112,6 @@ try{
       const style=getComputedStyle(el),rect=el.getBoundingClientRect();
       if(style.display==="none"||style.visibility==="hidden"||Number(style.opacity)===0||rect.width===0||rect.height===0)continue;
       const bg=opaqueBackground(el);let foreground=style.color;
-      if(document.documentElement.dataset.theme==="dark"&&bg.node===document.documentElement){
-        const c=components(foreground);if(c)foreground="rgb("+(255-c[0])+","+(255-c[1])+","+(255-c[2])+")";
-      }
       const size=parseFloat(style.fontSize),weight=parseInt(style.fontWeight,10)||400,minimum=size>=24||(size>=18&&weight>=700)?3:4.5;
       const value=ratio(foreground,bg.value);
       if(value+0.01<minimum)failures.push({text:text.slice(0,55),selector:el.tagName.toLowerCase()+"."+String(el.className?.baseVal||el.className||"").toString().trim().replace(/\s+/g,"."),ratio:Number(value.toFixed(2)),minimum,foreground,background:bg.value});
@@ -107,6 +123,39 @@ try{
   assert.deepEqual(lightTextFailures,[],"Contraste de tous les textes visibles insuffisant en mode clair : "+JSON.stringify(lightTextFailures));
   const lightAudit=await contrastAudit();
   assert.ok(lightAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode clair : "+JSON.stringify(lightAudit.filter(item=>item.missing||item.ratio<4.5)));
+  const semanticPalette=async()=>page.evaluate(()=>{
+    const selectors=[".status-dot",".preview-badge",".trend",".brand-context",".validation-good",
+      ".status-pill",".status-pill.urgent",".decision-tags span",".timeline-next span",
+      ".messages-block .unread",".message-avatar",".message-avatar.alt",
+      ".step-dot.decision",".step-dot.message",".step-dot.end",
+      ".timeline-marker.decision",".timeline-marker.message",".timeline-marker.end",
+      ".tree-item.selected .tree-glyph"];
+    const hue=color=>{const m=color.match(/[\d.]+/g);if(!m)return -1;let [r,g,b]=m.slice(0,3).map(v=>Number(v)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return h;};
+    const probe=selector=>{
+      let el=document.querySelector(selector),temporary=null;
+      if(!el){
+        temporary=document.createElement("div");temporary.style.cssText="position:absolute;left:-10000px;top:0";
+        const parts=selector.split(" ");
+        const parentClass=parts[0].slice(1).replace(/\./g," ");
+        temporary.className=parentClass;
+        if(parts.length===1){el=temporary;}
+        else{
+          el=document.createElement(parts.at(-1).split(".")[0]);
+          el.className=parts.at(-1).split(".").slice(1).join(" ");
+          temporary.append(el);
+        }
+        document.body.append(temporary);
+      }
+      const style=getComputedStyle(el);
+      const usesBackground=selector===".status-dot"||selector.startsWith(".step-dot")||selector.startsWith(".timeline-marker");
+      const color=usesBackground?style.backgroundColor:style.color;
+      const result={color,hue:hue(color),backgroundHue:hue(style.backgroundColor)};
+      temporary?.remove();
+      return result;
+    };
+    return Object.fromEntries(selectors.map(selector=>[selector,probe(selector)]));
+  });
+  const lightPalette=await semanticPalette();
   await page.getByRole("button",{name:"Mode sombre"}).click();
   assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","Le mode sombre doit s'activer");
   assert.equal(await page.locator("#theme-toggle").getAttribute("aria-pressed"),"true");
@@ -114,6 +163,29 @@ try{
   assert.deepEqual(darkTextFailures,[],"Contraste de tous les textes visibles insuffisant en mode sombre : "+JSON.stringify(darkTextFailures));
   const darkAudit=await contrastAudit();
   assert.ok(darkAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode sombre : "+JSON.stringify(darkAudit.filter(item=>item.missing||item.ratio<4.5)));
+  const darkPalette=await semanticPalette();
+  for(const selector of Object.keys(lightPalette)){
+    assert.equal(darkPalette[selector].hue>=0,true,"La couleur sémantique doit rester définie : "+selector);
+    assert.ok(Math.abs(lightPalette[selector].hue-darkPalette[selector].hue)<18,"La teinte sémantique ne doit pas s'inverser entre les thèmes : "+selector+" "+JSON.stringify({light:lightPalette[selector],dark:darkPalette[selector]}));
+    if(lightPalette[selector].backgroundHue>=0&&darkPalette[selector].backgroundHue>=0)
+      assert.ok(Math.abs(lightPalette[selector].backgroundHue-darkPalette[selector].backgroundHue)<18,"La teinte de fond des pastilles doit rester stable : "+selector+" "+JSON.stringify({light:lightPalette[selector],dark:darkPalette[selector]}));
+  }
+  const darkSurfaces=await page.evaluate(()=>({
+    body:getComputedStyle(document.body).backgroundColor,
+    header:getComputedStyle(document.querySelector(".studio-topbar")).backgroundColor,
+    canvas:getComputedStyle(document.querySelector(".canvas-panel")).backgroundColor,
+    card:getComputedStyle(document.querySelector(".work-preview")).backgroundColor,
+    bodyFilter:getComputedStyle(document.body).filter,
+    crystalFilter:getComputedStyle(document.querySelector(".brand-crystal")).filter
+  }));
+  assert.equal(darkSurfaces.bodyFilter,"none","Le mode sombre ne doit pas inverser globalement les couleurs");
+  assert.equal(darkSurfaces.crystalFilter,"none","Le cristal ne doit pas être inversé en mode sombre");
+  assert.notEqual(darkSurfaces.body,darkSurfaces.header,"Le fond général et l'en-tête doivent être distincts");
+  assert.notEqual(darkSurfaces.canvas,darkSurfaces.card,"L'aperçu doit se détacher du fond du canevas");
+  assert.ok(darkSurfaces.body.match(/[\d.]+/g).slice(0,3).every(value=>Number(value)>30),"Le mode sombre doit rester ardoise et ne pas devenir noir");
+  assert.ok(darkPalette[".brand-context"].hue>=25&&darkPalette[".brand-context"].hue<=65,"STUDIO doit rester doré en mode sombre");
+  assert.ok(darkPalette[".preview-badge"].hue>=90&&darkPalette[".preview-badge"].hue<=175,"La pastille APERÇU doit rester verte en mode sombre");
+  assert.ok(darkPalette[".trend"].hue>=90&&darkPalette[".trend"].hue<=175,"L'indicateur d'expertise doit rester vert en mode sombre");
   await page.reload();
   await page.locator("#canvas .preview-component").first().waitFor();
   assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","Le thème sombre doit être mémorisé après rechargement");
