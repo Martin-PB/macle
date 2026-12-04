@@ -135,7 +135,7 @@ function usageForProcess(id){
 function addComponent(){
   const v=currentView();if(!v)return;
   const c={id:makeId("bloc-"+(v.components.length+1)),type:"object-list",label:"Nouvelle liste",object:model.domain.objects[0]?.id||""};
-  v.components.push(c);selectedComponent=c.id;mode="interface";render();
+  v.components.push(c);selectedComponent=c.id;mode="interface";save();render();
 }
 function act(action,id,index){
   if(action==="select-object"){selectedObject=id||selectedObject;mode="domain";}
