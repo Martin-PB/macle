@@ -136,7 +136,7 @@ try{
       if(!el){
         temporary=document.createElement("div");temporary.style.cssText="position:absolute;left:-10000px;top:0";
         const parts=selector.split(" ");
-        const parentClass=parts[0].slice(1).replace(/\\./g," ");
+        const parentClass=parts[0].slice(1).replace(/\./g," ");
         temporary.className=parentClass;
         if(parts.length===1){el=temporary;}
         else{
