@@ -33,7 +33,7 @@ function validate(){
   const errors=[...validateWorkbench(model),...validateRecordCollection(model)];
   $("#validation").innerHTML=errors.length
     ? '<div class="validation-bad">⚠ '+errors.length+' problème(s) de structure</div><ul>'+errors.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"
-    : '<div class="validation-good">✓ Structure cohérente</div><small>La cohérence structurelle ne prouve pas la pertinence métier ni l'ergonomie.</small>';
+    : '<div class="validation-good">✓ Structure cohérente</div><small>La cohérence structurelle ne prouve pas la pertinence métier ni l’ergonomie.</small>';
 }
 function setMode(next){mode=next;document.querySelectorAll(".mode").forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});render();}
 function render(){
