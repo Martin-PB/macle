@@ -34,9 +34,10 @@ assert.match(sw,/\.\/studio\.html/);
 assert.match(sw,/\.\/studio\.js/);
 assert.match(sw,/\.\/studio\.css/);
 assert.match(sw,/\.\/data\.mjs/);
-assert.doesNotMatch(sw,/macle-logo\.jpeg/);
+assert.doesNotMatch(sw,/macle-logo\.jpeg/);\nassert.match(sw,/macle-logo-transparent\.png/);
 assert.match(sw,/assets\/brand\/macle-crystal-transparent\.svg\?v=0\.3\.8/);
-assert.match(sw,/assets\/brand\/macle-wordmark-transparent\.svg\?v=0\.3\.8/);\nassert.match(sw,/macle-logo-transparent\.png/);
+assert.match(sw,/assets\/brand\/macle-wordmark-transparent\.svg\?v=0\.3\.8/);
+assert.match(sw,/macle-logo-transparent\.png/);
 assert.match(html,/assets\/brand\/macle-crystal-transparent\.svg\?v=0\.3\.8/);
 assert.match(html,/assets\/brand\/macle-wordmark-transparent\.svg\?v=0\.3\.8/);
 assert.match(html,/rel="icon"/);
@@ -44,7 +45,10 @@ const manifestData=JSON.parse(manifest);
 assert.equal(manifestData.short_name,"MACLE");
 assert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon-transparent.svg?v=0.3.8");
 assert.match(crystal,/macle-logo-transparent\.png/);
-assert.doesNotMatch(crystal,/feColorMatrix|feFuncA|data:image\/jpeg/);\nconst png=await readFile(new URL("../apps/workbench/assets/brand/macle-logo-transparent.png",import.meta.url));\nassert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");\n
+assert.doesNotMatch(crystal,/feColorMatrix|feFuncA|data:image\/jpeg/);
+const png=await readFile(new URL("../apps/workbench/assets/brand/macle-logo-transparent.png",import.meta.url));
+assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+
 assert.doesNotMatch(crystal,/data:image\/jpeg;base64,/);
 assert.doesNotMatch(wordmark,/data:image\/jpeg;base64,/);
 assert.doesNotMatch(wordmark,/data:image\/jpeg;base64,/);
