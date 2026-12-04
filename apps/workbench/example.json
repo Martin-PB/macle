@@ -336,7 +336,8 @@
         {
           "id": "messages",
           "type": "message-inbox",
-          "label": "Échanges contextualisés"
+          "label": "Échanges contextualisés",
+          "object": "work-message"
         }
       ]
     }
