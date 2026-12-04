@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {buildProjectionPlan} from "../experiments/leanui-capability-spike/specgraph-projection.mjs";
+import {buildProjectionPlan, analyzeConnectionCompatibility} from "../experiments/leanui-capability-spike/specgraph-projection.mjs";
 
 const model = JSON.parse(await readFile(new URL("../experiments/leanui-capability-spike/model.json", import.meta.url), "utf8"));
 
@@ -36,4 +36,23 @@ test("unknown realization kinds remain unmapped rather than guessed", () => {
   const plan = buildProjectionPlan(altered);
   assert.equal(plan.realizationPlans[0].status, "no-mapping");
   assert.equal(plan.status, "blocked");
+});
+
+test("same data type without declared protocols remains unknown, not compatible", () => {
+  const connection = model.connections.find(item => item.id === "compute-to-ai");
+  const result = analyzeConnectionCompatibility(model, connection);
+  assert.equal(result.status, "unknown");
+});
+
+test("rejects matching data types with incompatible interaction protocols", () => {
+  const altered = structuredClone(model);
+  const source = altered.realizations.find(item => item.id === "compute.features").ports.find(port => port.id === "features");
+  const target = altered.realizations.find(item => item.id === "ai.classifier").ports.find(port => port.id === "features");
+  source.protocol = {pattern: "stream", cardinality: "multiple", ordering: "preserved"};
+  target.protocol = {pattern: "request-response", cardinality: "single", ordering: "preserved"};
+  const result = analyzeConnectionCompatibility(altered, altered.connections.find(item => item.id === "compute-to-ai"));
+  assert.equal(source.dataType, target.dataType);
+  assert.equal(result.status, "incompatible");
+  assert.ok(result.differences.includes("pattern"));
+  assert.ok(result.differences.includes("cardinality"));
 });
