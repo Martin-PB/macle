@@ -34,7 +34,7 @@ The first workbench slice is implemented in `apps/workbench/`:
 - [Model validation](../apps/workbench/model.mjs)
 - [Business-domain/process/interface MVP study](research/BUSINESS-DOMAIN-PROCESS-INTERFACE-MVP-2026-12-04.fr.md)
 - [Studio interface proposal](research/STUDIO-INTERFACE-PROPOSAL-2026-12-04.fr.md)
-- [LeanUI as a candidate composition engine](studies/LEANUI-COMPOSITION-ENGINE-ADAPTATION.md) (exploratory audit and reproducible heterogeneous-capability spike; no adoption decision)
+- [LeanUI as a candidate composition engine](studies/LEANUI-COMPOSITION-ENGINE-ADAPTATION.md) (exploratory audit, heterogeneous-capability spike and loss-aware SpecGraph projection plan; no adoption decision)
 
 The Studio exposes a model explorer, a live composition surface and a context-sensitive inspector. It supports local editing of objects, properties, process steps and interface components, local persistence, import/export, and structural validation. Its sample data are illustrative; business actions and messaging transport are not connected.
 
