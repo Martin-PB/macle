@@ -61,7 +61,7 @@ try{
   const smokeStep=processState.processes[0].steps.find(step=>step.label==="Étape smoke test");
   assert.equal(smokeStep.kind,"decision");
   assert.equal(smokeStep.decisionQuestion,"Faut-il poursuivre ?");
-  assert.deepEqual(smokeStep.guards,["Le besoin est qualifié","Une offre est disponible"],JSON.stringify(smokeStep));
+  assert.deepEqual(smokeStep.guards,["Critère explicite"],JSON.stringify(smokeStep));
   assert.deepEqual(smokeStep.reads,["expertise-need"]);
   assert.deepEqual(smokeStep.next,["receive"]);
 
