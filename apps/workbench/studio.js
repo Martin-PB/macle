@@ -118,6 +118,8 @@ function renderInspector(){
       '<label class="inspector-field"><span>Description</span><textarea data-edit="description">'+esc(o.description)+'</textarea></label>'+
       '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Propriétés</b><button data-action="add-property" class="link-button">＋ Ajouter</button></div>'+
       o.properties.map((p,i)=>'<div class="property-inspector"><input aria-label="Nom de propriété" data-property="'+i+'" value="'+esc(p.label)+'"><select aria-label="Type de propriété" data-property-type="'+i+'">'+["string","text","number","boolean","date","datetime","email","url","enum","reference"].map(t=>'<option '+(p.type===t?"selected":"")+'>'+t+'</option>').join("")+'</select><button data-action="remove-property" data-index="'+i+'" class="remove-button" aria-label="Supprimer la propriété">×</button></div>').join("")+
+      '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Relations métier</b><button data-action="add-relation" class="link-button">＋ Ajouter</button></div>'+
+      (model.domain.relations.filter(r=>r.from===o.id||r.to===o.id).map(r=>'<div class="relation-editor"><input aria-label="Libellé de relation" data-relation-label="'+esc(r.id)+'" value="'+esc(r.label)+'"><select aria-label="Source" data-relation-from="'+esc(r.id)+'">'+model.domain.objects.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===r.from?"selected":"")+'>'+esc(x.label)+'</option>').join("")+'</select><select aria-label="Cible" data-relation-to="'+esc(r.id)+'">'+model.domain.objects.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===r.to?"selected":"")+'>'+esc(x.label)+'</option>').join("")+'</select><select aria-label="Cardinalité" data-relation-cardinality="'+esc(r.id)+'">'+["one-to-one","one-to-many","many-to-many"].map(x=>'<option '+(x===r.cardinality?"selected":"")+'>'+x+'</option>').join("")+'</select><button data-action="remove-relation" data-id="'+esc(r.id)+'" class="remove-button" aria-label="Supprimer la relation">×</button></div>').join("")||'<p class="muted">Aucune relation pour cet objet.</p>')+
       '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Utilisé dans</b></div>'+usageForObject(o.id);
   } else if(mode==="process"){
     const p=currentProcess(),s=currentStep();if(!p){box.innerHTML='<p class="empty-state">Ajoutez un processus.</p>';return;}
@@ -172,6 +174,8 @@ function act(action,id,index){
   if(action==="add-view"){const v={id:makeId("nouvelle-vue-"+(model.interfaces.length+1)),label:"Nouvelle vue",purpose:"",components:[]};model.interfaces.push(v);selectedView=v.id;selectedComponent="";mode="interface";}
   if(action==="add-component"){addComponent();return;}
   if(action==="add-property"){const o=currentObject();o.properties.push({id:makeId("propriete-"+(o.properties.length+1)),label:"Nouvelle propriété",type:"string",required:false});}
+  if(action==="add-relation"){const o=currentObject(),other=model.domain.objects.find(x=>x.id!==o?.id);if(!other){alert("Créez un second objet métier avant de définir une relation.");return;}model.domain.relations.push({id:makeId(o.id+"-"+other.id+"-relation-"+(model.domain.relations.length+1)),label:"est lié à",from:o.id,to:other.id,cardinality:"one-to-many"});}
+  if(action==="remove-relation")model.domain.relations=model.domain.relations.filter(r=>r.id!==id);
   if(action==="remove-property"){currentObject().properties.splice(index,1);}
   if(action==="move-up"||action==="move-down"){
     const items=currentView().components,at=items.findIndex(c=>c.id===selectedComponent),to=action==="move-up"?at-1:at+1;
@@ -197,6 +201,7 @@ $("#inspector").addEventListener("change",e=>{
   if(property!==undefined){const p=currentObject().properties[Number(property)];p.label=e.target.value;p.id=makeId(e.target.value);save();render();}
   const propertyType=e.target.dataset.propertyType;
   if(propertyType!==undefined){currentObject().properties[Number(propertyType)].type=e.target.value;save();render();}
+  for(const [attribute,key] of [["relationLabel","label"],["relationFrom","from"],["relationTo","to"],["relationCardinality","cardinality"]]){const relationId=e.target.dataset[attribute];if(relationId){const relation=model.domain.relations.find(r=>r.id===relationId);if(relation){relation[key]=e.target.value;save();render();}return;}}
   const array=e.target.dataset.editArray;
   if(array){currentStep()[array]=Array.from(e.target.selectedOptions).map(x=>x.value);save();render();}
   const viewField=e.target.dataset.editView;
@@ -209,8 +214,9 @@ $("#inspector").addEventListener("change",e=>{
 });
 $("#canvas").addEventListener("click",e=>{
   const action=e.target.closest("[data-action]");
-  if(action&&["record-add","record-edit","record-delete","record-cancel","open-process","select-object"].includes(action.dataset.action)){act(action.dataset.action,action.dataset.id||"",0);return;}
-  const card=e.target.closest("[data-component]");if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}
+  const card=e.target.closest("[data-component]");
+  if(action&&["record-add","record-edit","record-delete","record-cancel","open-process","select-object","add-relation","remove-relation"].includes(action.dataset.action)){if(card)selectedComponent=card.dataset.component;act(action.dataset.action,action.dataset.id||"",Number(action.dataset.index||0));return;}
+  if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}
 });
 $("#canvas").addEventListener("submit",e=>{
   const form=e.target.closest("[data-record-form]");if(!form)return;e.preventDefault();
