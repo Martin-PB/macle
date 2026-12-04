@@ -37,14 +37,28 @@ result.save(DESTINATION, format="PNG", optimize=True)
 
 # Produce independent cropped PNG assets. These are loaded directly by HTML,
 # so browsers never need to resolve external resources from inside an SVG.
+def visible_crop(bounds, padding=4):
+    region = result.crop(bounds)
+    alpha = region.getchannel("A")
+    mask = alpha.point(lambda value: 255 if value > 16 else 0)
+    box = mask.getbbox()
+    if box is None:
+        raise RuntimeError(f"No visible artwork found in crop {bounds}")
+    left, top, right, bottom = box
+    left = max(0, left - padding)
+    top = max(0, top - padding)
+    right = min(region.width, right + padding)
+    bottom = min(region.height, bottom + padding)
+    return region.crop((left, top, right, bottom))
+
 brand_dir = DESTINATION.parent
-crops = {
-    "macle-crystal-transparent.png": (55, 125, 575, 645),
-    "macle-wordmark-transparent.png": (560, 180, 1360, 540),
-    "macle-icon-transparent.png": (55, 125, 575, 645),
-}
-for filename, bounds in crops.items():
-    cropped = result.crop(bounds)
+crystal_crop = visible_crop((0, 0, 620, height))
+wordmark_crop = visible_crop((500, 0, width, height))
+for filename, cropped in [
+    ("macle-crystal-transparent.png", crystal_crop),
+    ("macle-wordmark-transparent.png", wordmark_crop),
+    ("macle-icon-transparent.png", crystal_crop),
+]:
     cropped.save(brand_dir / filename, format="PNG", optimize=True)
     print(f"Generated {brand_dir / filename}: {cropped.width}x{cropped.height}")
 
