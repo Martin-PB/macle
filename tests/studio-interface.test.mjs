@@ -41,7 +41,7 @@ assert.match(html,/assets\/brand\/macle-wordmark-transparent\.svg/);
 assert.match(html,/rel="icon"/);
 const manifestData=JSON.parse(manifest);
 assert.equal(manifestData.short_name,"MACLE");
-assert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon-transparent.svg");
+assert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon-transparent.svg?v=0.3.6");
 assert.match(crystal,/feColorMatrix/);
 assert.match(crystal,/feFuncA type="discrete"/);
 assert.match(crystal,/data:image\/jpeg;base64,/);
