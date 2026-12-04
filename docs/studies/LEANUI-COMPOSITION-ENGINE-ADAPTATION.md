@@ -129,6 +129,41 @@ Le graphe devrait pouvoir référencer une réalisation externe tout en distingu
 
 Les adaptateurs doivent être séparés du modèle abstrait. Le moteur de composition ne doit pas dépendre d'un protocole particulier (HTTP, MCP, SQL, RPC, message bus, appel local, intervention humaine).
 
+### 4.5 Audit concret de l'extensibilité du métamodèle
+
+L'inspection supplémentaire du code confirme que le modèle est fortement typé et centralisé, mais pas conçu comme un registre générique de plugins de nœuds.
+
+L'ajout d'un nouveau type de nœud implique au minimum plusieurs points de cohérence :
+
+| Point d'extension | Fichier observé | Conséquence |
+|---|---|---|
+| Famille et catégorie de nœuds | packages/core/src/types.ts | Ajouter le discriminant et l'interface du nœud. |
+| Union des nœuds | packages/core/src/types.ts | Étendre NodeKind, GraphNode et NodeByKindMap. |
+| Instanciation par défaut | packages/core/src/graph/operations.ts | Ajouter un cas dans createDefaultNode. |
+| Ports | packages/core/src/graph/ports.ts | Définir les ports et leur compatibilité. |
+| Vérification | packages/verifier/src/verifier.ts | Ajouter explicitement les contrôles nécessaires ; le vérificateur collecte actuellement de nombreux types de nœuds par famille. |
+| Génération Lean | packages/codegen-lean/src/lean-generator.ts et packages/codegen-common | Ajouter une traduction si le nœud a une sémantique à formaliser. |
+| Édition et présentation | apps/studio/src/main.ts et apps/studio/src/ui/* | Vérifier palette, inspector, canvas, drag-and-drop, aperçu et rendu. |
+| Modules et agents | packages/core/src/solution/* et packages/mcp-server/* | Vérifier sérialisation, composition multi-module et opérations d'agents concernées. |
+| Assurance de non-régression | packages/core/test/*, packages/verifier/test/* et suites Studio | Ajouter les tests et la documentation attendus par les règles du projet. |
+
+Les indices directs sont :
+- NodeKind est une union TypeScript fermée de familles ;
+- GraphNode est une union discriminée fermée ;
+- NodeByKindMap énumère explicitement les types ;
+- createDefaultNode utilise un switch exhaustif par kind ;
+- getNodePorts utilise un switch par kind ;
+- isPortCompatible compare un type de sortie à la liste accepts du port d'entrée, avec quelques exceptions codées explicitement ;
+- le vérificateur et le générateur Lean possèdent des traitements spécifiques par familles de nœuds.
+
+**Conclusion d'extensibilité :** ajouter un nouveau domaine de nœuds dans LeanUI est possible dans son architecture actuelle, mais il s'agit d'une extension transversale du cœur, pas de l'enregistrement isolé d'un plugin. Il faut donc éviter de créer un nœud distinct pour chaque fournisseur ou service. Une abstraction générique de capacité/réalisation et des métadonnées/contrats extensibles limiteraient la prolifération de NodeKind.
+
+Un prototype d'extension plus convaincant devrait comparer deux stratégies :
+1. **Nœuds MACLE génériques** (Capability, Realization, Binding, Contract) avec des sous-types ou métadonnées déclaratives.
+2. **Extension du modèle de ports et de contrats existant**, en conservant les nœuds spécialisés LeanUI pour leurs domaines propres.
+
+Il faudra aussi examiner si le cœur accepte une couche de registre/extension sans compromettre la vérification exhaustive et la sécurité de type. Aucune telle API générique n'a été identifiée dans les fichiers inspectés ; cela ne prouve pas qu'aucun mécanisme partiel n'existe ailleurs dans le dépôt.
+
 ## 5. Architecture candidate à éprouver
 
 L'hypothèse de travail comporte cinq couches, sans présumer qu'elles doivent devenir cinq packages distincts.
@@ -241,7 +276,7 @@ Sources consultées le 2026-12-04 ; branche LeanUI main au commit f276569f98fcc6
 ## 13. Journal de réalisation
 
 - 2026-12-04 — Inspection distante du dépôt MACLE, des issues #40–#50, du workbench et des dossiers de recherche existants.
-- 2026-12-04 — Inspection de l'arbre LeanUI, des types, ports, contrats de services, vérificateur, architecture de packages et documents de preuve.
+- 2026-12-04 — Inspection de l'arbre LeanUI, des types, ports, contrats de services, vérificateur, architecture de packages, instanciation des nœuds, générateur Lean, vérification multi-module et points d'extension Studio.
 - 2026-12-04 — Création d'un prototype MACLE indépendant pour les expériences E1–E4.
-- 2026-12-04 — Les tests locaux du prototype sont fournis et reliés à GitHub Actions ; leur résultat doit être lu dans la CI de la PR après publication.
+- 2026-12-04 — Le workflow GitHub Actions dédié a réussi sur la PR #72 : syntaxe JavaScript, cinq tests Node et parsing JSON.
 - 2026-12-04 — Aucun test, build ou exécution de LeanUI n'est revendiqué dans cette tranche.
