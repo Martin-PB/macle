@@ -52,8 +52,8 @@ def visible_crop(bounds, padding=4):
     return region.crop((left, top, right, bottom))
 
 brand_dir = DESTINATION.parent
-crystal_crop = visible_crop((0, 0, 620, height))
-wordmark_crop = visible_crop((500, 0, width, height))
+crystal_crop = visible_crop((0, 0, 560, height))
+wordmark_crop = visible_crop((560, 0, width, height))
 for filename, cropped in [
     ("macle-crystal-transparent.png", crystal_crop),
     ("macle-wordmark-transparent.png", wordmark_crop),
