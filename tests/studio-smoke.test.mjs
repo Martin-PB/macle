@@ -80,12 +80,39 @@ try{
     const selectors=[".workspace-title",".canvas-heading h1",".mode.active",".tree-item.selected",".preview-welcome h2",".preview-welcome p",".quiet-button",".primary-button",".inspector-field",".inspector-field input",".panel-kicker",".block-label",".validation-good"];
     return selectors.map(selector=>{const el=document.querySelector(selector);if(!el)return {selector,missing:true};const style=getComputedStyle(el);return {selector,ratio:ratio(style.color,background(el)),color:style.color,background:background(el)};});
   });
-  const lightTextFailures=await visibleTextAudit();\n  assert.deepEqual(lightTextFailures,[],"Contraste de tous les textes visibles insuffisant en mode clair : "+JSON.stringify(lightTextFailures));\n  const lightAudit=await contrastAudit();
+
+  const visibleTextAudit=()=>page.evaluate(()=>{
+    const components=value=>{const m=value.match(/[\d.]+/g);return m?m.slice(0,4).map(Number):null;};
+    const luminance=value=>{const c=components(value);if(!c)return 0;const v=c.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2];};
+    const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+    const opaqueBackground=el=>{for(let node=el;node;node=node.parentElement){const value=getComputedStyle(node).backgroundColor,m=components(value);if(m&&Number(m[3]??1)>=.99)return {value,node};}return {value:getComputedStyle(document.documentElement).backgroundColor,node:document.documentElement};};
+    const failures=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+      const node=walker.currentNode,text=node.nodeValue.trim(),el=node.parentElement;
+      if(!text||!el)continue;
+      const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+      if(style.display==="none"||style.visibility==="hidden"||Number(style.opacity)===0||rect.width===0||rect.height===0)continue;
+      const bg=opaqueBackground(el);let foreground=style.color;
+      if(document.documentElement.dataset.theme==="dark"&&bg.node===document.documentElement){
+        const c=components(foreground);if(c)foreground="rgb("+(255-c[0])+","+(255-c[1])+","+(255-c[2])+")";
+      }
+      const size=parseFloat(style.fontSize),weight=parseInt(style.fontWeight,10)||400,minimum=size>=24||(size>=18&&weight>=700)?3:4.5;
+      const value=ratio(foreground,bg.value);
+      if(value+0.01<minimum)failures.push({text:text.slice(0,55),selector:el.tagName.toLowerCase()+"."+String(el.className?.baseVal||el.className||"").toString().trim().replace(/\s+/g,"."),ratio:Number(value.toFixed(2)),minimum,foreground,background:bg.value});
+    }
+    return failures.slice(0,50);
+  });
+
+  const lightTextFailures=await visibleTextAudit();
+  assert.deepEqual(lightTextFailures,[],"Contraste de tous les textes visibles insuffisant en mode clair : "+JSON.stringify(lightTextFailures));
+  const lightAudit=await contrastAudit();
   assert.ok(lightAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode clair : "+JSON.stringify(lightAudit.filter(item=>item.missing||item.ratio<4.5)));
   await page.getByRole("button",{name:"Mode sombre"}).click();
   assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","Le mode sombre doit s'activer");
   assert.equal(await page.locator("#theme-toggle").getAttribute("aria-pressed"),"true");
-  const darkTextFailures=await visibleTextAudit();\n  assert.deepEqual(darkTextFailures,[],"Contraste de tous les textes visibles insuffisant en mode sombre : "+JSON.stringify(darkTextFailures));\n  const darkAudit=await contrastAudit();
+  const darkTextFailures=await visibleTextAudit();
+  assert.deepEqual(darkTextFailures,[],"Contraste de tous les textes visibles insuffisant en mode sombre : "+JSON.stringify(darkTextFailures));
+  const darkAudit=await contrastAudit();
   assert.ok(darkAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode sombre : "+JSON.stringify(darkAudit.filter(item=>item.missing||item.ratio<4.5)));
   await page.reload();
   await page.locator("#canvas .preview-component").first().waitFor();
