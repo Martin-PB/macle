@@ -163,7 +163,7 @@ $("#tree").addEventListener("click",e=>{const b=e.target.closest("[data-action]"
 $("#inspector").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b)act(b.dataset.action,b.dataset.id,Number(b.dataset.index));});
 $("#inspector").addEventListener("change",e=>{
   const key=e.target.dataset.edit;
-  if(key){
+  if(key && key!=="view-label"){
     const target=mode==="domain"?currentObject():mode==="process"?currentStep():currentComponent();
     if(!target)return;
     target[key]=e.target.value;
