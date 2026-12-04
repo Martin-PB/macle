@@ -2,7 +2,7 @@ name: MACLE business workbench
 on:
   pull_request:
     branches: [main]
-    paths: ["apps/workbench/**","schemas/workbench-model.schema.json","tests/workbench-model.test.mjs","tests/workbench-data.test.mjs","tests/studio-interface.test.mjs",".github/workflows/macle-workbench.yml"]
+    paths: ["apps/workbench/**","schemas/workbench-model.schema.json","tests/workbench-model.test.mjs","tests/workbench-data.test.mjs","tests/studio-interface.test.mjs","tests/studio-smoke.test.mjs",".github/workflows/macle-workbench.yml"]
   push:
     branches: [main]
     paths: ["apps/workbench/**","schemas/workbench-model.schema.json","tests/workbench-model.test.mjs",".github/workflows/macle-workbench.yml"]
@@ -28,11 +28,16 @@ jobs:
           node --check tests/workbench-model.test.mjs
           node --check tests/workbench-data.test.mjs
           node --check tests/studio-interface.test.mjs
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
       - name: Validate example model and data layer
         run: |
           node tests/workbench-model.test.mjs
           node tests/workbench-data.test.mjs
           node tests/studio-interface.test.mjs
+          node tests/studio-smoke.test.mjs
       - name: Validate JSON
         run: |
           node -e "JSON.parse(require('fs').readFileSync('schemas/workbench-model.schema.json','utf8'))"
