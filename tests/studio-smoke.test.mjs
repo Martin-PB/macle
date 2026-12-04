@@ -52,7 +52,8 @@ try{
   await page.locator('#inspector [data-edit="actor"]').fill("Responsable métier");
   await page.locator('#inspector [data-edit="operation"]').fill("Évaluer les critères");
   await page.locator('#inspector [data-edit="decisionQuestion"]').fill("Faut-il poursuivre ?");
-  await page.locator("#inspector [data-edit-guards]").fill("Le besoin est qualifié\\nUne offre est disponible");
+  await page.locator("#inspector [data-edit-guards]").fill("Le besoin est qualifié\nUne offre est disponible");
+  await page.locator("#inspector [data-edit-guards]").press("Tab");
   await page.locator('#inspector [data-edit-array="reads"]').selectOption("expertise-need");
   await page.locator('#inspector [data-edit-array="next"]').selectOption("receive");
   const processState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-workbench-model")));
