@@ -35,5 +35,6 @@ jobs:
           git add apps/workbench/assets/brand/macle-logo.jpeg apps/workbench/assets/brand/macle-logo-transparent.png
           if ! git diff --cached --quiet; then
             git commit -m "build(brand): generate transparent PNG from original artwork"
+            git pull --rebase origin "$GITHUB_REF_NAME"
             git push
           fi
