@@ -14,7 +14,7 @@ Ces descriptions ne doivent pas être indépendantes : un champ d'interface réf
 Le dictionnaire décrit les types d'objets, propriétés typées, états, relations cardinalisées, contraintes, règles, événements, termes locaux et synonymes. Chaque espace définit son propre vocabulaire. Il n'existe pas d'ontologie métier universelle imposée.
 
 ### Processus — comment le travail se déroule
-Un processus possède une finalité, un déclencheur et des étapes. Une étape peut être un événement, une tâche humaine, une décision, un message, une opération logicielle ou une fin. Elle précise l'acteur et les objets lus/créés/modifiés. Les transitions peuvent être conditionnelles. BPMN/DMN sont des profils et formats d'échange possibles, pas des langages obligatoires.
+Un processus possède une finalité, un déclencheur et des étapes. Une étape peut être un événement, une tâche humaine, une décision, un message, une opération logicielle ou une fin. Elle précise l'acteur, les objets lus/créés/modifiés, les événements émis et les gardes éventuelles. Les interactions ne sont donc pas réduites à un libellé libre : le modèle distingue lecture, création, mise à jour et émission d'événement. Les transitions peuvent être conditionnelles. BPMN/DMN sont des profils et formats d'échange possibles, pas des langages obligatoires.
 
 ### Interface — comment rendre le travail perceptible et manipulable
 Une vue possède une finalité et une audience. Elle assemble des composants autorisés, leurs bindings vers objets/propriétés/processus, leur ordre, leur visibilité et leurs interactions. Un champ n'est pas seulement une boîte de saisie : il est relié à une propriété métier et au contexte de la tâche. L'interface doit présenter ensemble les informations utiles à une décision, sans supposer qu'un schéma suffit à déterminer le bon moment.
@@ -39,7 +39,7 @@ Une vue possède une finalité et une audience. Elle assemble des composants aut
 2. Chaque propriété possède un type explicite.
 3. Chaque référence de propriété cible un objet déclaré.
 4. Chaque relation relie deux objets déclarés.
-5. Chaque transition cible une étape existante dans le même processus.
+5. Chaque transition cible une étape existante dans le même processus. Chaque objet lu, créé ou modifié par une étape doit être déclaré dans le dictionnaire métier.
 6. Chaque étape déclare sa nature et son acteur.
 7. Chaque composant appartient au catalogue autorisé.
 8. Chaque binding cible une entité ou propriété déclarée.
