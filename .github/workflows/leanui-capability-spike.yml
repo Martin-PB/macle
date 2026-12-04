@@ -29,6 +29,11 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check experiments/leanui-capability-spike/model.mjs
       - name: Run spike tests
-        run: node --test tests/leanui-capability-spike.test.mjs
+        run: node --test tests/leanui-capability-spike.test.mjs tests/leanui-specgraph-projection.test.mjs
+      - name: Regenerate loss-aware projection plan
+        run: node experiments/leanui-capability-spike/specgraph-projection.mjs
+      - name: Check projection plan is reproducible
+        run: git diff --exit-code -- experiments/leanui-capability-spike/projection-plan.json
       - name: Validate fixture JSON
+        run: node -e "for (const p of ['experiments/leanui-capability-spike/model.json','experiments/leanui-capability-spike/projection-plan.json']) JSON.parse(require('fs').readFileSync(p,'utf8'))"
         run: node -e "JSON.parse(require('fs').readFileSync('experiments/leanui-capability-spike/model.json','utf8'))"
