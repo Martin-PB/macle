@@ -44,4 +44,4 @@ assert.match(icon,/data:image\/jpeg;base64,/);
 assert.match(icon,/viewBox="55 125 520 520"/);
 assert.ok(logoArtwork.byteLength>100_000);
 assert.doesNotMatch(css,/fonts\.googleapis\.com/);
-console.log("Studio interface: 40 assertions passed.");
+console.log("Studio interface: 41 assertions passed.");
