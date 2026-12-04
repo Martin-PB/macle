@@ -24,6 +24,7 @@ export function validateWorkbench(model) {
     const ids = new Set((process.steps || []).map(x => x.id));
     if (!ids.size) errors.push("Le processus " + process.label + " doit comporter une étape.");
     for (const step of process.steps || []) {
+      for (const field of ["reads","creates","updates"]) for (const id of step[field] || []) if (!objectIds.has(id)) errors.push("Étape " + step.label + " : objet inconnu dans " + field + " : " + id + ".");
       if (step.object && !objectIds.has(step.object)) errors.push("Étape " + step.label + " : objet métier inconnu " + step.object + ".");
       for (const next of step.next || []) if (!ids.has(next)) errors.push("Transition vers une étape inconnue : " + next + ".");
     }
