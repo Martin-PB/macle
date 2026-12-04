@@ -375,3 +375,19 @@ Cette expérience ne définit pas encore un langage complet de protocoles. Elle 
 
 Tests ajoutés : même type sans protocole déclaré → unknown ; même type avec pattern/cardinality incompatibles → incompatible.
 - 2026-12-04 — Le workflow GitHub Actions dédié a réussi sur le HEAD courant de la PR #72 (run 12) : syntaxe, treize tests Node, régénération déterministe du plan, comparaison du fichier généré et parsing JSON.
+
+## 17. Expérience E6 — distinguer catalogue de réalisations et composition sélectionnée
+
+Le modèle expérimental contient maintenant deux réalisations de la même capacité abstraite « calculer des caractéristiques » :
+- compute.features : réalisation locale sélectionnée dans la composition courante ;
+- compute.features.remote : réalisation distante candidate, disponible pour comparaison mais non sélectionnée.
+
+Le modèle distingue désormais explicitement le catalogue des réalisations (realizations) et la composition choisie (composition.realizationIds). Les connexions ne peuvent référencer que des réalisations sélectionnées. Le validateur rejette une connexion qui utiliserait une réalisation candidate non sélectionnée.
+
+La fonction listRealizationCandidates expose les alternatives d'une capacité avec leur mode d'exécution, déterminisme déclaré, effets, statut de sélection et revendications d'assurance. La fonction summarizeDeclaredProperties agrège uniquement les réalisations sélectionnées. Cela évite une erreur conceptuelle du prototype précédent : les effets et garanties d'une option disponible ne doivent pas contaminer les propriétés de la composition tant que cette option n'a pas été choisie.
+
+Le test négatif montre notamment que l'effet remote-execution de la réalisation distante n'apparaît pas dans le résumé de la composition locale. Le plan de projection vers LeanUI conserve aussi le booléen selected pour ne pas confondre un candidat avec un composant effectivement présent dans le graphe.
+
+Cette expérience ne réalise pas encore un moteur de découverte ou de classement. Elle pose une frontière de données indispensable : un catalogue d'offres et un assemblage sélectionné sont deux objets différents. Les critères de sélection (qualité, coût, latence, souveraineté, licence, sécurité, assurance, disponibilité, contexte d'usage) doivent pouvoir être comparés sans être transformés en verdicts automatiques non justifiés.
+
+Tests ajoutés : plusieurs réalisations pour une capacité ; sélection explicite d'une seule réalisation ; exclusion des effets d'une alternative non sélectionnée ; rejet d'une arête vers une réalisation non sélectionnée.
