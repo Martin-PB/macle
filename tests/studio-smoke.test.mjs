@@ -48,6 +48,24 @@ try{
   await page.locator('#inspector [data-edit="label"]').fill("Étape smoke test");
   await page.locator("#inspector").click();
   await page.getByText("Étape smoke test",{exact:true}).first().waitFor();
+  await page.locator('#inspector [data-edit="kind"]').selectOption("decision");
+  await page.locator('#inspector [data-edit="actor"]').fill("Responsable métier");
+  await page.locator("#inspector").click();
+  await page.locator('#inspector [data-edit="operation"]').fill("Évaluer les critères");
+  await page.locator("#inspector").click();
+  await page.locator('#inspector [data-edit="decisionQuestion"]').fill("Faut-il poursuivre ?");
+  await page.locator("#inspector").click();
+  await page.locator("#inspector [data-edit-guards]").fill("Critère explicite");
+  await page.locator("#inspector").click();
+  await page.locator('#inspector [data-edit-array="reads"]').selectOption("expertise-need");
+  await page.locator('#inspector [data-edit-array="next"]').selectOption("receive");
+  const processState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-workbench-model")));
+  const smokeStep=processState.processes[0].steps.find(step=>step.label==="Étape smoke test");
+  assert.equal(smokeStep.kind,"decision");
+  assert.equal(smokeStep.decisionQuestion,"Faut-il poursuivre ?");
+  assert.deepEqual(smokeStep.guards,["Critère explicite"],JSON.stringify(smokeStep));
+  assert.deepEqual(smokeStep.reads,["expertise-need"]);
+  assert.deepEqual(smokeStep.next,["receive"]);
 
   await page.getByRole("tab",{name:"Domaine"}).click();
   await page.locator('#tree [data-action="add-object"]').click();
@@ -56,11 +74,38 @@ try{
   await page.locator('#inspector [data-property="0"]').fill("Champ de test");
   await page.locator("#inspector").click();
   assert.equal(await page.locator('#inspector [data-property="0"]').inputValue(),"Champ de test");
+  await page.locator('#inspector [data-property-type="0"]').selectOption("enum");
+  await page.locator('#inspector [data-property-values="0"]').fill("faible, normal, élevé");
+  await page.locator('#inspector [data-property-required="0"]').check();
+  await page.locator('#inspector [data-action="add-property"]').click();
+  await page.locator('#inspector [data-property-type="1"]').selectOption("reference");
+  await page.locator('#inspector [data-property-target="1"]').selectOption("organization");
+  await page.locator('#inspector [data-action="add-relation"]').click();
+  assert.equal(await page.locator("#inspector .relation-editor").count(),1,"Une relation doit être ajoutée et affichée");
+  await page.locator("#inspector [data-relation-label]").fill("est associé à");
+  await page.locator("#inspector").click();
+  await page.locator("#inspector [data-relation-cardinality]").selectOption("many-to-many");
+  const relationId=await page.locator("#inspector [data-relation-cardinality]").getAttribute("data-relation-cardinality");
+  assert.equal(await page.locator("#inspector [data-relation-cardinality]").inputValue(),"many-to-many");
+  await page.locator('#inspector [data-action="remove-relation"]').click();
+  assert.equal(await page.locator("#inspector .relation-editor").count(),0,"Une relation doit pouvoir être supprimée");
 
   await page.getByRole("tab",{name:"Vues"}).click();
   await page.locator('#tree [data-action="add-view"]').click();
   await page.locator("#add-component").click();
   assert.equal(await page.locator("#canvas .preview-component").count(),1,"Ajouter un bloc doit l'afficher dans l'aperçu");
+  await page.locator('#inspector [data-edit="label"]').fill("Chronologie de test");
+  await page.locator("#inspector").click();
+  await page.locator('#inspector [data-edit="type"]').selectOption("process-timeline");
+  await page.locator('#inspector [data-edit="process"]').selectOption("qualify-match-need");
+  await page.getByText("Voir le processus ↗",{exact:true}).waitFor();
+  await page.locator("#add-component").click();
+  const componentOrderBefore=await page.locator("#tree .tree-child[data-action='select-component']").allTextContents();
+  await page.locator('#inspector [data-action="move-up"]').click();
+  const componentOrderAfter=await page.locator("#tree .tree-child[data-action='select-component']").allTextContents();
+  assert.notDeepEqual(componentOrderAfter,componentOrderBefore,"Les blocs doivent pouvoir être réordonnés");
+  await page.locator('#inspector [data-action="remove-component"]').click();
+  assert.equal(await page.locator("#canvas .preview-component").count(),1,"Un bloc doit pouvoir être supprimé");
 
   await page.getByRole("tab",{name:"Domaine"}).click();
   await page.locator('#tree [data-action="select-object"][data-id="expertise-need"]').click();
@@ -91,13 +136,18 @@ try{
 
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-workbench-model")));
   assert.ok(saved.domain.objects.some(o=>o.label==="Nouvel objet"),"Les objets créés doivent être persistés");
+  await page.getByRole("button",{name:"Importer"}).click();
+  await page.locator("#import-file").setInputFiles({name:"reimport.macle.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(saved))});
+  await page.waitForTimeout(150);
+  const imported=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-workbench-model")));
+  assert.deepEqual(imported,saved,"L'import doit restaurer le modèle et ses données");
   await page.reload();
   await page.locator("#canvas .preview-component").first().waitFor();
   const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-workbench-model")));
   assert.ok(persisted.domain.objects.some(o=>o.label==="Nouvel objet"),"Les changements doivent survivre au rechargement");
 
   assert.deepEqual(pageErrors,[],"Aucune erreur JavaScript ne doit survenir pendant les parcours");
-  console.log("Studio browser smoke tests: guide, navigation, domain editing, process editing, view composition, record CRUD, export and persistence passed.");
+  console.log("Studio browser smoke tests: guide, navigation, properties, relations, process decisions/transitions, view bindings/order/removal, record CRUD, import/export and persistence passed.");
 } finally {
   await browser.close();
   await new Promise(resolve=>server.close(resolve));
