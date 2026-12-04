@@ -163,13 +163,13 @@ $("#tree").addEventListener("click",e=>{const b=e.target.closest("[data-action]"
 $("#inspector").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b)act(b.dataset.action,b.dataset.id,Number(b.dataset.index));});
 $("#inspector").addEventListener("change",e=>{
   const key=e.target.dataset.edit;
-  if(key && key!=="view-label"){
+  if(key && key!=="view-label" && key!=="process-label"){
     const target=mode==="domain"?currentObject():mode==="process"?currentStep():currentComponent();
     if(!target)return;
     target[key]=e.target.value;
-    if(key==="id")target.id=makeId(e.target.value);
-    if(key==="label"&&mode==="domain")target.id=makeId(e.target.value);
-    if(key==="type"&&mode==="interface"&&key==="type"&&!["process-timeline"].includes(target.type))delete target.process;
+    if(key==="id"&&mode==="domain")target.id=makeId(e.target.value);
+    if(key==="label"&&mode==="domain"){target.id=makeId(e.target.value);selectedObject=target.id;}
+    if(key==="type"&&mode==="interface"&&!["process-timeline"].includes(target.type))delete target.process;
     save();render();
   }
   const property=e.target.dataset.property;
@@ -182,6 +182,9 @@ $("#inspector").addEventListener("change",e=>{
   if(viewField){currentView()[viewField]=e.target.value;save();render();}
   const viewLabel=e.target.dataset.edit;
   if(viewLabel==="view-label"){currentView().label=e.target.value;save();render();}
+  const processField=e.target.dataset.editProcess;
+  if(processField){currentProcess()[processField]=e.target.value;save();render();}
+  if(e.target.dataset.edit==="process-label"){currentProcess().label=e.target.value;save();render();}
 });
 $("#canvas").addEventListener("click",e=>{const object=e.target.closest("[data-action='select-object']");if(object){selectedObject=object.dataset.id;setMode("domain");return;}const card=e.target.closest("[data-component]");if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
 $("#canvas").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-component]")){e.preventDefault();selectedComponent=e.target.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
