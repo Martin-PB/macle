@@ -124,9 +124,36 @@ try{
   const lightAudit=await contrastAudit();
   assert.ok(lightAudit.every(item=>!item.missing&&item.ratio>=4.5),"Contraste WCAG AA insuffisant en mode clair : "+JSON.stringify(lightAudit.filter(item=>item.missing||item.ratio<4.5)));
   const semanticPalette=async()=>page.evaluate(()=>{
-    const selectors=[".status-dot",".preview-badge",".trend",".brand-context",".validation-good"];
-    const hue=color=>{const m=color.match(/[\d.]+/g);if(!m)return -1;let [r,g,b]=m.slice(0,3).map(v=>Number(v)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return h;};
-    return Object.fromEntries(selectors.map(selector=>{let el=document.querySelector(selector),temporary=false;if(!el){el=document.createElement("span");el.className=selector.slice(1);el.textContent="";el.style.position="absolute";el.style.left="-10000px";document.body.append(el);temporary=true;}const style=getComputedStyle(el),color=selector===".status-dot"?style.backgroundColor:style.color;if(temporary)el.remove();return [selector,{color,hue:hue(color)}];}));
+    const selectors=[".status-dot",".preview-badge",".trend",".brand-context",".validation-good",
+      ".status-pill",".status-pill.urgent",".decision-tags span",".timeline-next span",
+      ".messages-block .unread",".message-avatar",".message-avatar.alt",
+      ".step-dot.decision",".step-dot.message",".step-dot.end",
+      ".timeline-marker.decision",".timeline-marker.message",".timeline-marker.end",
+      ".tree-item.selected .tree-glyph"];
+    const hue=color=>{const m=color.match(/[\\d.]+/g);if(!m)return -1;let [r,g,b]=m.slice(0,3).map(v=>Number(v)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return h;};
+    const probe=selector=>{
+      let el=document.querySelector(selector),temporary=null;
+      if(!el){
+        temporary=document.createElement("div");temporary.style.cssText="position:absolute;left:-10000px;top:0";
+        const parts=selector.split(" ");
+        const parentClass=parts[0].slice(1).replace(/\\./g," ");
+        temporary.className=parentClass;
+        if(parts.length===1){el=temporary;}
+        else{
+          el=document.createElement(parts.at(-1).split(".")[0]);
+          el.className=parts.at(-1).split(".").slice(1).join(" ");
+          temporary.append(el);
+        }
+        document.body.append(temporary);
+      }
+      const style=getComputedStyle(el);
+      const usesBackground=selector===".status-dot"||selector.startsWith(".step-dot")||selector.startsWith(".timeline-marker");
+      const color=usesBackground?style.backgroundColor:style.color;
+      const result={color,hue:hue(color),backgroundHue:hue(style.backgroundColor)};
+      temporary?.remove();
+      return result;
+    };
+    return Object.fromEntries(selectors.map(selector=>[selector,probe(selector)]));
   });
   const lightPalette=await semanticPalette();
   await page.getByRole("button",{name:"Mode sombre"}).click();
@@ -140,6 +167,8 @@ try{
   for(const selector of Object.keys(lightPalette)){
     assert.equal(darkPalette[selector].hue>=0,true,"La couleur sémantique doit rester définie : "+selector);
     assert.ok(Math.abs(lightPalette[selector].hue-darkPalette[selector].hue)<18,"La teinte sémantique ne doit pas s'inverser entre les thèmes : "+selector+" "+JSON.stringify({light:lightPalette[selector],dark:darkPalette[selector]}));
+    if(lightPalette[selector].backgroundHue>=0&&darkPalette[selector].backgroundHue>=0)
+      assert.ok(Math.abs(lightPalette[selector].backgroundHue-darkPalette[selector].backgroundHue)<18,"La teinte de fond des pastilles doit rester stable : "+selector+" "+JSON.stringify({light:lightPalette[selector],dark:darkPalette[selector]}));
   }
   const darkSurfaces=await page.evaluate(()=>({
     body:getComputedStyle(document.body).backgroundColor,
