@@ -76,6 +76,7 @@ A study recommendation is not a decision. A vendor feature is not automatically 
 - [Capture evaluation protocol](studies/CAPTURE-EVALUATION-PROTOCOL.md)
 - [Data protection and governance study](studies/DATA-PROTECTION-AND-GOVERNANCE.md)
 - [Adjacent tools and components study](studies/ADJACENT-TOOLS.md)
+- [Computational execution engines and infrastructures](studies/COMPUTATIONAL-EXECUTION-ENGINES.md) (PROPOSED implementation landscape; audit of current MACLE coverage and comparative study of orchestration, databases, spreadsheets, logic, probabilistic inference, optimization, ML/LLM, and proof engines)
 - [Software discovery, reuse, assurance reuse, and sustainability study](studies/SOFTWARE-DISCOVERY-REUSE-AND-SUSTAINABILITY.md) (research dossier; reuse-first discovery and waste reduction are strategic proposals, not implemented capabilities)
 - [Sharing, mutualisation, and differentiated assurance conceptual model](studies/SHARING-AND-ASSURANCE-CONCEPTUAL-MODEL.md) (PROPOSED cross-domain conceptual model; assets, arrangements, claims, assessments, evidence, contexts, and consumer decisions)
 - [Percolation, discovery, and need–offer matching study](studies/PERCOLATION-AND-NEED-OFFER-MATCHING.md) (PROPOSED research on network diffusion, economic search/matching, knowledge brokerage, folksonomies, ontologies, hybrid semantic discovery, and outcome evaluation)
