@@ -1,0 +1,247 @@
+# Étude — LeanUI comme moteur de composition généralisable pour MACLE
+
+**Date de consultation :** 2026-12-04  
+**Statut :** étude architecturale et prototype exploratoire ; aucune adoption technologique décidée  
+**Dépôt étudié :** https://github.com/wieslawsoltes/LeanUI  
+**Branche observée :** main — commit f276569f98fcc63240d5b9de90d97e926d6ae97c  
+**Licence observée :** MIT
+
+> **Hypothèse révisée.** LeanUI ne doit pas être considéré principalement comme un catalogue de composants graphiques à réutiliser. Son moteur de graphes typés, ses ports, son système de composition, son vérificateur et ses générateurs constituent un candidat sérieux pour le socle technique de composition de MACLE. La recherche porte sur la possibilité de généraliser ce moteur afin qu'il représente et compose des capacités hétérogènes, leurs réalisations, leurs contrats et les garanties de leurs assemblages.
+
+Cette hypothèse est à éprouver. Ce document ne décide ni d'une dépendance à LeanUI, ni d'un fork, ni d'une fusion des deux projets.
+
+## 1. Question et périmètre
+
+La question n'est pas « peut-on intégrer l'éditeur de LeanUI dans MACLE ? », mais :
+
+**Peut-on étendre le modèle et le moteur de composition de LeanUI pour construire, analyser, vérifier et faire évoluer des systèmes associant interfaces, logiciels, bases de données, moteurs de calcul, services d'IA, règles, agents, pratiques et interventions humaines ?**
+
+Les éléments suivants sont exclus comme définition du produit MACLE : capture multimodale de réunions, attribution audio-vidéo, chronologie d'événements de réunion et interprétation du contexte humain en réunion. Les anciens prototypes de capture restent des travaux techniques séparés et d'éventuelles sources de données.
+
+Le périmètre retenu suit le pivot des issues #40 et suivantes : environnement de travail composable, autonomie des pratiques, découverte de capacités, composition métier/domaines/processus/interfaces, réutilisation de logiciels existants, analyse des propriétés et assurance différenciée.
+
+## 2. Résultat exécutif
+
+**LeanUI est plus proche du cœur technique envisagé pour MACLE que ne le laissait entendre notre première analyse.** Il fournit déjà une infrastructure de composition logicielle substantielle :
+
+- représentation de graphes structurés (SpecGraph) ;
+- nœuds catégorisés et typés ;
+- ports d'entrée/sortie et compatibilité déclarative ;
+- connexions explicites, sous-programmes et modules ;
+- moteur de vérification statique et bornée ;
+- génération de spécifications Lean 4 pour certaines propriétés ;
+- vérification des preuves par le noyau Lean ;
+- plusieurs générateurs de code et interfaces destinées aux agents.
+
+Il serait incohérent de traiter LeanUI comme un simple composant visuel ou de reconstruire immédiatement un second moteur de composition dans MACLE.
+
+Mais LeanUI n'est pas encore le moteur général de capacités que MACLE recherche. Son modèle reste largement orienté vers la conception d'applications et de systèmes d'ingénierie. Ses contrats de services et ses types de ports ne décrivent pas encore, de manière générale, les conditions d'exécution, les effets, les protocoles, l'incertitude, les hypothèses, les garanties, la provenance, les droits et les limites des capacités hétérogènes.
+
+**Orientation recommandée :** préserver l'indépendance du modèle sémantique MACLE, mais tester une extension du moteur de composition LeanUI comme infrastructure candidate. Construire une couche d'adaptation et d'analyse plutôt que remplacer son graphe.
+
+## 3. Ce que LeanUI possède déjà
+
+### 3.1 Une représentation intermédiaire de composition
+
+Le noyau expose un SpecGraph comportant un titre, des nœuds et des arêtes. Les arêtes relient des ports nommés de nœuds identifiés. Chaque nœud peut exposer des ports définis par identifiant, libellé, type et liste de types acceptés.
+
+Cette structure fournit une base concrète pour représenter les composants et leurs frontières, les entrées et sorties, les dépendances et connexions, les sous-graphes réutilisables et les compositions hiérarchiques. Le graphe est utilisé par plusieurs couches du projet : édition, vérification, exécution de certains modèles et génération. Cette continuité est une propriété stratégique à préserver.
+
+Sources : [types.ts](https://github.com/wieslawsoltes/LeanUI/blob/main/packages/core/src/types.ts), [ports.ts](https://github.com/wieslawsoltes/LeanUI/blob/main/packages/core/src/graph/ports.ts), [moteur de graphe](https://github.com/wieslawsoltes/LeanUI/blob/main/docs/how-it-works/03-atomic-graph-engine-and-cow.md).
+
+### 3.2 Une couverture de domaines déjà large
+
+Le catalogue observé inclut notamment logique Lean, états et invariants, machines à états, entités de domaine, mappings de données, contrats et méthodes de services, injection de dépendances, sources de données et requêtes, composants et événements d'interface, documents, formulaires, rapports, médias, mathématiques, matrices, calcul GPU, systèmes dynamiques et contrôle industriel.
+
+La liste des ports comprend entre autres Service, ServiceContract, DomainModel, DataSchema, Effect, Event, Resource, ComputeKernel et NumericWorkspace. Le projet est donc déjà multi-domaines. Cela ne signifie toutefois pas que tous ces domaines disposent d'une sémantique commune et formellement composable.
+
+Source : [catalogue de types](https://github.com/wieslawsoltes/LeanUI/blob/main/packages/core/src/types.ts).
+
+### 3.3 Une chaîne de vérification à plusieurs niveaux
+
+Les documents et le code distinguent :
+1. vérifications statiques et bornées dans le vérificateur TypeScript ;
+2. génération d'une spécification Lean 4 pour certaines propriétés ;
+3. vérification de cette spécification par le noyau Lean, via WASM ou un environnement natif.
+
+La documentation annonce 128 règles diagnostiques réparties en 42 familles. Ces nombres décrivent le vérificateur statique/borné, et non 128 théorèmes Lean. Les preuves générées portent sur les propriétés effectivement encodées dans la spécification produite ; elles ne certifient pas automatiquement le comportement réel d'un service externe ni la pertinence métier d'une composition.
+
+Sources : [verifier.ts](https://github.com/wieslawsoltes/LeanUI/blob/main/packages/verifier/src/verifier.ts), [pipeline Lean 4](https://github.com/wieslawsoltes/LeanUI/blob/main/docs/how-it-works/04-formal-verification-and-lean4-pipeline.md), [formal verification and proofs](https://github.com/wieslawsoltes/LeanUI/blob/main/docs/03-formal-verification-and-proofs.md).
+
+### 3.4 Une architecture de packages réutilisable en principe
+
+Au moment de la consultation :
+- @leanui/core est en version déclarée 0.1.0, sous licence MIT, avec zéro dépendance npm d'exécution déclarée dans son manifeste ;
+- @leanui/verifier dépend de @leanui/core ;
+- @leanui/codegen-lean dépend du cœur et des utilitaires de génération ;
+- @leanui/mcp-server dépend du cœur, du vérificateur, du codegen et du pont Lean serveur.
+
+Cette séparation suggère une voie d'intégration graduelle : étudier d'abord le cœur et le vérificateur, sans adopter l'IDE complet ni le serveur MCP. Les manifestes ne suffisent cependant pas à prouver l'absence de dépendances indirectes ou de contraintes d'intégration ; cela doit être vérifié par installation, build et tests reproductibles.
+
+Sources : [core package](https://github.com/wieslawsoltes/LeanUI/blob/main/packages/core/package.json), [verifier package](https://github.com/wieslawsoltes/LeanUI/blob/main/packages/verifier/package.json), [Lean codegen package](https://github.com/wieslawsoltes/LeanUI/blob/main/packages/codegen-lean/package.json), [MCP package](https://github.com/wieslawsoltes/LeanUI/blob/main/packages/mcp-server/package.json), [architecture du monorepo](https://github.com/wieslawsoltes/LeanUI/blob/main/docs/how-it-works/02-monorepo-and-package-architecture.md).
+
+## 4. Limites observées et extensions nécessaires
+
+### 4.1 Le modèle de nœuds est riche, mais spécialisé
+
+Les catégories et types de nœuds sont nombreux, mais le modèle est fortement orienté vers les domaines logiciels et d'ingénierie déjà couverts par LeanUI. MACLE doit pouvoir décrire des capacités dont les réalisations sont des bibliothèques, services distants, moteurs spécialisés, modèles, agents, procédures, personnes ou collectifs.
+
+Il faut distinguer :
+- **Capability** : capacité abstraite recherchée ou offerte ;
+- **Realization** : réalisation concrète de cette capacité ;
+- **Component** : élément du graphe qui participe à une composition ;
+- **Execution binding** : mécanisme concret permettant d'invoquer une réalisation ;
+- **Composition** : assemblage explicite de composants et de connexions.
+
+Une capacité peut avoir plusieurs réalisations candidates, avec des garanties, coûts, contraintes et contextes différents. Cette distinction ne doit pas être effacée en identifiant la capacité à un service ou à une classe.
+
+### 4.2 Les ports typés ne suffisent pas à établir la compatibilité
+
+La compatibilité de types de ports est utile mais limitée. Deux ports de type JSON peuvent être incompatibles en raison de schémas, protocoles, temporalités, droits, effets, hypothèses ou sémantiques différentes.
+
+Les contrats actuels de services constituent un point de départ utile. Dans le code inspecté, ServiceMethodNode comporte notamment params, returnType, bodyExpr, un postcondition facultatif, un indicateur asynchrone et une indication de latence. Le type de retour est limité à Nat, Int, String, Bool ou List. ServiceContractNode décrit une interface et ses méthodes. Ce modèle ne constitue pas encore un contrat général de capacités externes et hétérogènes.
+
+Extensions à étudier :
+- schémas d'entrée/sortie et versions ;
+- préconditions, postconditions et invariants ;
+- protocole d'interaction et temporalité ;
+- effets et ressources ;
+- état, idempotence, reprise et erreurs ;
+- déterminisme, probabilités et incertitude ;
+- sécurité, confidentialité, résidence et autorisations ;
+- hypothèses d'environnement ;
+- provenance, version, licence et conditions d'utilisation ;
+- revendications d'assurance et preuves associées.
+
+### 4.3 La composition structurelle n'est pas une composition sémantique
+
+Un graphe sans erreur structurelle n'est pas nécessairement exécutable. Des ports compatibles ne garantissent pas la compatibilité des protocoles. Des contrats locaux satisfaits ne garantissent pas automatiquement une propriété globale. Une preuve portant sur un modèle abstrait ne certifie pas l'implémentation réelle si le lien entre modèle et réalisation n'est pas établi.
+
+MACLE doit donc conserver des verdicts distincts : compatibilité structurelle ; compatibilité de types et schémas ; compatibilité contractuelle ; compatibilité comportementale/protocolaire ; faisabilité d'exécution ; propriétés dérivées de la composition ; assurance par test, observation, analyse, model checking ou preuve.
+
+Un résultat inconnu ou non analysé ne doit pas être présenté comme compatible.
+
+### 4.4 Les composants externes sont le test décisif
+
+Un moteur SQL, un serveur de calcul, un service d'IA ou une API ne doit pas être réimplémenté dans le graphe. Il faut représenter une interface vérifiable et un binding d'exécution explicite.
+
+Le graphe devrait pouvoir référencer une réalisation externe tout en distinguant la description déclarée par son fournisseur, les propriétés observées ou testées par MACLE, les garanties contractuelles, les hypothèses non vérifiées, les propriétés formellement démontrées et les conditions de déploiement et d'accès.
+
+Les adaptateurs doivent être séparés du modèle abstrait. Le moteur de composition ne doit pas dépendre d'un protocole particulier (HTTP, MCP, SQL, RPC, message bus, appel local, intervention humaine).
+
+## 5. Architecture candidate à éprouver
+
+L'hypothèse de travail comporte cinq couches, sans présumer qu'elles doivent devenir cinq packages distincts.
+
+1. **Découverte MACLE** : interprétations de situations, contraintes, préférences, heuristiques, recherche sémantique, catalogues et comparaison de réalisations.
+2. **Métamodèle des capacités** : capacités, réalisations, contrats, hypothèses, propriétés, provenance, conditions d'usage et revendications d'assurance.
+3. **Moteur de composition LeanUI candidat** : graphes, ports, connexions, sous-compositions, édition et visualisation.
+4. **Analyse et assurance** : compatibilité, effets, propagation de propriétés, analyse de protocoles, model checking et génération de preuves lorsque justifiée.
+5. **Bindings et adaptateurs d'exécution** : bibliothèques, SQL, services distants, IA, calcul, applications et capacités humaines.
+
+La frontière essentielle : MACLE peut fournir la découverte et le métamodèle de capacités, tandis que LeanUI fournit potentiellement la représentation opérationnelle et le moteur de composition. Cette séparation doit rester réversible tant que les prototypes ne l'ont pas justifiée.
+
+## 6. Programme d'investigation et résultats de la première tranche
+
+| Expérience | Question | Résultat de cette tranche | Limite |
+|---|---|---|---|
+| E1 — Extensibilité du métamodèle | Capability et Realization peuvent-ils être représentés sans réécrire le graphe ? | Prototype indépendant MACLE créé ; modèle minimal validé par tests. | Pas encore intégré ni compilé dans LeanUI ; extensibilité interne complète non prouvée. |
+| E2 — Composition hétérogène | Peut-on relier UI, SQL, calcul, IA et règles ? | Graphe expérimental JSON créé avec cinq réalisations et cinq connexions. | Adaptateurs simulés/déclaratifs ; aucun service réel invoqué. |
+| E3 — Contrats enrichis | Peut-on distinguer les garanties des réalisations ? | Contrats illustratifs décrivent entrées/sorties, effets, déterminisme et revendications d'assurance. | Contrat incomplet ; pas de langage de contrat universel. |
+| E4 — Propagation des propriétés | Peut-on déduire certaines propriétés globales ? | Fonction expérimentale conservatrice agrège déterminisme et effets déclarés. Tests négatifs inclus. | Règles démonstratives seulement ; pas une sémantique générale ni une preuve. |
+| E5 — Lean 4 et assurance | Quelles propriétés peuvent être prouvées ? | Frontière épistémique documentée ; aucune preuve Lean revendiquée pour le prototype. | Il reste à réaliser une traduction fidèle et à exécuter le noyau Lean. |
+| E6 — Découverte | MACLE peut-il proposer des compositions candidates ? | Raccord conceptuel défini avec les travaux heuristiques existants et le modèle de réalisation. | Pas encore de moteur de découverte ni de classement implémenté. |
+
+### 6.1 Prototype reproductible
+
+Le prototype est dans experiments/leanui-capability-spike/ :
+- model.json : cinq capacités, cinq réalisations hétérogènes et un graphe UI → SQL → calcul → IA → règles → interface ;
+- model.mjs : validation structurelle et résumé conservateur de certaines propriétés ;
+- model.test.mjs : tests positifs et négatifs.
+
+Le prototype ne dépend pas de LeanUI et ne prétend pas implémenter son moteur. Il sert à éprouver la forme minimale du métamodèle MACLE et à préparer un adaptateur vers SpecGraph. Cette indépendance évite de confondre la validité d'une hypothèse de modèle avec la faisabilité de l'intégration.
+
+### 6.2 Résultats que le prototype peut réellement affirmer
+
+- Chaque réalisation référence une capacité abstraite.
+- Chaque connexion relie un port de sortie à un port d'entrée.
+- La compatibilité de type est vérifiée exactement dans ce prototype.
+- Les effets déclarés sont réunis par union.
+- Le déterminisme de la chaîne n'est déclaré que si toutes les réalisations le déclarent déterministe ; une réalisation probabiliste ou inconnue empêche cette conclusion.
+
+Ces règles sont volontairement simples et conservatrices. Elles ne couvrent pas les protocoles, les transformations de données, les dépendances temporelles, les erreurs, les effets compensables, les interactions concurrentes ou les hypothèses d'environnement. L'union des effets déclarés ne prouve pas l'absence d'effets non déclarés.
+
+## 7. Correspondance avec le modèle MACLE existant
+
+Le workbench actuel de MACLE relie déjà domaine métier, processus et interfaces. Son modèle et son validateur sont volontairement légers : validation de références, transitions, liaisons et catalogue de composants ; le prototype n'exécute pas encore les processus comme workflows.
+
+Le graphe de capacités ne doit pas remplacer ces trois descriptions. Il doit pouvoir les relier :
+- une étape de processus peut mobiliser une capacité ;
+- une capacité peut être réalisée par plusieurs services ou personnes ;
+- une réalisation peut lire ou modifier des objets métier ;
+- une interface peut présenter et déclencher une capacité ;
+- une décision humaine peut être un port ou une étape d'interaction, sans être réduite à un service logiciel.
+
+Le graphe de composition doit donc se relier au modèle métier/processus/interface, et non l'absorber dans un catalogue de nœuds logiciels.
+
+## 8. Risques et garde-fous
+
+1. **Adoption prématurée du SpecGraph comme métamodèle canonique.** Préserver une couche de traduction et un rapport de pertes.
+2. **Dépendance à LeanUI.** Ne pas rendre les identifiants, contrats ou ontologies MACLE dépendants des types propriétaires du projet.
+3. **Confusion entre capacité et réalisation.** Une capacité abstraite peut avoir plusieurs réalisations, aucune réalisation, ou une réalisation humaine.
+4. **Confusion entre type et compatibilité.** Le typage est nécessaire mais insuffisant.
+5. **Survente de la preuve.** Chaque résultat doit préciser l'objet vérifié, les hypothèses, le niveau de confiance et le périmètre.
+6. **Exécution implicite.** Décrire un binding n'autorise pas son invocation ; permissions, consentement et environnement doivent être explicites.
+7. **Verrouillage par domaine.** MACLE doit rester ouvert à des capacités non prévues dans le catalogue initial.
+8. **Confusion entre recommandation et garantie.** Les heuristiques de découverte ne certifient pas les compositions proposées.
+
+## 9. Décisions non prises
+
+Cette étude ne décide pas d'adopter LeanUI comme dépendance ou de le forker, de rendre SpecGraph canonique pour MACLE, d'adopter MCP comme protocole universel d'exécution, de considérer les 128 règles documentées comme des preuves formelles, de définir un contrat universel complet dès maintenant, de fusionner le workbench métier MACLE avec LeanUI Studio ou de déployer les cinq services du prototype.
+
+## 10. Étapes suivantes discriminantes
+
+Priorité 1 — **Audit d'extensibilité en profondeur** : suivre le cycle complet d'un nouveau NodeKind et d'un nouveau PortType dans types, ports, opérations de graphe, sérialisation, éditeur, vérificateur et générateurs. Identifier les endroits où l'extension nécessite des modifications du cœur.
+
+Priorité 2 — **Adaptateur SpecGraph minimal** : traduire le graphe du prototype vers une représentation SpecGraph (ou un sous-ensemble isolé), puis produire un rapport explicite des informations perdues ou non représentables.
+
+Priorité 3 — **Contrat comportemental** : ajouter un protocole asynchrone et une précondition, puis démontrer un cas où les ports sont typés mais le protocole incompatible.
+
+Priorité 4 — **Propriétés et assurance** : formaliser une règle de composition pour déterminisme et effets, puis un invariant de sécurité simple. Établir exactement quelles hypothèses relient les contrats aux implémentations.
+
+Priorité 5 — **Exécution réelle encadrée** : connecter un moteur SQL local et un service de calcul local via adaptateurs, sans accès réseau par défaut ; tester erreurs, délais, idempotence et autorisations.
+
+Priorité 6 — **Découverte** : partir des cas de test de l'issue #46, générer au moins deux compositions alternatives et les faire analyser par le moteur de composition, sans transformer un score heuristique en verdict de compatibilité.
+
+Priorité 7 — **Vérification indépendante** : cloner LeanUI à un commit identifié, installer les dépendances, exécuter les tests du cœur et du vérificateur, puis consigner versions, commandes, résultats et limites. L'audit de cette tranche est une inspection de sources distantes ; aucun build ni test LeanUI n'a été exécuté ici.
+
+## 11. Conclusion provisoire
+
+LeanUI pourrait être le moteur de composition de MACLE, sous réserve d'une extension substantielle de son métamodèle et de sa sémantique. La bonne stratégie n'est ni de le réduire à son Studio, ni de remplacer son moteur, ni de le déclarer universel sur la base de son catalogue actuel.
+
+La stratégie la plus rationnelle est de **conserver son moteur de composition comme candidat central, éprouver son extensibilité par des prototypes et construire les concepts de capacités, réalisations, contrats et assurance dans une couche MACLE indépendante**. L'adoption ne sera justifiée que si l'intégration démontre qu'elle préserve les propriétés recherchées sans imposer de dépendance sémantique excessive.
+
+## 12. Sources primaires et traçabilité
+
+Sources consultées le 2026-12-04 ; branche LeanUI main au commit f276569f98fcc63240d5b9de90d97e926d6ae97c. Les documents du dépôt peuvent évoluer après cette consultation.
+
+- https://github.com/wieslawsoltes/LeanUI
+- https://github.com/wieslawsoltes/LeanUI/blob/main/packages/core/src/types.ts
+- https://github.com/wieslawsoltes/LeanUI/blob/main/packages/core/src/graph/ports.ts
+- https://github.com/wieslawsoltes/LeanUI/blob/main/packages/verifier/src/verifier.ts
+- https://github.com/wieslawsoltes/LeanUI/blob/main/docs/how-it-works/02-monorepo-and-package-architecture.md
+- https://github.com/wieslawsoltes/LeanUI/blob/main/docs/how-it-works/04-formal-verification-and-lean4-pipeline.md
+- https://github.com/wieslawsoltes/LeanUI/blob/main/docs/how-it-works/07-capabilities-and-real-world-domains.md
+- https://github.com/wieslawsoltes/LeanUI/blob/main/docs/14-domain-di-service-contracts-reference.md
+- https://github.com/wieslawsoltes/LeanUI/blob/main/packages/core/package.json
+- https://github.com/wieslawsoltes/LeanUI/blob/main/packages/verifier/package.json
+- https://github.com/wieslawsoltes/LeanUI/blob/main/packages/codegen-lean/package.json
+- https://github.com/wieslawsoltes/LeanUI/blob/main/packages/mcp-server/package.json
+
+## 13. Journal de réalisation
+
+- 2026-12-04 — Inspection distante du dépôt MACLE, des issues #40–#50, du workbench et des dossiers de recherche existants.
+- 2026-12-04 — Inspection de l'arbre LeanUI, des types, ports, contrats de services, vérificateur, architecture de packages et documents de preuve.
+- 2026-12-04 — Création d'un prototype MACLE indépendant pour les expériences E1–E4.
+- 2026-12-04 — Les tests locaux du prototype sont fournis et reliés à GitHub Actions ; leur résultat doit être lu dans la CI de la PR après publication.
+- 2026-12-04 — Aucun test, build ou exécution de LeanUI n'est revendiqué dans cette tranche.
