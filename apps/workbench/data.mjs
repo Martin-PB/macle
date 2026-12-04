@@ -38,8 +38,7 @@ export function validateRecordCollection(model) {
       ids.add(row.id);
       for (const property of object.properties || []) {
         const value = row[property.id];
-        if (property.required && (value === undefined || value === null || value === "")) errors.push("Enregistrement " + row.id + " : champ obligatoire absent (" + property.label + ").");
-        if (property.type === "reference" && value && property.targetObject && !(records[property.targetObject] || []).some(target => target.id === value)) errors.push("Enregistrement " + row.id + " : référence non résolue (" + property.label + ").");
+        for (const detail of validateRecord(object, row, records)) errors.push("Enregistrement " + row.id + " : " + detail);
       }
     }
   }
