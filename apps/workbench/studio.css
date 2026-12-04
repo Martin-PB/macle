@@ -256,3 +256,7 @@ html[data-theme="dark"] .help-dialog::backdrop{background:#101827b8}
   .brand-wordmark{width:122px;height:49px}
   .brand-context{font-size:9px;margin-top:-3px}
 }
+
+html[data-theme="dark"] .top-actions #save-status,
+html[data-theme="dark"] .left-footer .lock,
+html[data-theme="dark"] .decision-block>small{color:#b4c0d0}
