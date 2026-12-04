@@ -8,7 +8,6 @@ const SHELL=[
   "./data.mjs",
   "./example.json",
   "./manifest.webmanifest",
-  "./assets/brand/macle-artwork.svg",
   "./assets/brand/macle-crystal-transparent.svg",
   "./assets/brand/macle-wordmark-transparent.svg",
   "./assets/brand/macle-icon-transparent.svg",
