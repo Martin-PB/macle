@@ -262,6 +262,54 @@
           "scope": "ruleset-contract"
         }
       ]
+    },
+    {
+      "id": "compute.features.remote",
+      "capabilityId": "cap.compute-features",
+      "kind": "compute-service",
+      "provider": "Illustrative remote GPU compute adapter",
+      "version": "0.1",
+      "execution": {
+        "mode": "external-service",
+        "binding": "compute://remote-gpu"
+      },
+      "ports": [
+        {
+          "id": "records",
+          "direction": "input",
+          "dataType": "Records"
+        },
+        {
+          "id": "features",
+          "direction": "output",
+          "dataType": "Features"
+        }
+      ],
+      "contract": {
+        "preconditions": [
+          "Remote compute endpoint is available",
+          "Caller is authorized to transfer the records"
+        ],
+        "postconditions": [
+          "A feature vector is returned under the declared schema"
+        ],
+        "effects": [
+          "network-egress",
+          "remote-execution",
+          "cpu-compute"
+        ],
+        "determinism": "unknown",
+        "assumptions": [
+          "Provider runtime and accelerator version may change"
+        ]
+      },
+      "assuranceClaims": [
+        {
+          "property": "compute-quality",
+          "status": "unknown",
+          "scope": "no independent benchmark or reproducibility evidence attached"
+        }
+      ]
     }
   ],
   "connections": [
@@ -320,5 +368,14 @@
         "port": "decision"
       }
     }
-  ]
+  ],
+  "composition": {
+    "realizationIds": [
+      "ui.workspace",
+      "sql.records",
+      "compute.features",
+      "ai.classifier",
+      "rules.policy"
+    ]
+  }
 }
