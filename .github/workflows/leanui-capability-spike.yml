@@ -12,6 +12,7 @@ on:
     paths:
       - "experiments/leanui-capability-spike/**"
       - "tests/leanui-capability-spike.test.mjs"
+      - "tests/leanui-specgraph-projection.test.mjs"
       - ".github/workflows/leanui-capability-spike.yml"
 permissions:
   contents: read
@@ -27,7 +28,7 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check experiments/leanui-capability-spike/model.mjs
+        run: node --check experiments/leanui-capability-spike/model.mjs && node --check experiments/leanui-capability-spike/specgraph-projection.mjs
       - name: Run spike tests
         run: node --test tests/leanui-capability-spike.test.mjs tests/leanui-specgraph-projection.test.mjs
       - name: Regenerate loss-aware projection plan
@@ -36,4 +37,3 @@ jobs:
         run: git diff --exit-code -- experiments/leanui-capability-spike/projection-plan.json
       - name: Validate fixture JSON
         run: node -e "for (const p of ['experiments/leanui-capability-spike/model.json','experiments/leanui-capability-spike/projection-plan.json']) JSON.parse(require('fs').readFileSync(p,'utf8'))"
-        run: node -e "JSON.parse(require('fs').readFileSync('experiments/leanui-capability-spike/model.json','utf8'))"
