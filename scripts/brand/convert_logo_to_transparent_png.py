@@ -34,4 +34,18 @@ for y in range(height):
         )
 
 result.save(DESTINATION, format="PNG", optimize=True)
+
+# Produce independent cropped PNG assets. These are loaded directly by HTML,
+# so browsers never need to resolve external resources from inside an SVG.
+brand_dir = DESTINATION.parent
+crops = {
+    "macle-crystal-transparent.png": (55, 125, 575, 645),
+    "macle-wordmark-transparent.png": (560, 180, 1360, 540),
+    "macle-icon-transparent.png": (55, 125, 575, 645),
+}
+for filename, bounds in crops.items():
+    cropped = result.crop(bounds)
+    cropped.save(brand_dir / filename, format="PNG", optimize=True)
+    print(f"Generated {brand_dir / filename}: {cropped.width}x{cropped.height}")
+
 print(f"Generated {DESTINATION} from {SOURCE}: {width}x{height}")
