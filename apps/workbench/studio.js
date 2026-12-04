@@ -262,4 +262,4 @@ fetch("./example.json").then(r=>{if(!r.ok)throw Error("Exemple indisponible");re
   render();$("#save-status").textContent="● Modèle chargé";
 }).catch(error=>{$("#canvas").innerHTML='<div class="empty-canvas">Impossible de charger le modèle : '+esc(error.message)+'</div>';});
 
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).catch(()=>{});
