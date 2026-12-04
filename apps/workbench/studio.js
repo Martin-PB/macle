@@ -1,4 +1,5 @@
 import {COMPONENT_TYPES,makeId,validateWorkbench} from "./model.mjs";
+import {createRecord,validateRecordCollection} from "./data.mjs";
 
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -13,7 +14,7 @@ const sampleData = {
     {title:"Audit de sécurité",organisation:"Collectif Sécu",availability:"Disponible en janvier"}
   ]
 };
-let model, mode="domain", selectedObject="", selectedProcess="", selectedStep="", selectedComponent="", selectedView="";
+let model, mode="domain", selectedObject="", selectedProcess="", selectedStep="", selectedComponent="", selectedView="", activeRecord=null;
 
 function currentView(){return model.interfaces.find(v=>v.id===selectedView)||model.interfaces[0];}
 function currentObject(){return model.domain.objects.find(o=>o.id===selectedObject)||model.domain.objects[0];}
@@ -21,6 +22,7 @@ function currentProcess(){return model.processes.find(p=>p.id===selectedProcess)
 function currentStep(){const p=currentProcess();return p?.steps.find(s=>s.id===selectedStep)||p?.steps[0];}
 function currentComponent(){return currentView()?.components.find(c=>c.id===selectedComponent)||currentView()?.components[0];}
 function save(){
+  if(!model.data)model.data={records:{}};if(!model.data.records)model.data.records={};
   localStorage.setItem("macle-workbench-model",JSON.stringify(model));
   $("#save-status").textContent="● Enregistré localement";
   $("#model-title").textContent=model.workspace.name;
@@ -28,7 +30,7 @@ function save(){
   validate();
 }
 function validate(){
-  const errors=validateWorkbench(model);
+  const errors=[...validateWorkbench(model),...validateRecordCollection(model)];
   $("#validation").innerHTML=errors.length
     ? '<div class="validation-bad">⚠ '+errors.length+' problème(s) de structure</div><ul>'+errors.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"
     : '<div class="validation-good">✓ Structure cohérente</div><small>La cohérence structurelle ne prouve pas la pertinence métier ni l'ergonomie.</small>';
@@ -57,27 +59,41 @@ function renderTree(){
       '<div class="tree-note">Les vues rassemblent les informations et les actions utiles à une situation de travail.</div>';
   }
 }
+function recordsFor(objectId){return model.data?.records?.[objectId]||[];}
+function recordValue(property,value){
+  if(value===undefined||value===null||value==="")return "—";
+  if(property.type==="reference"){const target=model.domain.objects.find(o=>o.id===property.targetObject);const row=recordsFor(property.targetObject).find(r=>r.id===value);return row?.[target?.properties?.[0]?.id]||"Référence";}
+  if(property.type==="boolean")return value?"Oui":"Non";
+  return String(value);
+}
+function recordEditor(object,record){
+  const fields=(object.properties||[]).map(property=>{
+    const value=record?.[property.id]??"",required=property.required?" required":"";
+    if(property.type==="text")return '<label class="record-field">'+esc(property.label)+(required?'<span> *</span>':'')+'<textarea name="'+esc(property.id)+'"'+required+'>'+esc(value)+'</textarea></label>';
+    if(property.type==="enum")return '<label class="record-field">'+esc(property.label)+'<select name="'+esc(property.id)+'"'+required+'><option value="">Choisir…</option>'+(property.values||[]).map(option=>'<option value="'+esc(option)+'" '+(option===value?"selected":"")+'>'+esc(option)+'</option>').join("")+'</select></label>';
+    if(property.type==="reference"){const target=model.domain.objects.find(o=>o.id===property.targetObject);return '<label class="record-field">'+esc(property.label)+'<select name="'+esc(property.id)+'"'+required+'><option value="">Choisir…</option>'+recordsFor(property.targetObject).map(row=>'<option value="'+esc(row.id)+'" '+(row.id===value?"selected":"")+'>'+esc(row[target?.properties?.[0]?.id]||row.id)+'</option>').join("")+'</select></label>';}
+    if(property.type==="boolean")return '<label class="record-field record-check"><input type="checkbox" name="'+esc(property.id)+'" value="true" '+(value===true?"checked":"")+'><span>'+esc(property.label)+'</span></label>';
+    const type=({number:"number",date:"date",datetime:"datetime-local",email:"email",url:"url"})[property.type]||"text";
+    return '<label class="record-field">'+esc(property.label)+(required?'<span> *</span>':'')+'<input type="'+type+'" name="'+esc(property.id)+'" value="'+esc(value)+'"'+required+'></label>';
+  }).join("");
+  return '<form class="record-form" data-record-form data-object="'+esc(object.id)+'" data-record-id="'+esc(record?.id||"")+'"><div class="record-form-heading"><b>'+(record?"Modifier l’enregistrement":"Nouvel enregistrement")+' · '+esc(object.label)+'</b><button type="button" class="quiet-button" data-action="record-cancel">Fermer</button></div><div class="record-form-grid">'+fields+'</div><div class="record-form-actions"><span>Données enregistrées dans ce modèle local.</span><button class="primary-button" type="submit">Enregistrer</button></div></form>';
+}
 function objectCard(c){
   const o=model.domain.objects.find(x=>x.id===c.object);
-  if(c.type==="heading")return '<div class="hero-block"><span class="eyebrow-light">RÉSEAU DE COMPÉTENCES</span><h2>'+esc(c.label||"Vue métier")+'</h2><p>'+esc(c.description||"Relier les besoins aux expertises disponibles.")+'</p></div>';
+  if(c.type==="heading")return '<div class="hero-block"><span class="eyebrow-light">ESPACE MÉTIER</span><h2>'+esc(c.label||"Vue métier")+'</h2><p>'+esc(c.description||"Informations et actions liées à votre activité.")+'</p></div>';
   if(c.type==="text")return '<div class="text-block"><p>'+esc(c.description||c.label)+'</p></div>';
   if(c.type==="divider")return '<hr class="preview-divider">';
-  if(c.type==="metric"){
-    const rows=sampleData[c.object]||[];
-    return '<div class="metric-block"><span class="block-label">'+esc(c.label)+'</span><div class="metric-value">'+(rows.length||"—")+'</div><span class="metric-foot"><span class="trend">↗</span> Données de démonstration</span></div>';
+  if(c.type==="metric"){const rows=recordsFor(c.object);return '<div class="metric-block"><span class="block-label">'+esc(c.label)+'</span><div class="metric-value">'+rows.length+'</div><span class="metric-foot">'+rows.length+' enregistrement(s) · '+esc(o?.label||"objet non lié")+'</span></div>';}
+  if(c.type==="object-list"||c.type==="object-form"){
+    if(!o)return '<div class="generic-block"><h3>'+esc(c.label)+'</h3><p>Associez un objet métier dans l’inspecteur.</p></div>';
+    const rows=recordsFor(o.id),columns=(o.properties||[]).slice(0,3);
+    const table='<div class="record-table">'+(rows.length?'<div class="record-table-head">'+columns.map(p=>'<span>'+esc(p.label)+'</span>').join("")+'<span>Actions</span></div>':"")+rows.map(row=>'<div class="record-table-row">'+columns.map(p=>'<span>'+esc(recordValue(p,row[p.id]))+'</span>').join("")+'<span class="record-row-actions"><button type="button" data-action="record-edit" data-id="'+esc(row.id)+'">Modifier</button><button type="button" data-action="record-delete" data-id="'+esc(row.id)+'" aria-label="Supprimer l’enregistrement">×</button></span></div>').join("")+(rows.length?"":'<p class="muted record-empty">Aucun enregistrement. Ajoutez le premier.</p>')+'</div>';
+    const editor=activeRecord?.objectId===o.id?recordEditor(o,rows.find(r=>r.id===activeRecord.recordId)):"";
+    return '<div class="list-block"><div class="block-heading"><div><span class="block-eyebrow">'+(c.type==="object-form"?"SAISIE MÉTIER":"DONNÉES MÉTIER")+'</span><h3>'+esc(c.label)+'</h3><small>'+rows.length+' enregistrement(s) · '+esc(o.label)+'</small></div><button type="button" class="small-action" data-action="record-add">＋ Nouveau</button></div>'+table+editor+'</div>';
   }
-  if(c.type==="object-list"){
-    const rows=sampleData[c.object]||[];
-    return '<div class="list-block"><div class="block-heading"><div><span class="block-eyebrow">DONNÉES MÉTIER</span><h3>'+esc(c.label)+'</h3></div><button class="small-action" data-action="select-object" data-id="'+esc(c.object||"")+'">Explorer ↗</button></div>'+
-      (rows.length?'<div class="data-table"><div class="table-head"><span>ÉLÉMENT</span><span>ORGANISATION</span><span>STATUT</span></div>'+rows.map(r=>'<div class="table-row"><b>'+esc(r.title)+'</b><span>'+esc(r.organisation)+'</span><span><i class="status-pill '+(r.urgency==="Élevée"?"urgent":"")+'">'+esc(r.status)+'</i></span></div>').join("")+'</div>':'<p class="muted">Aucune donnée de démonstration pour cet objet.</p>')+'</div>';
-  }
-  if(c.type==="object-form")return '<div class="form-block"><div class="block-eyebrow">FICHE MÉTIER</div><h3>'+esc(c.label)+'</h3><div class="form-grid">'+(o?.properties||[]).slice(0,4).map(p=>'<label>'+esc(p.label)+'<input disabled placeholder="'+esc(p.type)+'"></label>').join("")+'</div><button class="form-cta" disabled>Enregistrer · aperçu</button></div>';
-  if(c.type==="process-timeline"){
-    const p=model.processes.find(x=>x.id===c.process);
-    return '<div class="timeline-block"><div class="block-heading"><div><div class="block-eyebrow">ORGANISATION DU TRAVAIL</div><h3>'+esc(c.label)+'</h3></div><span class="soft-tag">PROCESSUS</span></div><div class="timeline">'+(p?.steps||[]).map((s,i)=>'<div class="timeline-item"><span class="timeline-index">'+String(i+1).padStart(2,"0")+'</span><span class="timeline-marker '+esc(s.kind)+'"></span><div><b>'+esc(s.label)+'</b><small>'+esc(s.actor)+'</small></div></div>').join("")+'</div></div>';
-  }
+  if(c.type==="process-timeline"){const p=model.processes.find(x=>x.id===c.process);return '<div class="timeline-block"><div class="block-heading"><div><div class="block-eyebrow">ORGANISATION DU TRAVAIL</div><h3>'+esc(c.label)+'</h3></div><button type="button" class="small-action" data-action="open-process" data-id="'+esc(p?.id||"")+'">Voir le processus ↗</button></div><div class="timeline">'+(p?.steps||[]).map((s,i)=>'<div class="timeline-item"><span class="timeline-index">'+String(i+1).padStart(2,"0")+'</span><span class="timeline-marker '+esc(s.kind)+'"></span><div><b>'+esc(s.label)+'</b><small>'+esc(s.actor)+'</small></div></div>').join("")+'</div></div>';}
   if(c.type==="decision-panel")return '<div class="decision-block"><span class="block-eyebrow">POINT D’ATTENTION</span><h3>'+esc(c.label)+'</h3><p>Comparer les contraintes explicites, la disponibilité, le contexte et les préférences des parties.</p><div class="decision-tags"><span>Adéquation</span><span>Disponibilité</span><span>Contexte</span></div><small>La décision reste sous la responsabilité des personnes concernées.</small></div>';
-  if(c.type==="message-inbox")return '<div class="messages-block"><div class="block-heading"><div><div class="block-eyebrow">COOPÉRATION</div><h3>'+esc(c.label)+'</h3></div><span class="unread">2 nouveaux</span></div><div class="message-row"><span class="message-avatar">AN</span><div><b>Atelier Nord</b><p>Nous pouvons préciser le périmètre de la migration…</p><small>Besoin : migration de données · 09:42</small></div></div><div class="message-row"><span class="message-avatar alt">CS</span><div><b>Collectif Sécu</b><p>Une disponibilité se libère en janvier.</p><small>Offre : audit de sécurité · Hier</small></div></div><button class="message-cta" disabled>Ouvrir les échanges · transport non connecté</button></div>';
+  if(c.type==="message-inbox")return '<div class="messages-block"><div class="block-heading"><div><div class="block-eyebrow">COOPÉRATION</div><h3>'+esc(c.label)+'</h3></div></div><p class="muted">Le modèle de message est défini. Aucun transport ni partage réseau n’est encore connecté.</p></div>';
   return '<div class="generic-block"><h3>'+esc(c.label)+'</h3><p>'+esc(o?.label||"Composant à configurer")+'</p></div>';
 }
 function renderCanvas(){
@@ -85,11 +101,11 @@ function renderCanvas(){
   $("#canvas-title").textContent=v.label;
   $("#view-select").innerHTML=model.interfaces.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===v.id?"selected":"")+'>'+esc(x.label)+'</option>').join("");
   const components=v.components;
-  $("#canvas").innerHTML='<div class="work-preview"><div class="preview-welcome"><div><span class="preview-kicker">ESPACE COLLABORATIF · EXEMPLE</span><h2>'+esc(v.label)+'</h2><p>'+esc(v.purpose)+'</p></div><div class="preview-date"><span>VENDREDI</span><b>04</b><small>DÉCEMBRE 2026</small></div></div>'+
-    '<div class="preview-metrics"><div><span>BESOINS OUVERTS</span><b>08</b><small>3 à qualifier</small></div><div><span>OFFRES DISPONIBLES</span><b>14</b><small>5 organisations</small></div><div><span>MISES EN RELATION</span><b>06</b><small>Ce mois-ci</small></div></div>'+
+  $("#canvas").innerHTML='<div class="work-preview"><div class="preview-welcome"><div><span class="preview-kicker">ESPACE COLLABORATIF · EXEMPLE</span><h2>'+esc(v.label)+'</h2><p>'+esc(v.purpose)+'</p></div><div class="preview-date"><span>ESPACE</span><b>LOCAL</b><small>DONNÉES PRIVÉES</small></div></div>'+
+    '<div class="preview-metrics"><div><span>OBJETS MÉTIER</span><b>'+model.domain.objects.length+'</b><small>Types définis</small></div><div><span>PROCESSUS</span><b>'+model.processes.length+'</b><small>Parcours décrits</small></div><div><span>ENREGISTREMENTS</span><b>'+Object.values(model.data?.records||{}).reduce((n,rows)=>n+rows.length,0)+'</b><small>Données locales</small></div></div>'+
     '<div class="preview-components">'+components.map(c=>'<article tabindex="0" role="button" aria-label="Sélectionner le composant '+esc(c.label)+'" class="preview-component '+(c.id===selectedComponent?"focused":"")+'" data-component="'+esc(c.id)+'">'+objectCard(c)+'</article>').join("")+
     (components.length?"":'<div class="empty-canvas"><span>＋</span><h3>Votre vue commence ici</h3><p>Ajoutez des blocs depuis le bouton « Bloc » ou l’explorateur.</p></div>')+'</div>'+
-    '<div class="preview-disclaimer">Interface de démonstration · données fictives · aucune action métier n’est exécutée</div></div>';
+    '<div class="preview-disclaimer">Données de démonstration modifiables localement · aucun processus externe n’est exécuté</div></div>';
 }
 function field(label,key,value,type="text",placeholder=""){
   return '<label class="inspector-field"><span>'+label+'</span><input data-edit="'+key+'" type="'+type+'" value="'+esc(value)+'" placeholder="'+esc(placeholder)+'"></label>';
@@ -102,6 +118,8 @@ function renderInspector(){
       '<label class="inspector-field"><span>Description</span><textarea data-edit="description">'+esc(o.description)+'</textarea></label>'+
       '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Propriétés</b><button data-action="add-property" class="link-button">＋ Ajouter</button></div>'+
       o.properties.map((p,i)=>'<div class="property-inspector"><input aria-label="Nom de propriété" data-property="'+i+'" value="'+esc(p.label)+'"><select aria-label="Type de propriété" data-property-type="'+i+'">'+["string","text","number","boolean","date","datetime","email","url","enum","reference"].map(t=>'<option '+(p.type===t?"selected":"")+'>'+t+'</option>').join("")+'</select><button data-action="remove-property" data-index="'+i+'" class="remove-button" aria-label="Supprimer la propriété">×</button></div>').join("")+
+      '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Relations métier</b><button data-action="add-relation" class="link-button">＋ Ajouter</button></div>'+
+      (model.domain.relations.filter(r=>r.from===o.id||r.to===o.id).map(r=>'<div class="relation-editor"><input aria-label="Libellé de relation" data-relation-label="'+esc(r.id)+'" value="'+esc(r.label)+'"><select aria-label="Source" data-relation-from="'+esc(r.id)+'">'+model.domain.objects.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===r.from?"selected":"")+'>'+esc(x.label)+'</option>').join("")+'</select><select aria-label="Cible" data-relation-to="'+esc(r.id)+'">'+model.domain.objects.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===r.to?"selected":"")+'>'+esc(x.label)+'</option>').join("")+'</select><select aria-label="Cardinalité" data-relation-cardinality="'+esc(r.id)+'">'+["one-to-one","one-to-many","many-to-many"].map(x=>'<option '+(x===r.cardinality?"selected":"")+'>'+x+'</option>').join("")+'</select><button data-action="remove-relation" data-id="'+esc(r.id)+'" class="remove-button" aria-label="Supprimer la relation">×</button></div>').join("")||'<p class="muted">Aucune relation pour cet objet.</p>')+
       '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Utilisé dans</b></div>'+usageForObject(o.id);
   } else if(mode==="process"){
     const p=currentProcess(),s=currentStep();if(!p){box.innerHTML='<p class="empty-state">Ajoutez un processus.</p>';return;}
@@ -141,6 +159,11 @@ function addComponent(){
 }
 function act(action,id,index){
   if(action==="select-object"){selectedObject=id||selectedObject;mode="domain";}
+  if(action==="record-add"){const objectId=currentComponent()?.object;if(objectId){activeRecord={objectId,recordId:null};mode="interface";}}
+  if(action==="record-edit"){const objectId=currentComponent()?.object;if(objectId)activeRecord={objectId,recordId:id};}
+  if(action==="record-delete"){const objectId=currentComponent()?.object;if(objectId&&confirm("Supprimer cet enregistrement ?")){model.data.records[objectId]=recordsFor(objectId).filter(row=>row.id!==id);activeRecord=null;}}
+  if(action==="record-cancel")activeRecord=null;
+  if(action==="open-process"){selectedProcess=id;selectedStep=currentProcess()?.steps[0]?.id||"";mode="process";}
   if(action==="select-process"){selectedProcess=id;selectedStep=currentProcess()?.steps[0]?.id||"";}
   if(action==="select-step")selectedStep=id;
   if(action==="select-view"){selectedView=id;selectedComponent=currentView()?.components[0]?.id||"";}
@@ -151,6 +174,8 @@ function act(action,id,index){
   if(action==="add-view"){const v={id:makeId("nouvelle-vue-"+(model.interfaces.length+1)),label:"Nouvelle vue",purpose:"",components:[]};model.interfaces.push(v);selectedView=v.id;selectedComponent="";mode="interface";}
   if(action==="add-component"){addComponent();return;}
   if(action==="add-property"){const o=currentObject();o.properties.push({id:makeId("propriete-"+(o.properties.length+1)),label:"Nouvelle propriété",type:"string",required:false});}
+  if(action==="add-relation"){const o=currentObject(),other=model.domain.objects.find(x=>x.id!==o?.id);if(!other){alert("Créez un second objet métier avant de définir une relation.");return;}model.domain.relations.push({id:makeId(o.id+"-"+other.id+"-relation-"+(model.domain.relations.length+1)),label:"est lié à",from:o.id,to:other.id,cardinality:"one-to-many"});}
+  if(action==="remove-relation")model.domain.relations=model.domain.relations.filter(r=>r.id!==id);
   if(action==="remove-property"){currentObject().properties.splice(index,1);}
   if(action==="move-up"||action==="move-down"){
     const items=currentView().components,at=items.findIndex(c=>c.id===selectedComponent),to=action==="move-up"?at-1:at+1;
@@ -176,6 +201,7 @@ $("#inspector").addEventListener("change",e=>{
   if(property!==undefined){const p=currentObject().properties[Number(property)];p.label=e.target.value;p.id=makeId(e.target.value);save();render();}
   const propertyType=e.target.dataset.propertyType;
   if(propertyType!==undefined){currentObject().properties[Number(propertyType)].type=e.target.value;save();render();}
+  for(const [attribute,key] of [["relationLabel","label"],["relationFrom","from"],["relationTo","to"],["relationCardinality","cardinality"]]){const relationId=e.target.dataset[attribute];if(relationId){const relation=model.domain.relations.find(r=>r.id===relationId);if(relation){relation[key]=e.target.value;save();render();}return;}}
   const array=e.target.dataset.editArray;
   if(array){currentStep()[array]=Array.from(e.target.selectedOptions).map(x=>x.value);save();render();}
   const viewField=e.target.dataset.editView;
@@ -186,7 +212,23 @@ $("#inspector").addEventListener("change",e=>{
   if(processField){currentProcess()[processField]=e.target.value;save();render();}
   if(e.target.dataset.edit==="process-label"){currentProcess().label=e.target.value;save();render();}
 });
-$("#canvas").addEventListener("click",e=>{const object=e.target.closest("[data-action='select-object']");if(object){selectedObject=object.dataset.id;setMode("domain");return;}const card=e.target.closest("[data-component]");if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
+$("#canvas").addEventListener("click",e=>{
+  const action=e.target.closest("[data-action]");
+  if(e.target.closest("[data-record-form]")&&!action)return;
+  const card=e.target.closest("[data-component]");
+  if(action&&["record-add","record-edit","record-delete","record-cancel","open-process","select-object","add-relation","remove-relation"].includes(action.dataset.action)){if(card)selectedComponent=card.dataset.component;act(action.dataset.action,action.dataset.id||"",Number(action.dataset.index||0));return;}
+  if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}
+});
+$("#canvas").addEventListener("submit",e=>{
+  const form=e.target.closest("[data-record-form]");if(!form)return;e.preventDefault();
+  const object=model.domain.objects.find(item=>item.id===form.dataset.object);if(!object)return;
+  const values={};for(const property of object.properties||[]){const input=form.elements.namedItem(property.id);if(input)values[property.id]=property.type==="boolean"?input.checked:input.value;}
+  const existingId=form.dataset.recordId||"",result=createRecord(object,values,model.data.records,existingId);
+  if(result.errors.length){alert(result.errors.join("\n"));return;}
+  const rows=recordsFor(object.id),at=rows.findIndex(row=>row.id===existingId);
+  if(at>=0)rows[at]=result.record;else rows.push(result.record);
+  activeRecord=null;save();render();
+});
 $("#canvas").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-component]")){e.preventDefault();selectedComponent=e.target.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
 $("#view-select").addEventListener("change",e=>{selectedView=e.target.value;selectedComponent=currentView()?.components[0]?.id||"";render();});
 $("#add-component").addEventListener("click",addComponent);
@@ -199,11 +241,11 @@ $("#export-button").addEventListener("click",()=>{
 $("#import-button").addEventListener("click",()=>$("#import-file").click());
 $("#import-file").addEventListener("change",async e=>{
   const file=e.target.files?.[0];if(!file)return;
-  try{const imported=JSON.parse(await file.text()),errors=validateWorkbench(imported);if(errors.length)throw Error(errors.join("\n"));model=imported;selectedObject=model.domain.objects[0]?.id||"";selectedProcess=model.processes[0]?.id||"";selectedStep=currentProcess()?.steps[0]?.id||"";selectedView=model.interfaces[0]?.id||"";selectedComponent=currentView()?.components[0]?.id||"";save();render();}
+  try{const imported=JSON.parse(await file.text());if(!imported.data)imported.data={records:{}};const errors=[...validateWorkbench(imported),...validateRecordCollection(imported)];if(errors.length)throw Error(errors.join("\n"));model=imported;selectedObject=model.domain.objects[0]?.id||"";selectedProcess=model.processes[0]?.id||"";selectedStep=currentProcess()?.steps[0]?.id||"";selectedView=model.interfaces[0]?.id||"";selectedComponent=currentView()?.components[0]?.id||"";save();render();}
   catch(error){alert("Import impossible : "+error.message);}e.target.value="";
 });
 fetch("./example.json").then(r=>{if(!r.ok)throw Error("Exemple indisponible");return r.json();}).then(example=>{
-  try{model=JSON.parse(localStorage.getItem("macle-workbench-model"))||example;}catch{model=example;}
+  try{model=JSON.parse(localStorage.getItem("macle-workbench-model"))||example;}catch{model=example;}if(!model.data)model.data=example.data||{records:{}};if(!model.data.records)model.data.records={};
   selectedObject=model.domain.objects[0]?.id||"";selectedProcess=model.processes[0]?.id||"";selectedStep=currentProcess()?.steps[0]?.id||"";selectedView=model.interfaces[0]?.id||"";selectedComponent=currentView()?.components[0]?.id||"";
   render();$("#save-status").textContent="● Modèle chargé";
 }).catch(error=>{$("#canvas").innerHTML='<div class="empty-canvas">Impossible de charger le modèle : '+esc(error.message)+'</div>';});
