@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 const root=new URL("../apps/workbench/",import.meta.url);
-const [html,js,css,sw,data,manifest,crystal,wordmark,icon]=await Promise.all(["studio.html","studio.js","studio.css","service-worker.js","data.mjs","manifest.webmanifest","assets/brand/macle-crystal.svg","assets/brand/macle-wordmark.svg","assets/brand/macle-icon.svg].map(x=>readFile(new URL(x,root),"utf8")));
+const [html,js,css,sw,data,manifest,crystal,wordmark,icon]=await Promise.all(["studio.html","studio.js","studio.css","service-worker.js","data.mjs","manifest.webmanifest","assets/brand/macle-crystal.svg","assets/brand/macle-wordmark.svg","assets/brand/macle-icon.svg"].map(x=>readFile(new URL(x,root),"utf8")));
 assert.match(html,/id="tree"/);
 assert.match(html,/id="canvas"/);
 assert.match(html,/id="inspector"/);
@@ -45,7 +45,7 @@ assert.match(crystal,/data:image\/jpeg;base64,/);
 assert.match(wordmark,/data:image\/jpeg;base64,/)
 assert.match(icon,/data:image\/jpeg;base64,/);
 assert.match(crystal,/viewBox="55 90 520 620"/);
-assert.match(wordmark,/viewBox="590 250 740 260"/)
+assert.match(wordmark,/viewBox="590 250 740 260"/);
 
 assert.match(css,/\.brand\{display:grid;grid-template-columns:48px 132px/);
 assert.match(css,/\.brand-context\{grid-column:2;grid-row:2;justify-self:center/);
@@ -57,4 +57,4 @@ assert.match(sw,/cache\.match\(request\)/);
 assert.doesNotMatch(sw,/caches\.match\(request\)/);
 assert.match(js,/updateViaCache:"none"/);
 assert.doesNotMatch(css,/fonts\.googleapis\.com/);
-console.log("Studio interface: 41 assertions passed.");
+console.log("Studio interface: brand asset separation and layout contracts passed.");
