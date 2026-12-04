@@ -280,3 +280,81 @@ Sources consultées le 2026-12-04 ; branche LeanUI main au commit f276569f98fcc6
 - 2026-12-04 — Création d'un prototype MACLE indépendant pour les expériences E1–E4.
 - 2026-12-04 — Le workflow GitHub Actions dédié a réussi sur la PR #72 : syntaxe JavaScript, cinq tests Node et parsing JSON.
 - 2026-12-04 — Aucun test, build ou exécution de LeanUI n'est revendiqué dans cette tranche.
+
+## 14. Complément d'audit et projection vers SpecGraph — 2026-12-04
+
+### 14.1 État documentaire plus récent et précautions de version
+
+Une seconde lecture du portail documentaire public et du README du dépôt LeanUI a révélé une évolution importante de sa documentation depuis le commit source épinglé dans l'audit initial. Le portail présente désormais un catalogue annoncé à 208 types de nœuds, tandis que certaines pages internes continuent d'afficher 184, 196 ou d'autres totaux. Le README public affiche lui-même des nombres différents selon les sections. Ces chiffres ne doivent donc pas servir de base à une décision d'architecture sans checkout et inventaire reproductibles.
+
+Le catalogue public confirme notamment :
+- datasource et data_query pour les connecteurs et requêtes de données ;
+- service_contract, service_class, service_method, di_binding, di_container et di_module pour les services et leur composition ;
+- predicate, validator, action, state_machine, invariant et proof_rule pour la logique et certaines propriétés ;
+- des atomes d'interface tels que container, input, button, text, table et list ;
+- des mécanismes de composition hiérarchique, sous-programmes et conversion bidirectionnelle de certains sous-graphes.
+
+La documentation décrit aussi un DataSourceRegistry pour les pilotes de sources de données. C'est un mécanisme d'extension réel mais spécialisé : il ne prouve pas l'existence d'un registre universel de nouveaux NodeKind. Les règles de contribution imposent la cohérence entre types, ports, factory, vérificateur, cinq cibles de génération, Studio, tests et documentation. La conclusion précédente est donc précisée : LeanUI possède des points d'extension ciblés et des mécanismes de composition puissants, mais l'extension d'un nouveau domaine de nœuds reste transversale.
+
+Les pages consultées ne sont pas toutes cohérentes sur leur inventaire ni rattachées ici à un nouveau SHA de commit. Elles sont utilisées comme indices de capacités et non comme preuve d'un schéma TypeScript exact. Le checkout LeanUI épinglé reste requis avant toute génération SpecGraph.
+
+Sources documentaires :
+- https://wieslawsoltes.github.io/LeanUI/docs/02-graph-editor-and-nodes.html
+- https://wieslawsoltes.github.io/LeanUI/docs/14-di-domain-orm-reference.html
+- https://wieslawsoltes.github.io/LeanUI/docs/contributing-mandatory-rules.html
+- https://github.com/wieslawsoltes/LeanUI
+
+### 14.2 Expérience E2 — plan de projection avec pertes
+
+Un adaptateur exploratoire a été ajouté dans experiments/leanui-capability-spike/specgraph-projection.mjs. Il produit projection-plan.json, un plan de correspondance et non un SpecGraph.
+
+| Réalisation MACLE | Nœuds LeanUI candidats | Ce que cela couvre | Ce qui reste hors projection |
+|---|---|---|---|
+| Interface | container, input, button, text, table | Surface et contrôles visuels | Capacité abstraite, contexte métier, contrats d'interaction et obligations contextuelles MACLE |
+| SQL | datasource, data_query | Connecteur et requête structurée | Autorisations, transaction, isolation, politique de données, binding réel et garanties fournisseur |
+| Calcul | service_contract, service_class, service_method | Interface de service et méthode | Ressources, déterminisme, limites d'exécution, reproductibilité et garanties du moteur |
+| IA | service_contract, service_class, service_method | Façade d'invocation | Identité/version du modèle, stochasticité, qualité mesurée, politique fournisseur, transfert et résidence |
+| Règles | service_contract, service_class, service_method | Moteur externe appelé comme service | Complétude du corpus de règles, provenance, priorité normative et interprétation métier |
+
+Les nœuds predicate, validator et action sont des alternatives possibles lorsque les règles sont explicitement représentées dans le graphe LeanUI. Ils ne constituent pas une projection fidèle d'un moteur externe opaque.
+
+Le plan conserve la relation Capability/Realization dans le modèle MACLE. Il ne rabat pas une capacité abstraite sur une classe de service ou un composant visuel. Il ne génère pas non plus de connexions : les types MACLE Query, Records, Features, Classification et Decision ne sont pas présumés équivalents à des PortType LeanUI. Les ports exacts, leurs directions, les règles de compatibilité et les transformations nécessaires doivent être lus dans le checkout épinglé.
+
+### 14.3 Pertes et dimensions conservées par MACLE
+
+Le plan signale explicitement comme non projetés :
+- identité de capacité et relation plusieurs-à-plusieurs entre capacités et réalisations ;
+- préconditions et postconditions structurées générales ;
+- protocoles, temporalité et sémantique d'interaction ;
+- effets et budgets de ressources composables ;
+- déterminisme et incertitude probabiliste ;
+- hypothèses et contraintes d'environnement ;
+- sécurité, confidentialité, autorisation et résidence des données ;
+- provenance, licence et cycle de version ;
+- revendications d'assurance, preuves, périmètre et confiance.
+
+Ces dimensions doivent rester dans le métamodèle MACLE ou dans une extension formellement définie, puis être reliées aux objets LeanUI par identifiants stables et références de provenance. Un champ descriptif libre dans un nœud ne suffit pas à lui donner une sémantique vérifiée.
+
+### 14.4 Verdict de l'expérience
+
+E2 progresse de graphe MACLE abstrait à plan de projection documenté et testable. Il ne devient pas pour autant une intégration SpecGraph : aucun graphe LeanUI valide, aucun appel de vérificateur LeanUI, aucun build LeanUI et aucune exécution réelle ne sont revendiqués.
+
+Le résultat actuel est utile précisément parce qu'il rend visibles les pertes et les blocages. La prochaine étape discriminante est de cloner LeanUI à un SHA explicite, lire les interfaces TypeScript actuelles, construire un minuscule SpecGraph conforme aux types réels, puis exécuter les validations du cœur et du vérificateur. Si cette étape exige de réimplémenter des contrats MACLE dans des champs opaques, ce sera un signal contre une projection directe et en faveur d'une couche d'extension dédiée.
+
+### 14.5 Tests ajoutés
+
+Le nouveau jeu tests/leanui-specgraph-projection.test.mjs vérifie que :
+- chaque réalisation reçoit une correspondance partielle documentée ;
+- les capacités abstraites restent hors de la projection ;
+- aucune arête SpecGraph n'est fabriquée à partir de simples étiquettes de types ;
+- les dimensions contractuelles non projetées sont conservées ;
+- un type de réalisation inconnu est bloqué plutôt que deviné.
+
+Ces tests valident le comportement du plan MACLE, pas la compatibilité avec LeanUI lui-même.
+
+## 15. Journal complémentaire
+
+- 2026-12-04 — Relecture des documents publics LeanUI ; constat d'écarts de comptage du catalogue entre pages et README.
+- 2026-12-04 — Identification d'extensions spécialisées (DataSourceRegistry) et distinction avec un registre universel de nœuds, non établi.
+- 2026-12-04 — Ajout d'un plan de projection MACLE → LeanUI avec pertes explicites ; aucun SpecGraph n'est fabriqué.
+- 2026-12-04 — Ajout de tests négatifs sur la non-projection, la conservation des dimensions MACLE et le blocage des types inconnus.
