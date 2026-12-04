@@ -56,3 +56,15 @@ test("rejects matching data types with incompatible interaction protocols", () =
   assert.ok(result.differences.includes("pattern"));
   assert.ok(result.differences.includes("cardinality"));
 });
+
+test("matching complete protocol declarations receive only a scoped compatibility result", () => {
+  const altered = structuredClone(model);
+  const source = altered.realizations.find(item => item.id === "compute.features").ports.find(port => port.id === "features");
+  const target = altered.realizations.find(item => item.id === "ai.classifier").ports.find(port => port.id === "features");
+  const protocol = {pattern: "request-response", cardinality: "single", ordering: "preserved", delivery: "at-most-once"};
+  source.protocol = structuredClone(protocol);
+  target.protocol = structuredClone(protocol);
+  const result = analyzeConnectionCompatibility(altered, altered.connections.find(item => item.id === "compute-to-ai"));
+  assert.equal(result.status, "compatible-at-declared-protocol-level");
+  assert.match(result.reason, /remain unproven/);
+});
