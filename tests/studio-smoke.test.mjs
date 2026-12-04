@@ -89,9 +89,9 @@ try{
     return {width:canvas.width,height:canvas.height,opaque,minX,minY,maxX,maxY,whiteEdge,leftBlackRun,
       corners:[pixels[3],pixels[(canvas.width-1)*4+3],pixels[((canvas.height-1)*canvas.width)*4+3],pixels[(canvas.width*canvas.height-1)*4+3]]};
   },src);
-  const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.svg");
-  const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.svg");
-  const iconAlpha=await inspectAlpha("/assets/brand/macle-icon-transparent.svg");
+  const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.png");
+  const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.png");
+  const iconAlpha=await inspectAlpha("/assets/brand/macle-icon-transparent.png");
   assert.ok(crystalAlpha.opaque>100,"Le cristal doit contenir des pixels visibles");
   assert.equal(crystalAlpha.whiteEdge,0,"Le cristal ne doit conserver aucun pixel blanc ou quasi blanc opaque sur son contour");
   assert.equal(wordmarkAlpha.whiteEdge,0,"Le lettrage ne doit conserver aucun pixel blanc ou quasi blanc opaque sur son contour");
@@ -101,7 +101,7 @@ try{
   assert.ok(wordmarkAlpha.corners.every(alpha=>alpha<16),"Le fond du lettrage doit être transparent sur les quatre coins");
   assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical");
   assert.ok(wordmarkAlpha.minY>2&&wordmarkAlpha.maxY<wordmarkAlpha.height-3,"Le lettrage complet doit tenir dans son viewBox sans rognage vertical");
-  assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.svg")),"Le favicon doit utiliser le cristal détouré");
+  assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.png")),"Le favicon doit utiliser le cristal détouré");
 
   const contrastAudit=()=>page.evaluate(()=>{
     const rgb=value=>{const m=value.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):null;};
