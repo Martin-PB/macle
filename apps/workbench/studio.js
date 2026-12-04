@@ -113,8 +113,10 @@ function renderInspector(){
       '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Interactions avec les objets</b></div>'+["reads","creates","updates"].map(k=>'<label class="inspector-field"><span>'+({reads:"Lit",creates:"Crée",updates:"Modifie"}[k])+'</span><select multiple data-edit-array="'+k+'">'+model.domain.objects.map(o=>'<option value="'+esc(o.id)+'" '+((s[k]||[]).includes(o.id)?"selected":"")+'>'+esc(o.label)+'</option>').join("")+'</select></label>').join("")+
       '<div class="inspector-divider"></div><div class="inspector-subhead"><b>Utilisé dans les vues</b></div>'+usageForProcess(p.id);
   } else {
-    const c=currentComponent();if(!c){box.innerHTML='<p class="empty-state">Ajoutez un bloc à cette vue.</p>';return;}
-    box.innerHTML='<div class="selection-kind"><span class="selection-icon">▧</span><span>COMPOSANT D’INTERFACE</span></div>'+field("Libellé","label",c.label)+
+    const v=currentView(),c=currentComponent();if(!v){box.innerHTML='<p class="empty-state">Ajoutez une vue.</p>';return;}
+    const viewEditor='<div class="selection-kind"><span class="selection-icon">▤</span><span>VUE MÉTIER</span></div>'+field("Nom de la vue","view-label",v.label)+'<label class="inspector-field"><span>Finalité</span><textarea data-edit-view="purpose">'+esc(v.purpose)+'</textarea></label><div class="inspector-divider"></div>';
+    if(!c){box.innerHTML=viewEditor+'<p class="empty-state">Ajoutez un bloc à cette vue pour commencer sa composition.</p>';return;}
+    box.innerHTML=viewEditor+'<div class="selection-kind"><span class="selection-icon">▧</span><span>COMPOSANT D’INTERFACE</span></div>'+field("Libellé","label",c.label)+
       '<label class="inspector-field"><span>Type de composant</span><select data-edit="type">'+COMPONENT_TYPES.map(t=>'<option '+(c.type===t?"selected":"")+'>'+t+'</option>').join("")+'</select></label>'+
       field("Description","description",c.description||"")+
       '<label class="inspector-field"><span>Objet métier lié</span><select data-edit="object"><option value="">Aucun</option>'+model.domain.objects.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===c.object?"selected":"")+'>'+esc(o.label)+'</option>').join("")+'</select></label>'+
@@ -176,6 +178,10 @@ $("#inspector").addEventListener("change",e=>{
   if(propertyType!==undefined){currentObject().properties[Number(propertyType)].type=e.target.value;save();render();}
   const array=e.target.dataset.editArray;
   if(array){currentStep()[array]=Array.from(e.target.selectedOptions).map(x=>x.value);save();render();}
+  const viewField=e.target.dataset.editView;
+  if(viewField){currentView()[viewField]=e.target.value;save();render();}
+  const viewLabel=e.target.dataset.edit;
+  if(viewLabel==="view-label"){currentView().label=e.target.value;save();render();}
 });
 $("#canvas").addEventListener("click",e=>{const card=e.target.closest("[data-component]");if(card){selectedComponent=card.dataset.component;mode="interface";renderTree();renderCanvas();renderInspector();}});
 $("#view-select").addEventListener("change",e=>{selectedView=e.target.value;selectedComponent=currentView()?.components[0]?.id||"";render();});
