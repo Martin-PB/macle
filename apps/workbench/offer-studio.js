@@ -1,5 +1,5 @@
 import { validateMacleDsl } from "../../dsl/validate.mjs";
-import { planMacleProcess, runMacleComposition, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
+import { planMacleProcess, runMacleProcess, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "macle-consultant-offer-model";
@@ -30,7 +30,19 @@ function ensureData() {
   if (!model.data.records) model.data.records = {};
   if (!Array.isArray(model.data.records.cases)) model.data.records.cases = [];
   if (!Array.isArray(model.data.records.reports)) model.data.records.reports = [];
+  if (model.data.pendingProcessState === undefined) model.data.pendingProcessState = null;
   if (!model.data.primaryEntityId) model.data.primaryEntityId = model.domain.entities[0]?.id || "";
+  // Migrate a dossier left pending by the previous composition-level runner.
+  if (model.data.pendingCase && !model.data.pendingProcessState) {
+    const processId=model.practice.processes[0]?.id;
+    if(processId) {
+      const resumed=runMacleProcess(model,{processId,input:compositionInput(model.data.pendingCase)});
+      if(["waiting-for-human","waiting-for-human-step","branch-required"].includes(resumed.status)) {
+        model.data.pendingProcessState=resumed.state;
+        model.data.pendingDraft=resumed.pending?.draft||"";
+      }
+    }
+  }
 }
 function entity() { return model.domain.entities.find(item => item.id === selectedEntityId) || model.domain.entities[0]; }
 function process() { return model.practice.processes.find(item => item.id === selectedProcessId) || model.practice.processes[0]; }
@@ -234,7 +246,13 @@ function renderCases() {
   const formFields=(primary?.properties||[]).map(renderCaseField).join("");
   const nameProperty=primary?.properties.find(property=>property.id==="client-name")||primary?.properties.find(property=>!property.generated&&property.type!=="boolean")||{id:"id"};
   const statusProperty=primary?.properties.find(property=>property.id==="status");
-  const pendingPanel = pending ? '<div class="case-pending"><h3>Validation du consultant requise</h3><p class="editor-help">Relisez le brouillon avant de décider. Le rapport ne sera produit qu’après votre approbation explicite.</p><pre>' + esc(model.data.pendingDraft || "") + '</pre><div class="case-pending-actions"><button class="danger-button" type="button" data-action="reject-case">Refuser</button><button class="primary-button" type="button" data-action="approve-case">Valider et produire le rapport</button></div></div>' : "";
+  const pendingState=model.data.pendingProcessState;
+  const branchChoices=pendingState?.pendingBranch?.choices||[];
+  const pendingPanel = pending ? (branchChoices.length
+    ? '<div class="case-pending"><h3>Choisir la suite du processus</h3><p class="editor-help">Plusieurs transitions sont possibles. Choisissez explicitement la prochaine étape.</p><label class="editor-field">Étape suivante<select data-pending-route><option value="">Choisir…</option>'+branchChoices.map(id=>'<option value="'+esc(id)+'">'+esc(model.practice.processes.find(p=>p.id===pendingState.processId)?.steps.find(s=>s.id===id)?.label||id)+'</option>').join("")+'</select></label><div class="case-pending-actions"><button class="primary-button" type="button" data-action="continue-case-branch">Continuer</button></div></div>'
+    : pendingState?.currentStepId && !model.data.pendingDraft
+      ? '<div class="case-pending"><h3>Intervention requise</h3><p class="editor-help">Étape : '+esc(model.practice.processes.find(p=>p.id===pendingState.processId)?.steps.find(s=>s.id===pendingState.currentStepId)?.label||pendingState.currentStepId)+' · Une action humaine est attendue.</p><div class="case-pending-actions"><button class="primary-button" type="button" data-action="complete-human-step">Confirmer l’étape</button></div></div>'
+      : '<div class="case-pending"><h3>Validation du consultant requise</h3><p class="editor-help">Relisez le brouillon avant de décider. Le rapport ne sera produit qu’après votre approbation explicite.</p><pre>' + esc(model.data.pendingDraft || "") + '</pre><div class="case-pending-actions"><button class="danger-button" type="button" data-action="reject-case">Refuser</button><button class="primary-button" type="button" data-action="approve-case">Valider et poursuivre</button></div></div>') : "";
   const history = cases.length ? '<table class="case-history"><thead><tr><th>' + esc(nameProperty.label||"Dossier") + '</th><th>Statut</th><th>Rapport</th></tr></thead><tbody>' + cases.slice().reverse().map(record => {
     const report = reports.find(item => item.caseId === record.id);
     const status=record[statusProperty?.id||"status"]||record.status||"—";
@@ -242,7 +260,7 @@ function renderCases() {
     return '<tr><td>' + esc(record[nameProperty.id]||record.id) + '</td><td><span class="status-tag ' + statusClass + '">' + esc(status) + '</span></td><td>' + (report ? '<button type="button" data-action="open-report" data-id="' + esc(report.id) + '">Consulter</button>' : "—") + '</td></tr>';
   }).join("") + '</tbody></table>' : '<div class="empty-note">Aucun dossier pour le moment. Créez un premier cas pour tester votre offre.</div>';
   const report = reports.find(item => item.id === selectedReportId);
-  return intro("06 · DÉLIVRER VOTRE OFFRE", "Travailler sur un dossier", "Le formulaire est généré à partir de l’objet métier choisi. Le scénario local exécute la composition et attend votre validation avant de produire le rapport.") +
+  return intro("06 · DÉLIVRER VOTRE OFFRE", "Travailler sur un dossier", "Le formulaire est généré à partir de l’objet métier choisi. MACLE exécute le processus étape par étape, conserve son état et s’interrompt aux décisions humaines ou aux embranchements.") +
     pendingPanel +
     '<form id="case-form" class="editor-card case-form"><h3>Nouveau dossier</h3>'+entitySelector+
     '<div class="editor-form-grid">'+(formFields||'<div class="empty-note">Ajoutez des propriétés à cet objet métier avant de créer un dossier.</div>')+'</div>'+
@@ -467,48 +485,75 @@ function collectCaseRecord(form) {
   if(statusProperty&&!record.status)record.status=record[statusProperty.id]||statusProperty.default||(statusProperty.values||[])[0]||"nouveau";
   return record;
 }
-function submitCase(form) {
-  if(model.data.pendingCase){runtimeMessage="Une validation humaine est déjà en attente. Terminez-la avant de créer un autre dossier.";render();return;}
-  try {
-    const record=collectCaseRecord(form);
-    const result=runMacleComposition(model,{input:compositionInput(record)});
-    if(result.status!=="waiting-for-human"){
-      runtimeMessage=result.error?"Exécution impossible : "+result.error.code+" — "+(result.error.adapter||result.error.message||""):"Le scénario n'a pas atteint l'étape de validation humaine.";
-      render();return;
-    }
-    model.data.pendingCase=record;model.data.pendingDraft=result.pending.draft;
-    runtimeMessage="Brouillon prêt. Votre approbation est requise avant la production du rapport.";
-    save();render();
-  } catch(error){runtimeMessage="Dossier non exécuté : "+error.message;render();}
-}
-function approveCase() {
-  const record=model.data.pendingCase;if(!record)return;
-  let result;
-  try{result=runMacleComposition(model,{input:compositionInput(record),approval:true});}
-  catch(error){runtimeMessage="Échec de l'exécution : "+error.message;render();return;}
-  if(result.status!=="completed"){runtimeMessage="Échec de l'exécution : "+(result.error?.code||result.status);render();return;}
-  const reportNode=model.composition.nodes.find(node=>model.realizations.find(realization=>realization.id===node.realization)?.adapter==="document.local");
-  const reportRealization=model.realizations.find(realization=>realization.id===reportNode?.realization);
-  const reportPort=reportRealization?.contract?.outputs?.[0]?.id||"report";
-  const report={id:"report-"+record.id,caseId:record.id,content:result.outputs[reportNode?.id]?.[reportPort]||result.outputs.report?.report||"",createdAt:new Date().toISOString()};
-  if(!report.content){runtimeMessage="Le rapport n’a pas été trouvé dans les sorties de la composition.";render();return;}
-  const statusProperty=primaryEntity()?.properties.find(property=>property.id==="status");
-  const validStatus=(statusProperty?.values||[]).includes("valide")?"valide":(statusProperty?.values||[]).includes("validé")?"validé":"validé";
-  record.status=validStatus;if(statusProperty)record[statusProperty.id]=validStatus;
-  model.data.records.cases.push(record);
-  model.data.records.reports.push(report);
-  model.data.pendingCase=null;model.data.pendingDraft=null;selectedReportId=report.id;
-  runtimeMessage="Rapport produit après votre approbation explicite.";
+function storePendingProcess(record,result,message) {
+  model.data.pendingCase=record;
+  model.data.pendingProcessState=result.state;
+  model.data.pendingDraft=result.pending?.draft||"";
+  runtimeMessage=message;
   save();render();
 }
-function rejectCase() {
-  const record=model.data.pendingCase;if(!record)return;
+function rejectCompletedCase(record) {
   const statusProperty=primaryEntity()?.properties.find(property=>property.id==="status");
   const refusedStatus=(statusProperty?.values||[]).includes("refuse")?"refuse":(statusProperty?.values||[]).includes("refusé")?"refusé":"refusé";
   record.status=refusedStatus;if(statusProperty)record[statusProperty.id]=refusedStatus;
   model.data.records.cases.push(record);
-  model.data.pendingCase=null;model.data.pendingDraft=null;runtimeMessage="Synthèse refusée. Aucun rapport n'a été produit.";
+  model.data.pendingCase=null;model.data.pendingProcessState=null;model.data.pendingDraft=null;
+  runtimeMessage="Processus refusé. Aucun rapport n'a été produit.";
   save();render();
+}
+function finishCompletedCase(record,result) {
+  const reportNode=model.composition.nodes.find(node=>model.realizations.find(realization=>realization.id===node.realization)?.adapter==="document.local");
+  const reportRealization=model.realizations.find(realization=>realization.id===reportNode?.realization);
+  const reportPort=reportRealization?.contract?.outputs?.[0]?.id||"report";
+  const content=result.outputs?.[reportNode?.id]?.[reportPort]||result.outputs?.report?.report||"";
+  if(!content){runtimeMessage="Processus terminé sans produire le rapport attendu. Le dossier reste en attente de vérification.";render();return;}
+  const report={id:"report-"+record.id,caseId:record.id,content,createdAt:new Date().toISOString()};
+  const statusProperty=primaryEntity()?.properties.find(property=>property.id==="status");
+  const validStatus=(statusProperty?.values||[]).includes("valide")?"valide":(statusProperty?.values||[]).includes("validé")?"validé":"validé";
+  record.status=validStatus;if(statusProperty)record[statusProperty.id]=validStatus;
+  model.data.records.cases.push(record);model.data.records.reports.push(report);
+  model.data.pendingCase=null;model.data.pendingProcessState=null;model.data.pendingDraft=null;selectedReportId=report.id;
+  runtimeMessage="Processus terminé. Rapport produit après votre approbation explicite.";
+  save();render();
+}
+function handleProcessResult(record,result) {
+  if(result.status==="waiting-for-human")return storePendingProcess(record,result,"Brouillon prêt. Votre approbation est requise pour poursuivre le processus.");
+  if(result.status==="waiting-for-human-step")return storePendingProcess(record,result,"Une intervention humaine est requise pour poursuivre le processus.");
+  if(result.status==="branch-required")return storePendingProcess(record,result,"Le processus attend votre choix explicite entre plusieurs suites.");
+  if(result.status==="completed")return finishCompletedCase(record,result);
+  if(result.status==="rejected")return rejectCompletedCase(record);
+  runtimeMessage="Exécution du processus impossible : "+(result.error?.code||result.diagnostics?.join("; ")||result.status);
+  render();
+}
+function submitCase(form) {
+  if(model.data.pendingCase){runtimeMessage="Un processus est déjà en attente. Terminez-le avant de créer un autre dossier.";render();return;}
+  try {
+    const record=collectCaseRecord(form);
+    const processId=model.practice.processes[0]?.id;
+    if(!processId)throw new Error("Aucun processus métier n’est défini.");
+    const result=runMacleProcess(model,{processId,input:compositionInput(record)});
+    handleProcessResult(record,result);
+  } catch(error){runtimeMessage="Dossier non exécuté : "+error.message;render();}
+}
+function approveCase() {
+  const record=model.data.pendingCase,state=model.data.pendingProcessState;if(!record||!state)return;
+  try{handleProcessResult(record,runMacleProcess(model,{state,approval:true}));}
+  catch(error){runtimeMessage="Échec de l'exécution : "+error.message;render();}
+}
+function rejectCase() {
+  const record=model.data.pendingCase,state=model.data.pendingProcessState;if(!record||!state)return;
+  try{handleProcessResult(record,runMacleProcess(model,{state,approval:false}));}
+  catch(error){runtimeMessage="Échec du refus : "+error.message;render();}
+}
+function continueCaseBranch() {
+  const record=model.data.pendingCase,state=model.data.pendingProcessState;
+  const routeChoice=$("[data-pending-route]")?.value;
+  if(!record||!state||!routeChoice){runtimeMessage="Choisissez une étape suivante.";render();return;}
+  handleProcessResult(record,runMacleProcess(model,{state,routeChoice}));
+}
+function completeHumanCaseStep() {
+  const record=model.data.pendingCase,state=model.data.pendingProcessState;if(!record||!state)return;
+  handleProcessResult(record,runMacleProcess(model,{state,completeHumanStep:true}));
 }
 function exportModel() {
   const errors = diagnostics(); if (errors.length) { alert(errors.join("\n")); return; }
@@ -571,6 +616,8 @@ $("#editor").addEventListener("click",event=>{
   else if (action === "remove-component") { const current=view(); current.components=current.components.filter(item=>item.id!==id); save(); render(); }
   else if (action === "approve-case") approveCase();
   else if (action === "reject-case") rejectCase();
+  else if (action === "continue-case-branch") continueCaseBranch();
+  else if (action === "complete-human-step") completeHumanCaseStep();
   else if (action === "open-report") { selectedReportId=id; renderEditor(); }
   else if (action === "close-report") { selectedReportId=""; renderEditor(); }
   else if (action === "download-report") downloadReport(id);
