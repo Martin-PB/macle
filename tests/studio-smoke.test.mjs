@@ -45,7 +45,7 @@ try{
     const crystal=el.querySelector(".brand-crystal"),wordmark=el.querySelector(".brand-wordmark"),label=el.querySelector(".brand-context");
     const box=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
     const c=box(crystal),w=box(wordmark),st=box(label);
-    return {crystalLoaded:crystal.complete&&crystal.naturalWidth>0,wordmarkLoaded:wordmark.complete&&wordmark.naturalWidth>0,crystal:c,wordmark:w,studio:st,label:label.textContent.trim(),brand:box(el)};
+    return {crystalLoaded:Boolean(crystal.contentDocument?.documentElement),wordmarkLoaded:Boolean(wordmark.contentDocument?.documentElement),crystal:c,wordmark:w,studio:st,label:label.textContent.trim(),brand:box(el)};
   });
   assert.ok(brandLayout.crystalLoaded,"Le cristal autonome doit être chargé. Layout: "+JSON.stringify(brandLayout)+"; console: "+consoleErrors.join(" | ")+"; HTTP: "+failedResponses.join(" | "));
   assert.ok(brandLayout.wordmarkLoaded,"Le mot MACLE autonome doit être chargé");
@@ -63,7 +63,7 @@ try{
   assert.equal(brandLayout.label,"STUDIO");
 
   const inspectAlpha=async src=>page.evaluate(async source=>{
-    const image=new Image();image.src=source;await image.decode();
+    const svg=await (await fetch(source)).text();const embedded=svg.match(/href="(data:image\\/png;base64,[^"]+)"/)?.[1];if(!embedded)throw new Error("SVG does not contain its transparent PNG payload");const image=new Image();image.src=embedded;await image.decode();
     const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
     const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(image,0,0);
     const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
