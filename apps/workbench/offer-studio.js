@@ -22,10 +22,12 @@ let processRoute = {};
 let selectedViewId = "";
 let selectedCapabilityId = "";
 let selectedRealizationId = "";
+let selectedResourceId = "";
 let selectedReportId = "";
 let runtimeMessage = "";
 
 function ensureData() {
+  if (!Array.isArray(model.resources)) model.resources = [];
   if (!model.data) model.data = {};
   if (!model.data.records) model.data.records = {};
   if (!Array.isArray(model.data.records.cases)) model.data.records.cases = [];
@@ -49,6 +51,7 @@ function process() { return model.practice.processes.find(item => item.id === se
 function view() { return model.interfaces.find(item => item.id === selectedViewId) || model.interfaces[0]; }
 function capability() { return model.capabilities.find(item => item.id === selectedCapabilityId) || model.capabilities[0]; }
 function realization() { return model.realizations.find(item => item.id === selectedRealizationId) || model.realizations[0]; }
+function resource() { return model.resources.find(item => item.id === selectedResourceId) || model.resources[0]; }
 function primaryEntity() { return model.domain.entities.find(item => item.id === model.data.primaryEntityId) || model.domain.entities[0]; }
 function save() {
   ensureData();
