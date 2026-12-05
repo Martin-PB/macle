@@ -75,8 +75,8 @@ Cette expérience ne démontre pas qu'il faut réécrire tous les moteurs : elle
 
 ### 3.6 Limites de l'évaluation à ce stade
 
-- Les relations métier sont présentes dans le DSL mais leur édition complète n'est pas encore exposée dans le Studio.
-- Les étapes de pratique sont éditables, mais leurs liens explicites aux nœuds de composition et les transitions conditionnelles restent à compléter.
+- Le Studio expose maintenant l'édition des relations métier et les liens explicites entre étapes de pratique et nœuds de composition, avec plusieurs transitions possibles. La sémantique de garde/condition reste à préciser dans le DSL.
+- La projection LeanUI ne conserve toujours pas nativement ces liens `uses` ; ils restent dans le sidecar et sont signalés comme perte.
 - Le stockage de l'application est localStorage ; ce n'est pas une base durable multi-appareil. IndexedDB, sauvegarde/restauration et historique de versions restent à évaluer.
 - Les adaptateurs SQL/IA/MCP ne sont pas des intégrations opérationnelles ; aucune connexion distante ni mesure de compatibilité comportementale n'est revendiquée.
 - La génération de rapport est locale et déterministe ; elle n'établit pas la vérité métier du contenu.

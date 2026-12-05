@@ -64,3 +64,13 @@ test("unknown process entity references are rejected", () => {
   model.practice.processes[0].steps[0].creates = ["not-an-entity"];
   assert.ok(validateMacleDsl(model).some(x => x.includes("unknown entity")));
 });
+
+test("domain relations and process-to-composition bindings support branching", () => {
+  const model = structuredClone(fixture);
+  model.domain.relations.push({ id: "assessment-case", from: "assessment", to: "case", label: "concerne" });
+  model.composition.nodes.push({ id: "manual-component", realization: "builtin-rules" });
+  const decision = model.practice.processes[0].steps.find(step => step.id === "check");
+  decision.uses = ["rules", "manual-component"];
+  decision.next = ["calculate", "review"];
+  assert.deepEqual(validateMacleDsl(model), []);
+});

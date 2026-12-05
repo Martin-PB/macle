@@ -135,7 +135,7 @@ Le chemin heureux doit être démontrable localement sans compte fournisseur : s
 6. Générer les formulaires de dossier depuis les propriétés de l'objet métier sélectionné — livré.
 7. Exécuter le scénario local déterministe, avec modèle de synthèse configurable, validation humaine et rapport — livré.
 8. Persister offre, dossiers, validation en attente et rapports dans le navigateur ; import/export JSON et PWA hors ligne — livré via localStorage. IndexedDB, sauvegarde/restauration et gestion de versions restent à évaluer avant usage intensif.
-9. Compléter l'édition des relations métier, les liens explicites entre étapes de pratique et nœuds de composition, et les transitions/branches de processus ; éprouver une projection réelle vers LeanUI sans en faire une dépendance.
+9. Éditer les relations métier, lier les étapes de pratique aux nœuds de composition et définir plusieurs transitions par étape — livré. Éprouver une projection réelle vers LeanUI sans en faire une dépendance — expérience partielle livrée avec rapport de pertes.
 10. Tester un adaptateur externe concret après définition des frontières de sécurité, permissions, secrets et assurance.
 
 ## 10. Décisions non prises
