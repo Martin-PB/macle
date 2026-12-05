@@ -127,14 +127,14 @@ Le chemin heureux doit être démontrable localement sans compte fournisseur : s
 
 ## 9. Séquence de livraison
 
-1. Stabiliser le DSL et les invariants (présente tranche).
-2. Implémenter le validateur sémantique et ses tests.
-3. Ajouter dans le Studio l'édition de l'offre, des capacités, réalisations et connexions.
-4. Ajouter l'aperçu des diagnostics et des propriétés inconnues.
-5. Exécuter le scénario local déterministe (données, règles, calcul, validation humaine, rapport) — premier runner disponible, stockage encore éphémère.
-6. Ajouter une persistance locale durable et une interface de conception DSL-native avant d'élargir l'exécution.
-7. Tester une projection réelle vers LeanUI et comparer le coût d'extension avec un moteur MACLE minimal.
-8. Tester un adaptateur externe concret après définition des frontières de sécurité et des autorisations.
+1. Stabiliser le DSL et les invariants — première tranche livrée.
+2. Implémenter le validateur sémantique et ses tests — livré.
+3. Ajouter un Studio DSL-native pour l'offre, le domaine, la pratique, l'architecture et les vues — premier parcours livré ; l'édition avancée des capacités et réalisations reste à étendre.
+4. Afficher les diagnostics de structure et de compatibilité — première version livrée dans l'inspecteur.
+5. Exécuter le scénario local déterministe (données, règles, calcul, validation humaine, rapport) — runner et parcours UI livrés.
+6. Persister l'offre, les dossiers et rapports dans le navigateur, avec import/export JSON — livré via localStorage ; IndexedDB, sauvegarde/restauration et gestion de versions restent à évaluer avant usage intensif.
+7. Étendre l'édition des capacités/réalisations et les contrats de ports ; éprouver une projection réelle vers LeanUI et comparer le coût d'extension avec le moteur MACLE minimal.
+8. Tester un adaptateur externe concret après définition des frontières de sécurité, des permissions, des secrets et de l'assurance.
 
 ## 10. Décisions non prises
 
