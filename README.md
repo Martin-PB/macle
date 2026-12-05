@@ -32,7 +32,7 @@ To run it locally, use `python3 -m http.server 8000 --directory apps/workbench` 
 
 This is an early prototype, not yet a production DSL, workflow execution engine, messaging transport or real-time collaborative editor. Structural checks do not prove that a business model is complete, a process is appropriate or an interface is ergonomic.
 
-## Existing capture capabilities
+## Offer DSL and composition MVP\n\nThe initial consultant-offer DSL is documented in [the DSL guide](dsl/README.fr.md), with a [versioned example](dsl/examples/consultant-diagnostic.macle.json), a [JSON Schema](dsl/schema/offer-dsl-0.1.0.schema.json), a [semantic validator](tools/validate-macle-dsl.mjs), and an [MVP architecture brief](docs/architecture/MVP-CONSULTANT-OFFER-DSL.md). Competitive approaches are compared in [the composition ecosystem study](docs/studies/COMPOSITION-ECOSYSTEM-COMPETITORS-2026-12-05.md). This is an initial specification and validator, not yet a production execution engine.\n\n## Existing capture capabilities
 
 Meeting capture and multimodal observation remain useful capabilities and possible inputs to a broader work environment. The existing Chrome and Android prototypes are retained as a separate technical workstream; they no longer define MACLE's product identity.
 
