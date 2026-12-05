@@ -88,7 +88,7 @@ try{
       if(blackAtLeft){currentLeftBlackRun++;leftBlackRun=Math.max(leftBlackRun,currentLeftBlackRun);}else currentLeftBlackRun=0;
     }
     return {width:canvas.width,height:canvas.height,opaque,transparent,minX,minY,maxX,maxY,whiteEdge,leftBlackRun,
-      corners:[pixels[3],pixels[(canvas.width-1)*4+3],pixels[((canvas.height-1)*canvas.width)*4+3],pixels[(canvas.width*canvas.height-1)*4+3]]};
+      corners:[pixels[3],pixels[(canvas.width-1)*4+3],pixels[((canvas.height-1)*canvas.width)*4+3],pixels[(canvas.width*canvas.height-1)*4+3]],topCenter:Array.from(pixels.slice((Math.floor(canvas.width/2))*4,(Math.floor(canvas.width/2))*4+4))};
   },src);
   const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.svg");
   const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.svg");
@@ -98,7 +98,7 @@ try{
   assert.ok(iconAlpha.opaque>100,"Le favicon doit contenir le cristal visible");
   assert.ok(crystalAlpha.transparent>1000,"Le fond du cristal doit comporter une large zone transparente");
   assert.ok(wordmarkAlpha.transparent>1000,"Le fond du lettrage doit comporter une large zone transparente");
-  assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical: "+JSON.stringify({minY:crystalAlpha.minY,maxY:crystalAlpha.maxY,height:crystalAlpha.height}));
+  assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical: "+JSON.stringify({minY:crystalAlpha.minY,maxY:crystalAlpha.maxY,height:crystalAlpha.height,corners:crystalAlpha.corners,topCenter:crystalAlpha.topCenter}));
   assert.ok(wordmarkAlpha.minY>2&&wordmarkAlpha.maxY<wordmarkAlpha.height-3,"Le lettrage complet doit tenir dans son viewBox sans rognage vertical");
   assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.svg")),"Le favicon doit utiliser le cristal détouré");
 
