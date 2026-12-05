@@ -160,13 +160,15 @@
       "inputs": [
         {
           "id": "record",
-          "mediaType": "application/json"
+          "mediaType": "application/json",
+          "flow": "single"
         }
       ],
       "outputs": [
         {
           "id": "stored",
-          "mediaType": "application/json"
+          "mediaType": "application/json",
+          "flow": "single"
         }
       ]
     },
@@ -177,13 +179,15 @@
       "inputs": [
         {
           "id": "case",
-          "mediaType": "application/json"
+          "mediaType": "application/json",
+          "flow": "single"
         }
       ],
       "outputs": [
         {
           "id": "result",
-          "mediaType": "application/json"
+          "mediaType": "application/json",
+          "flow": "single"
         }
       ]
     },
@@ -194,13 +198,15 @@
       "inputs": [
         {
           "id": "case",
-          "mediaType": "application/json"
+          "mediaType": "application/json",
+          "flow": "single"
         }
       ],
       "outputs": [
         {
           "id": "assessment",
-          "mediaType": "application/json"
+          "mediaType": "application/json",
+          "flow": "single"
         }
       ]
     },
@@ -211,13 +217,15 @@
       "inputs": [
         {
           "id": "evidence",
-          "mediaType": "application/json"
+          "mediaType": "application/json",
+          "flow": "single"
         }
       ],
       "outputs": [
         {
           "id": "draft",
-          "mediaType": "text/plain"
+          "mediaType": "text/plain",
+          "flow": "single"
         }
       ]
     },
@@ -228,13 +236,15 @@
       "inputs": [
         {
           "id": "draft",
-          "mediaType": "text/plain"
+          "mediaType": "text/plain",
+          "flow": "single"
         }
       ],
       "outputs": [
         {
           "id": "approved",
-          "mediaType": "text/plain"
+          "mediaType": "text/plain",
+          "flow": "single"
         }
       ]
     },
@@ -245,13 +255,15 @@
       "inputs": [
         {
           "id": "approved",
-          "mediaType": "text/plain"
+          "mediaType": "text/plain",
+          "flow": "single"
         }
       ],
       "outputs": [
         {
           "id": "report",
-          "mediaType": "application/pdf"
+          "mediaType": "application/pdf",
+          "flow": "single"
         }
       ]
     }
@@ -272,6 +284,22 @@
         "evidence": [
           "local-adapter-tests"
         ]
+      },
+      "contract": {
+        "inputs": [
+          {
+            "id": "record",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "stored",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ]
       }
     },
     {
@@ -287,6 +315,22 @@
         "status": "tested",
         "evidence": [
           "rules-tests"
+        ]
+      },
+      "contract": {
+        "inputs": [
+          {
+            "id": "case",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "result",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
         ]
       }
     },
@@ -304,6 +348,22 @@
         "evidence": [
           "compute-tests"
         ]
+      },
+      "contract": {
+        "inputs": [
+          {
+            "id": "case",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "assessment",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ]
       }
     },
     {
@@ -319,6 +379,22 @@
       "assurance": {
         "status": "unknown",
         "evidence": []
+      },
+      "contract": {
+        "inputs": [
+          {
+            "id": "evidence",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "draft",
+            "mediaType": "text/plain",
+            "flow": "single"
+          }
+        ]
       }
     },
     {
@@ -333,6 +409,22 @@
       "assurance": {
         "status": "declared",
         "evidence": []
+      },
+      "contract": {
+        "inputs": [
+          {
+            "id": "draft",
+            "mediaType": "text/plain",
+            "flow": "single"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "approved",
+            "mediaType": "text/plain",
+            "flow": "single"
+          }
+        ]
       }
     },
     {
@@ -348,6 +440,22 @@
       "assurance": {
         "status": "prototype",
         "evidence": []
+      },
+      "contract": {
+        "inputs": [
+          {
+            "id": "approved",
+            "mediaType": "text/plain",
+            "flow": "single"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "report",
+            "mediaType": "application/pdf",
+            "flow": "single"
+          }
+        ]
       }
     },
     {
@@ -364,6 +472,22 @@
       "assurance": {
         "status": "unknown",
         "evidence": []
+      },
+      "contract": {
+        "inputs": [
+          {
+            "id": "record",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "stored",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ]
       }
     }
   ],
