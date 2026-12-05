@@ -63,3 +63,16 @@ test("responsive and dark theme rules exist for the consultant editor", () => {
   assert.ok(css.includes("@media(max-width:820px)"));
   assert.ok(css.includes('html[data-theme="dark"] .offer-studio'));
 });
+
+test("all Studio entry points use transparent SVG brand assets", async () => {
+  const pages = [await read("studio.html"), await read("index.html"), await read("offer-studio.html")];
+  for (const html of pages) {
+    assert.ok(html.includes("macle-crystal-transparent.svg"));
+    assert.ok(html.includes("macle-wordmark-transparent.svg"));
+    assert.ok(!html.includes("macle-crystal-transparent.png"));
+    assert.ok(!html.includes("macle-wordmark-transparent.png"));
+  }
+  const offer = pages[2];
+  assert.ok(offer.includes("macle-icon-transparent.svg"));
+  assert.ok(offer.includes('type="image/svg+xml"'));
+});

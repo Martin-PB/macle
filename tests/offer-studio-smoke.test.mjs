@@ -49,6 +49,46 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
   page.on("response",response=>{if(response.status()>=400)badResponses.push(response.status()+" "+response.url());});
   try {
     await page.goto("http://127.0.0.1:"+address.port+"/apps/workbench/offer-studio.html");
+    const brand = await page.locator(".brand").evaluate(async element => {
+      const crystal = element.querySelector(".brand-crystal");
+      const wordmark = element.querySelector(".brand-wordmark");
+      const alphaSummary = async source => {
+        const response = await fetch(source);
+        if (!response.ok) throw new Error("Brand SVG unavailable: " + source);
+        const svg = await response.text();
+        const payload = svg.split('href="')[1]?.split('"')[0];
+        if (!payload?.startsWith("data:image/png;base64,")) throw new Error("Transparent PNG payload missing from " + source);
+        const image = new Image();
+        image.src = payload;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext("2d", {willReadFrequently:true});
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let transparent = 0, opaque = 0;
+        for (let index = 3; index < pixels.length; index += 4) {
+          if (pixels[index] <= 16) transparent++;
+          if (pixels[index] >= 240) opaque++;
+        }
+        return {transparent, opaque};
+      };
+      return {
+        crystalSrc: crystal.getAttribute("src"),
+        wordmarkSrc: wordmark.getAttribute("src"),
+        crystalLoaded: crystal.complete && crystal.naturalWidth > 0,
+        wordmarkLoaded: wordmark.complete && wordmark.naturalWidth > 0,
+        crystalAlpha: await alphaSummary(crystal.getAttribute("src")),
+        wordmarkAlpha: await alphaSummary(wordmark.getAttribute("src"))
+      };
+    });
+    assert.ok(brand.crystalSrc.includes("macle-crystal-transparent.svg?v=0.3.10"));
+    assert.ok(brand.wordmarkSrc.includes("macle-wordmark-transparent.svg?v=0.3.10"));
+    assert.ok(brand.crystalLoaded && brand.wordmarkLoaded, "Crystal and wordmark SVGs must load: " + JSON.stringify(brand));
+    assert.ok(brand.crystalAlpha.transparent > 1000, "Crystal background must be transparent: " + JSON.stringify(brand.crystalAlpha));
+    assert.ok(brand.wordmarkAlpha.transparent > 1000, "Wordmark background must be transparent: " + JSON.stringify(brand.wordmarkAlpha));
+    assert.ok((await page.locator('link[rel="icon"]').getAttribute("href")).includes("macle-icon-transparent.svg"));
     try { await page.locator("#offer-form").waitFor({timeout:12000}); }
     catch(error) {
       const body=await page.locator("body").innerText().catch(()=>"(body unavailable)");
