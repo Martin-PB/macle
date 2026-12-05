@@ -61,6 +61,26 @@ Ces formats doivent être importés ou exportés au niveau approprié : OpenAPI/
 
 Un consultant ne pense pas d'abord en « nodes », « workers » ou « API calls ». Il pense à une offre, un client, un diagnostic, une méthode, des preuves, une décision et un livrable. MACLE doit préserver ce langage et le relier à des réalisations techniques. Un nœud SQL, un modèle IA et une étape humaine ne sont pas trois variantes interchangeables : ils portent des responsabilités, effets, risques et niveaux d'assurance différents.
 
+
+### 3.5 Décision d'architecture confirmée par le premier MVP consultant
+
+Le premier parcours fonctionnel confirme une séparation en quatre artefacts, sans adopter un moteur concurrent comme cœur normatif :
+
+- **DSL MACLE** : AST JSON versionné qui porte l'offre, le domaine, la pratique, les capacités, les réalisations, les contrats de ports, la composition et les vues.
+- **Studio** : éditeur du modèle ; il permet désormais d'ajouter des capacités/réalisations, de dériver leurs contrats des ports de capacité, de brancher des nœuds et de générer un formulaire de dossier depuis l'objet métier sélectionné.
+- **Validateur et runtime MACLE minimal** : validation sémantique et exécution d'un petit ensemble d'adaptateurs locaux autorisés (stockage, règles, calcul, template, validation humaine, rapport). Les identifiants de ports sont lus depuis les contrats déclarés, pas supposés par le moteur.
+- **Adaptateurs externes** : SQL, IA, HTTP, MCP ou moteur de workflow restent des réalisations déclarables mais indisponibles tant qu'un binding et une autorisation réels ne sont pas configurés. L'échec est fermé.
+
+Cette expérience ne démontre pas qu'il faut réécrire tous les moteurs : elle montre seulement qu'un noyau MACLE réduit suffit pour le parcours individuel initial. LeanUI reste un candidat d'IR et d'analyse ; une projection doit être testée avec un rapport explicite des pertes sémantiques. BPMN/DMN restent des profils de processus/décision ; OpenAPI/AsyncAPI/MCP des profils de frontière ; A2UI une piste de projection d'interface. Aucun n'est promu au rang de DSL canonique.
+
+### 3.6 Limites de l'évaluation à ce stade
+
+- Les relations métier sont présentes dans le DSL mais leur édition complète n'est pas encore exposée dans le Studio.
+- Les étapes de pratique sont éditables, mais leurs liens explicites aux nœuds de composition et les transitions conditionnelles restent à compléter.
+- Le stockage de l'application est localStorage ; ce n'est pas une base durable multi-appareil. IndexedDB, sauvegarde/restauration et historique de versions restent à évaluer.
+- Les adaptateurs SQL/IA/MCP ne sont pas des intégrations opérationnelles ; aucune connexion distante ni mesure de compatibilité comportementale n'est revendiquée.
+- La génération de rapport est locale et déterministe ; elle n'établit pas la vérité métier du contenu.
+
 ## 4. Points d'attention juridiques et opérationnels
 
 - Vérifier les licences et exceptions des répertoires avant toute incorporation ou redistribution. « Code visible » ne signifie pas automatiquement licence open source permissive.
