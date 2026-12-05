@@ -1,4 +1,4 @@
-const CACHE="macle-workbench-0.3.9";
+const CACHE="macle-workbench-0.4.0";
 const SHELL=[
   "./",
   "./index.html",
@@ -14,7 +14,14 @@ const SHELL=[
   "./assets/brand/macle-logo-transparent.png",
   "./studio.html",
   "./studio.css",
-  "./studio.js"
+  "./studio.js",
+  "./offer-studio.html",
+  "./offer-studio.css",
+  "./offer-studio.js",
+  "../../dsl/validate.mjs",
+  "../../tools/macle-runtime.mjs",
+  "../../dsl/examples/consultant-diagnostic.macle.json",
+  "../../dsl/schema/offer-dsl-0.1.0.schema.json"
 ];
 
 self.addEventListener("install",event=>{
@@ -50,7 +57,7 @@ self.addEventListener("fetch",event=>{
         if(response.ok)await cache.put(request,response.clone());
         return response;
       }catch(error){
-        const cached=await cache.match(request)||await cache.match("./studio.html")||await cache.match("./index.html");
+        const cached=await cache.match(request)||await cache.match("./offer-studio.html")||await cache.match("./studio.html")||await cache.match("./index.html");
         if(cached)return cached;
         throw error;
       }
