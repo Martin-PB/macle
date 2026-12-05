@@ -78,6 +78,7 @@ test("domain relations and process-to-composition bindings support branching", (
 test("guarded transitions are validated and cannot be mixed with legacy next", () => {
   const model = structuredClone(fixture);
   const check = model.practice.processes[0].steps.find(step => step.id === "check");
+  delete check.next;
   check.transitions = [{ to:"calculate", when:{ path:"outputs.rules.result.complete", op:"eq", value:true } }];
   assert.deepEqual(validateMacleDsl(model), []);
   check.next = ["calculate"];
