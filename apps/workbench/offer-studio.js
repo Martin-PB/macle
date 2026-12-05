@@ -192,10 +192,13 @@ function portLines(ports) {
 function renderArchitecture() {
   const selectedCapability=capability();
   const selectedRealization=realization();
+  const selectedResource=resource();
+  const realizationConfig={...(selectedRealization?.config||{})};delete realizationConfig.resourceRef;
   const adapterIds=["data.local","rules.table","compute.expression","document.template","human.task","document.local","data.sql","ai.provider","compute.service","workflow.engine","ui.component","http.client","message.queue"];
   const protocols=["local.sync","human.interaction","sql.query","https.request","event.stream","ui.binding","http.webhook","mcp.tools","openapi.http","asyncapi.message"];
   const capabilitySelect='<select class="editor-select" data-select-capability>'+selectOptions(model.capabilities,selectedCapability?.id)+'</select>';
   const realizationSelect='<select class="editor-select" data-select-realization>'+selectOptions(model.realizations,selectedRealization?.id)+'</select>';
+  const resourceSelect='<select class="editor-select" data-select-resource>'+selectOptions(model.resources,selectedResource?.id)+'</select>';
   const capabilityEditor=selectedCapability?'<form id="capability-form" class="editor-card"><div class="editor-form-grid">'+
     field("Identifiant stable","id",selectedCapability.id,{required:true})+
     field("Nom de la capacité","label",selectedCapability.label,{required:true})+
@@ -213,6 +216,13 @@ function renderArchitecture() {
     field("Effets déclarés (un par ligne)","effects",(selectedRealization.effects||[]).join("\n"),{full:true,multiline:true})+
     field("Configuration JSON sans secret","config",JSON.stringify(selectedRealization.config||{},null,2),{full:true,multiline:true,help:"Les secrets et identifiants d’accès ne doivent jamais être inscrits dans le DSL."})+
     '</div><p class="editor-help">Le contrat d’implémentation est dérivé des ports de la capacité choisie. Une réalisation ne peut pas redéfinir seule ces ports.</p><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-realization">Enregistrer la réalisation</button></div></form>':'<div class="empty-note">Aucune réalisation déclarée.</div>';
+  const resourceEditor=selectedResource?'<form id="resource-form" class="editor-card"><div class="editor-form-grid">'+
+    field("Identifiant stable","id",selectedResource.id,{required:true})+
+    field("Nom de la ressource","label",selectedResource.label||"",{required:true})+
+    field("Type de ressource","type",selectedResource.type,{required:true,help:"Exemples : sql.postgresql, http.origin, ai.openai."})+
+    field("Configuration JSON non secrète","config",JSON.stringify(selectedResource.config||{},null,2),{full:true,multiline:true})+
+    field("Références de secrets JSON","secretRefs",JSON.stringify(selectedResource.secretRefs||{},null,2),{full:true,multiline:true,help:"Exemple : {\"password\":\"vault://consultant/db-password\"}. Saisissez une référence, jamais la valeur du secret."})+
+    '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-resource">Enregistrer la ressource</button><button class="danger-button" type="button" data-action="remove-resource" data-id="'+esc(selectedResource.id)+'">Supprimer</button></div></form>':'<div class="empty-note">Aucune ressource de connexion. Ajoutez-en une pour déclarer une connexion réutilisable.</div>';
   const nodes = model.composition.nodes.map(node => {
     const current = model.realizations.find(item => item.id === node.realization);
     const cap = model.capabilities.find(item => item.id === current?.capability);
@@ -232,6 +242,7 @@ function renderArchitecture() {
     return (selected?.contract?.[direction]||[]).map(port=>'<option value="' + esc(port.id) + '">' + esc(port.id) + ' · ' + esc(port.mediaType) + ' · ' + esc(port.flow) + '</option>').join("");
   };
   return intro("04 · COMPOSITION HÉTÉROGÈNE", "Brancher les moteurs et composants", "Vous définissez les capacités et leurs contrats, puis les réalisations techniques qui les satisfont. Les nœuds de la composition sélectionnent une réalisation ; les connexions relient leurs ports.") +
+    '<div class="editor-card"><div class="editor-card-head"><h3>Ressources et connexions</h3><div class="editor-toolbar"><label>Ressource '+resourceSelect+'</label><button class="add-inline" type="button" data-action="add-resource">＋ Ressource</button></div></div>'+resourceEditor+'</div>'+
     '<div class="editor-card"><div class="editor-card-head"><h3>Catalogue des capacités</h3><div class="editor-toolbar"><label>Capacité '+capabilitySelect+'</label><button class="add-inline" type="button" data-action="add-capability">＋ Capacité</button></div></div>'+capabilityEditor+'</div>'+
     '<div class="editor-card"><div class="editor-card-head"><h3>Catalogue des réalisations</h3><div class="editor-toolbar"><label>Réalisation '+realizationSelect+'</label><button class="add-inline" type="button" data-action="add-realization">＋ Réalisation</button></div></div>'+realizationEditor+'</div>'+
     '<div class="editor-card"><div class="editor-card-head"><h3>Composants sélectionnés</h3><span class="status-tag validated">'+model.composition.nodes.length+' composants</span></div><div class="editor-list">'+nodes+'</div></div>'+
