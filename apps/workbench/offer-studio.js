@@ -359,9 +359,8 @@ function hasSecretKeys(value) {
 }
 
 function addResource() {
-  const index=model.resources.length+1;
-  let id="resource-"+index;
-  while(model.resources.some(item=>item.id===id))id="resource-"+(model.resources.length+2);
+  let index=model.resources.length+1,id;
+  do{id="resource-"+index;index++;}while(model.resources.some(item=>item.id===id));
   model.resources.push({id,type:"http.origin",label:"Nouvelle ressource",config:{},secretRefs:{}});
   selectedResourceId=id;save();render();
 }
