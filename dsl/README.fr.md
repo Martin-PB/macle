@@ -16,12 +16,12 @@ Le DSL MACLE décrit une offre professionnelle et le système qui permet de la d
 
 ## Vocabulaire essentiel
 
-- Capability : ce qui doit être possible, indépendamment de la technologie.
-- Realization : un moyen concret de le faire.
+- Capability : ce qui doit être possible, indépendamment de la technologie ; elle déclare les ports abstraits.
+- Realization : un moyen concret de le faire ; son contrat d'implémentation doit satisfaire les ports de la capacité.
 - Composition node : une instance d'une réalisation dans une composition.
-- Port : frontière d'entrée ou de sortie d'un composant.
+- Port : frontière d'entrée ou de sortie, avec un type de média et un mode de flux (`single`, `stream` ou `event`).
 - Connection : liaison explicite entre deux ports.
-- Adapter : implémentation installée qui sait invoquer une réalisation.
+- Adapter : implémentation installée qui sait invoquer une réalisation. Son protocole d'invocation (HTTP, SQL, appel local…) est distinct du mode de flux entre ports.
 - Contract : déclaration des entrées, sorties, protocole, effets et limites.
 
 Plusieurs réalisations peuvent satisfaire une capacité ; seule une instance présente dans `composition.nodes` est effectivement sélectionnée.
