@@ -92,7 +92,7 @@ Le runtime fournit à l'adaptateur la ressource non secrète et `context.resolve
 
 Le runtime expose désormais aussi `runMacleCompositionAsync` et `runMacleProcessAsync`. Ils attendent les adaptateurs Promise, fournissent un `AbortSignal` via `context.signal`, appliquent un délai par adaptateur (30 secondes par défaut, configurable via `timeoutMs`) et permettent l'annulation par l'hôte. Les fonctions synchrones refusent explicitement les adaptateurs asynchrones.
 
-Cela ouvre le chemin pour les connecteurs réseau, SQL distants et moteurs IA, mais ne livre pas encore de connecteur de production. Le Studio PWA utilise toujours l'API synchrone et les adaptateurs locaux ; son raccordement à l'API asynchrone, la gestion des secrets hors du DSL, les politiques de retry et le premier connecteur réel restent à réaliser.
+Cela ouvre le chemin pour les connecteurs réseau, SQL distants et moteurs IA, mais ne livre pas encore de connecteur de production. Le Studio PWA utilise maintenant l'API asynchrone pour les dossiers. Il charge l'adaptateur HTTP JSON optionnel, maintient les valeurs de secrets uniquement en mémoire dans l'onglet et conserve une allowlist d'origines HTTPS distincte du modèle. Les secrets doivent être ressaisis après fermeture/rechargement de l'onglet. Les retries, OAuth, streaming, OpenAPI et les autres connecteurs restent à réaliser.
 
 
 ## Premier adaptateur externe de référence : HTTP JSON
