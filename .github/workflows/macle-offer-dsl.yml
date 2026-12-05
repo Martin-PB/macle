@@ -1,0 +1,37 @@
+name: MACLE consultant offer DSL
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "dsl/**"
+      - "tools/validate-macle-dsl.mjs"
+      - "tests/macle-dsl.test.mjs"
+      - ".github/workflows/macle-offer-dsl.yml"
+  push:
+    branches: [main]
+    paths:
+      - "dsl/**"
+      - "tools/validate-macle-dsl.mjs"
+      - "tests/macle-dsl.test.mjs"
+      - ".github/workflows/macle-offer-dsl.yml"
+permissions:
+  contents: read
+concurrency:
+  group: macle-offer-dsl-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check tools/validate-macle-dsl.mjs && node --check tests/macle-dsl.test.mjs
+      - name: Run semantic DSL tests
+        run: node --test tests/macle-dsl.test.mjs
+      - name: Validate consultant example
+        run: node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json
+      - name: Validate fixture JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('dsl/examples/consultant-diagnostic.macle.json','utf8'))"
