@@ -28,6 +28,13 @@
         "label": "Dossier",
         "properties": [
           {
+            "id": "id",
+            "label": "Identifiant",
+            "type": "string",
+            "required": true,
+            "generated": true
+          },
+          {
             "id": "client-name",
             "label": "Organisation cliente",
             "type": "string",
