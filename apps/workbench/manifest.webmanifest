@@ -7,9 +7,9 @@
   "theme_color": "#263244",
   "icons": [
     {
-      "src": "./assets/brand/macle-icon-transparent.png?v=0.3.9",
+      "src": "./assets/brand/macle-icon-transparent.svg?v=0.3.10",
       "sizes": "any",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]

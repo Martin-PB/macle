@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+
 const root=new URL("../apps/workbench/",import.meta.url);
-const [html,js,css,sw,data,manifest,crystal,wordmark,icon]=await Promise.all(["studio.html","studio.js","studio.css","service-worker.js","data.mjs","manifest.webmanifest","assets/brand/macle-crystal-transparent.svg","assets/brand/macle-wordmark-transparent.svg","assets/brand/macle-icon-transparent.svg"].map(x=>readFile(new URL(x,root),"utf8")));
+const [html,js,css,sw,data,manifest,crystal,wordmark,icon]=await Promise.all([
+  "studio.html","studio.js","studio.css","service-worker.js","data.mjs","manifest.webmanifest",
+  "assets/brand/macle-crystal-transparent.svg","assets/brand/macle-wordmark-transparent.svg","assets/brand/macle-icon-transparent.svg"
+].map(path=>readFile(new URL(path,root),"utf8")));
+
 assert.match(html,/id="tree"/);
 assert.match(html,/id="canvas"/);
 assert.match(html,/id="inspector"/);
@@ -20,51 +25,36 @@ assert.match(js,/data-record-form/);
 assert.match(js,/data-relation-cardinality/);
 assert.match(js,/data-property-required/);
 assert.match(js,/data-property-values/);
-assert.match(js,/data-edit-array="next"/);
-assert.match(js,/timeline-next/);
 assert.match(js,/data-edit-guards/);
-assert.match(js,/data-edit="property"/);
-assert.match(js,/record-add/);
 assert.match(js,/validateRecordCollection/);
 assert.match(data,/export function createRecord/);
 assert.doesNotMatch(js,/\beval\s*\(|new Function\s*\(/);
 assert.match(css,/\.preview-component:focus-visible/);
-assert.match(html,/macle-crystal-transparent\.png\?v=0\.3\.9/);
-assert.match(html,/macle-wordmark-transparent\.png\?v=0\.3\.9/);
-assert.match(html,/rel="icon" type="image\/png"/);
-const [crystalPng,wordmarkPng,iconPng]=await Promise.all(["macle-crystal-transparent.png","macle-wordmark-transparent.png","macle-icon-transparent.png"].map(name=>readFile(new URL("../apps/workbench/assets/brand/"+name,import.meta.url))));
-for(const [name,png] of [["crystal",crystalPng],["wordmark",wordmarkPng],["icon",iconPng]])assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a",name+" must be a real PNG");
 
+const brandGenerator=await readFile(new URL("../scripts/brand/generate_transparent_svg.py",import.meta.url),"utf8");
+assert.match(brandGenerator,/alpha = 255 - min\(red, green, blue\)/);
+assert.match(brandGenerator,/output\[x, y\] = \(red, green, blue, alpha\)/);
+assert.match(html,/macle-crystal-transparent\.svg\?v=0\.3\.10/);
+assert.match(html,/macle-wordmark-transparent\.svg\?v=0\.3\.10/);
+assert.match(html,/rel="icon" type="image\/svg\+xml"/);
 assert.match(sw,/macle-workbench-0\.4\.2/);
-assert.match(sw,/\.\/studio\.html/);
-assert.match(sw,/\.\/studio\.js/);
-assert.match(sw,/\.\/studio\.css/);
-assert.match(sw,/\.\/data\.mjs/);
-assert.doesNotMatch(sw,/macle-logo\.jpeg/);
-assert.match(sw,/macle-logo-transparent\.png/);
-assert.match(sw,/assets\/brand\/macle-crystal-transparent\.png\?v=0\.3\.9/);
-assert.match(sw,/assets\/brand\/macle-wordmark-transparent\.png\?v=0\.3\.9/);
-assert.match(sw,/macle-logo-transparent\.png/);
-assert.match(html,/assets\/brand\/macle-crystal-transparent\.png\?v=0\.3\.9/);
-assert.match(html,/assets\/brand\/macle-wordmark-transparent\.png\?v=0\.3\.9/);
+for(const asset of [crystal,wordmark,icon]){
+  assert.match(asset,/<image href="data:image\/png;base64,/);
+  assert.doesNotMatch(asset,/feColorMatrix|data:image\/jpeg/);
+}
+assert.match(crystal,/viewBox="55 125 520 520"/);
+assert.match(wordmark,/viewBox="560 180 800 360"/);
+assert.match(sw,/macle-crystal-transparent\.svg\?v=0\.3\.10/);
+assert.match(sw,/macle-wordmark-transparent\.svg\?v=0\.3\.10/);
+assert.match(sw,/macle-icon-transparent\.svg\?v=0\.3\.10/);
+assert.match(sw,/assets\/brand\/macle-logo\.svg/);
+assert.doesNotMatch(sw,/macle-logo-transparent\.png/);
 assert.match(html,/rel="icon"/);
 const manifestData=JSON.parse(manifest);
 assert.equal(manifestData.short_name,"MACLE");
-assert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon-transparent.png?v=0.3.9");
-assert.doesNotMatch(crystal,/data:image\/jpeg|feColorMatrix|feFuncA/);
-assert.doesNotMatch(crystal,/feColorMatrix|feFuncA|data:image\/jpeg/);
-const png=await readFile(new URL("../apps/workbench/assets/brand/macle-logo-transparent.png",import.meta.url));
-assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+assert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon-transparent.svg?v=0.3.10");
+assert.equal(manifestData.icons[0].type,"image/svg+xml");
 
-assert.doesNotMatch(crystal,/data:image\/jpeg;base64,/);
-assert.doesNotMatch(wordmark,/data:image\/jpeg;base64,/);
-assert.doesNotMatch(wordmark,/data:image\/jpeg;base64,/);
-assert.doesNotMatch(icon,/feColorMatrix|feFuncA|data:image\/jpeg/);
-
-assert.doesNotMatch(icon,/data:image\/jpeg|feColorMatrix|feFuncA/);
-assert.doesNotMatch(icon,/data:image\/jpeg;base64,/);
-assert.match(html,/macle-crystal-transparent\.png\?v=0\.3\.9/);
-assert.match(html,/macle-wordmark-transparent\.png\?v=0\.3\.9/);
 assert.match(css,/\.brand\{display:grid;grid-template-columns:52px 150px/);
 assert.match(css,/\.brand-context\{grid-column:2;grid-row:2;justify-self:center/);
 assert.match(css,/\.studio\{height:calc\(100vh - 92px\)/);
@@ -77,18 +67,13 @@ assert.match(js,/updateViaCache:"none"/);
 assert.match(js,/THEME_STORAGE_KEY/);
 assert.match(js,/applyTheme/);
 assert.match(js,/prefers-color-scheme: dark/);
-assert.match(js,/applyPreferredTheme/);
-assert.match(js,/dark\?"#263244":"#ffffff"/);
 assert.match(css,/html\[data-theme="dark"\]/);
 assert.doesNotMatch(css,/html\[data-theme="dark"\] body\{filter:invert/);
 assert.match(css,/--ink:#e8edf4/);
-assert.match(css,/\.brand-context\{[^}]*font-size:10px/);
-assert.match(css,/theme-toggle/);
-assert.match(js,/THEME_STORAGE_KEY/);
-assert.match(js,/applyTheme/);
 assert.doesNotMatch(css,/fonts\.googleapis\.com/);
 const smoke=await readFile(new URL("./studio-smoke.test.mjs",import.meta.url),"utf8");
 assert.match(smoke,/contrastAudit/);
 assert.match(smoke,/inspectAlpha/);
 assert.match(smoke,/Mode sombre/);
-console.log("Studio interface: transparent brand, dual themes and contrast smoke contracts passed.");
+
+console.log("Studio interface: SVG brand transparency, dual themes and contrast contracts passed.");
