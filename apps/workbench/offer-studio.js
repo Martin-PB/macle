@@ -19,6 +19,8 @@ let section = "offer";
 let selectedEntityId = "";
 let selectedProcessId = "";
 let selectedViewId = "";
+let selectedCapabilityId = "";
+let selectedRealizationId = "";
 let selectedReportId = "";
 let runtimeMessage = "";
 
@@ -27,10 +29,14 @@ function ensureData() {
   if (!model.data.records) model.data.records = {};
   if (!Array.isArray(model.data.records.cases)) model.data.records.cases = [];
   if (!Array.isArray(model.data.records.reports)) model.data.records.reports = [];
+  if (!model.data.primaryEntityId) model.data.primaryEntityId = model.domain.entities[0]?.id || "";
 }
 function entity() { return model.domain.entities.find(item => item.id === selectedEntityId) || model.domain.entities[0]; }
 function process() { return model.practice.processes.find(item => item.id === selectedProcessId) || model.practice.processes[0]; }
 function view() { return model.interfaces.find(item => item.id === selectedViewId) || model.interfaces[0]; }
+function capability() { return model.capabilities.find(item => item.id === selectedCapabilityId) || model.capabilities[0]; }
+function realization() { return model.realizations.find(item => item.id === selectedRealizationId) || model.realizations[0]; }
+function primaryEntity() { return model.domain.entities.find(item => item.id === model.data.primaryEntityId) || model.domain.entities[0]; }
 function save() {
   ensureData();
   try {
@@ -109,14 +115,40 @@ function renderPractice() {
     (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
 }
 
+function portLines(ports) {
+  return (ports || []).map(port => [port.id,port.mediaType,port.flow].join(" | ")).join("\n");
+}
 function renderArchitecture() {
+  const selectedCapability=capability();
+  const selectedRealization=realization();
+  const adapterIds=["data.local","rules.table","compute.expression","document.template","human.task","document.local","data.sql","ai.provider","compute.service","workflow.engine","ui.component","http.client","message.queue"];
+  const protocols=["local.sync","human.interaction","sql.query","https.request","event.stream","ui.binding","http.webhook","mcp.tools","openapi.http","asyncapi.message"];
+  const capabilitySelect='<select class="editor-select" data-select-capability>'+selectOptions(model.capabilities,selectedCapability?.id)+'</select>';
+  const realizationSelect='<select class="editor-select" data-select-realization>'+selectOptions(model.realizations,selectedRealization?.id)+'</select>';
+  const capabilityEditor=selectedCapability?'<form id="capability-form" class="editor-card"><div class="editor-form-grid">'+
+    field("Identifiant stable","id",selectedCapability.id,{required:true})+
+    field("Nom de la capacité","label",selectedCapability.label,{required:true})+
+    field("Catégorie métier","category",selectedCapability.category,{required:true})+
+    field("Ports d’entrée — id | type MIME | flux","inputs",portLines(selectedCapability.inputs),{full:true,multiline:true,help:"Exemple : dossier | application/json | single"})+
+    field("Ports de sortie — id | type MIME | flux","outputs",portLines(selectedCapability.outputs),{full:true,multiline:true,help:"Flux autorisés : single, stream, event."})+
+    '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-capability">Enregistrer la capacité</button></div></form>':'<div class="empty-note">Aucune capacité déclarée.</div>';
+  const realizationEditor=selectedRealization?'<form id="realization-form" class="editor-card"><div class="editor-form-grid">'+
+    field("Identifiant stable","id",selectedRealization.id,{required:true})+
+    field("Nom de la réalisation","label",selectedRealization.label,{required:true})+
+    '<label class="editor-field">Capacité satisfaite<select name="capability">'+selectOptions(model.capabilities,selectedRealization.capability)+'</select></label>'+
+    '<label class="editor-field">Type d’adaptateur<select name="adapter">'+adapterIds.map(id=>'<option value="'+esc(id)+'" '+(selectedRealization.adapter===id?"selected":"")+'>'+esc(id)+(registeredAdapterIds.includes(id)?" · installé":" · catalogue")+'</option>').join("")+'</select></label>'+
+    '<label class="editor-field">Protocole<select name="protocol">'+protocols.map(id=>'<option value="'+esc(id)+'" '+(selectedRealization.protocol===id?"selected":"")+'>'+esc(id)+'</option>').join("")+'</select></label>'+
+    '<label class="editor-field">Niveau d’assurance<select name="assurance">'+["unknown","declared","prototype","tested","verified"].map(id=>'<option value="'+id+'" '+(selectedRealization.assurance.status===id?"selected":"")+'>'+id+'</option>').join("")+'</select></label>'+
+    field("Effets déclarés (un par ligne)","effects",(selectedRealization.effects||[]).join("\n"),{full:true,multiline:true})+
+    field("Configuration JSON sans secret","config",JSON.stringify(selectedRealization.config||{},null,2),{full:true,multiline:true,help:"Les secrets et identifiants d’accès ne doivent jamais être inscrits dans le DSL."})+
+    '</div><p class="editor-help">Le contrat d’implémentation est dérivé des ports de la capacité choisie. Une réalisation ne peut pas redéfinir seule ces ports.</p><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-realization">Enregistrer la réalisation</button></div></form>':'<div class="empty-note">Aucune réalisation déclarée.</div>';
   const nodes = model.composition.nodes.map(node => {
     const current = model.realizations.find(item => item.id === node.realization);
-    const capability = model.capabilities.find(item => item.id === current?.capability);
+    const cap = model.capabilities.find(item => item.id === current?.capability);
     const alternatives = model.realizations.filter(item => item.capability === current?.capability);
     const selected = current?.id || "";
     const available = current && registeredAdapterIds.includes(current.adapter);
-    return '<article class="node-card"><div class="node-card-head"><div><strong>' + esc(node.id) + '</strong><small>' + esc(capability?.label || "Capacité inconnue") + '</small></div><span class="status-tag ' + (available ? "validated" : "rejected") + '">' + (available ? "ADAPTATEUR LOCAL" : "NON CONNECTÉ") + '</span></div>' +
+    return '<article class="node-card"><div class="node-card-head"><div><strong>' + esc(node.id) + '</strong><small>' + esc(cap?.label || "Capacité inconnue") + '</small></div><span class="status-tag ' + (available ? "validated" : "rejected") + '">' + (available ? "ADAPTATEUR LOCAL" : "NON CONNECTÉ") + '</span></div>' +
       '<select data-node-realization="' + esc(node.id) + '">' + selectOptions(alternatives, selected) + '</select>' +
       '<div class="node-meta"><span>' + esc(current?.adapter || "adapter inconnu") + '</span><span>' + esc(current?.protocol || "protocole inconnu") + '</span><span>' + esc(current?.assurance?.status || "unknown") + '</span></div></article>';
   }).join("");
@@ -125,17 +157,18 @@ function renderArchitecture() {
   const firstNode = model.composition.nodes[0]?.id || "";
   const portOptions = (nodeId,direction) => {
     const node=model.composition.nodes.find(item=>item.id===nodeId);
-    const realization=model.realizations.find(item=>item.id===node?.realization);
-    return (realization?.contract?.[direction]||[]).map(port=>'<option value="' + esc(port.id) + '">' + esc(port.id) + ' · ' + esc(port.mediaType) + ' · ' + esc(port.flow) + '</option>').join("");
+    const selected=model.realizations.find(item=>item.id===node?.realization);
+    return (selected?.contract?.[direction]||[]).map(port=>'<option value="' + esc(port.id) + '">' + esc(port.id) + ' · ' + esc(port.mediaType) + ' · ' + esc(port.flow) + '</option>').join("");
   };
-  return intro("04 · COMPOSITION HÉTÉROGÈNE", "Brancher les moteurs et composants", "Une capacité exprime le besoin métier ; une réalisation choisit le moyen technique. Vous pouvez remplacer une réalisation par une autre qui respecte le même contrat.") +
-    '<div class="editor-card"><div class="editor-card-head"><h3>Réalisations sélectionnées</h3><span class="status-tag validated">' + model.composition.nodes.length + ' composants</span></div><div class="editor-list">' + nodes + '</div></div>' +
-    '<div class="editor-card"><h3>Ajouter un composant à la composition</h3><form id="node-form" class="editor-form-grid"><label class="editor-field">Identifiant<input name="id" value="node-' + (model.composition.nodes.length + 1) + '" required></label><label class="editor-field">Réalisation<select name="realization">' + selectOptions(model.realizations,model.realizations[0]?.id) + '</select></label><div class="editor-actions full"><button class="primary-button" type="submit" data-action="add-node">Ajouter le composant</button></div></form></div>' +
-    '<div class="editor-card"><h3>Connexions et contrats</h3><div class="connection-list">' + connections + '</div><form id="connection-form" class="editor-form-grid" style="margin-top:15px">' +
-    '<label class="editor-field">Depuis le composant<select name="fromNode" data-from-node>' + nodeOptions + '</select></label><label class="editor-field">Port de sortie<select name="fromPort" data-from-port>' + portOptions(firstNode,"outputs") + '</select></label>' +
-    '<label class="editor-field">Vers le composant<select name="toNode" data-to-node>' + nodeOptions + '</select></label><label class="editor-field">Port d’entrée<select name="toPort" data-to-port>' + portOptions(firstNode,"inputs") + '</select></label>' +
-    '<div class="editor-actions full"><button class="primary-button" type="submit" data-action="add-connection">Ajouter la connexion</button></div></form><p class="editor-help">Les types de données, modes de flux, ports et contrats d’implémentation sont validés séparément. Une connexion incompatible est refusée. Un adaptateur absent reste indisponible ; il n’est jamais simulé silencieusement.</p></div>' +
-    '<div class="editor-card"><h3>Catalogue local de réalisations</h3>' + model.realizations.map(item => '<div class="editor-row"><div><strong>' + esc(item.label) + '</strong><small>' + esc(item.capability) + ' · ' + esc(item.adapter) + '</small></div><span class="status-tag ' + (registeredAdapterIds.includes(item.adapter) ? "validated" : "rejected") + '">' + (registeredAdapterIds.includes(item.adapter) ? "Installé" : "Non connecté") + '</span><span class="node-meta">' + esc(item.assurance.status) + '</span></div>').join("") + '</div>';
+  return intro("04 · COMPOSITION HÉTÉROGÈNE", "Brancher les moteurs et composants", "Vous définissez les capacités et leurs contrats, puis les réalisations techniques qui les satisfont. Les nœuds de la composition sélectionnent une réalisation ; les connexions relient leurs ports.") +
+    '<div class="editor-card"><div class="editor-card-head"><h3>Catalogue des capacités</h3><div class="editor-toolbar"><label>Capacité '+capabilitySelect+'</label><button class="add-inline" type="button" data-action="add-capability">＋ Capacité</button></div></div>'+capabilityEditor+'</div>'+
+    '<div class="editor-card"><div class="editor-card-head"><h3>Catalogue des réalisations</h3><div class="editor-toolbar"><label>Réalisation '+realizationSelect+'</label><button class="add-inline" type="button" data-action="add-realization">＋ Réalisation</button></div></div>'+realizationEditor+'</div>'+
+    '<div class="editor-card"><div class="editor-card-head"><h3>Composants sélectionnés</h3><span class="status-tag validated">'+model.composition.nodes.length+' composants</span></div><div class="editor-list">'+nodes+'</div></div>'+
+    '<div class="editor-card"><h3>Ajouter un composant à la composition</h3><form id="node-form" class="editor-form-grid"><label class="editor-field">Identifiant<input name="id" value="node-'+(model.composition.nodes.length+1)+'" required></label><label class="editor-field">Réalisation<select name="realization">'+selectOptions(model.realizations,selectedRealization?.id)+'</select></label><div class="editor-actions full"><button class="primary-button" type="submit" data-action="add-node">Ajouter le composant</button></div></form></div>'+
+    '<div class="editor-card"><h3>Connexions et contrats</h3><div class="connection-list">'+connections+'</div><form id="connection-form" class="editor-form-grid" style="margin-top:15px">'+
+    '<label class="editor-field">Depuis le composant<select name="fromNode" data-from-node>'+nodeOptions+'</select></label><label class="editor-field">Port de sortie<select name="fromPort" data-from-port>'+portOptions(firstNode,"outputs")+'</select></label>'+
+    '<label class="editor-field">Vers le composant<select name="toNode" data-to-node>'+nodeOptions+'</select></label><label class="editor-field">Port d’entrée<select name="toPort" data-to-port>'+portOptions(firstNode,"inputs")+'</select></label>'+
+    '<div class="editor-actions full"><button class="primary-button" type="submit" data-action="add-connection">Ajouter la connexion</button></div></form><p class="editor-help">Les types de données, modes de flux, ports et contrats d’implémentation sont validés séparément. Une connexion incompatible ou cyclique est refusée.</p></div>';
 }
 
 function renderExperience() {
