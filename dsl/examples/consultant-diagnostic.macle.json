@@ -282,7 +282,7 @@
       "outputs": [
         {
           "id": "report",
-          "mediaType": "application/pdf",
+          "mediaType": "text/markdown",
           "flow": "single"
         }
       ]
@@ -318,6 +318,9 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "collection": "cases"
       }
     },
     {
@@ -348,6 +351,12 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "requiredFields": [
+          "client-name",
+          "context"
+        ]
       }
     },
     {
@@ -377,6 +386,12 @@
             "mediaType": "application/json",
             "flow": "single"
           }
+        ]
+      },
+      "config": {
+        "requiredFields": [
+          "client-name",
+          "context"
         ]
       }
     },
@@ -409,6 +424,9 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "connection": "not-configured"
       }
     },
     {
@@ -439,6 +457,9 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "requireExplicitApproval": true
       }
     },
     {
@@ -466,10 +487,13 @@
         "outputs": [
           {
             "id": "report",
-            "mediaType": "application/pdf",
+            "mediaType": "text/markdown",
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "format": "markdown"
       }
     },
     {
@@ -532,6 +556,9 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "templateId": "diagnostic-summary-v1"
       }
     }
   ],
