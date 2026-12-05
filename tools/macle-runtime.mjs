@@ -26,34 +26,42 @@ export function topologicalOrder(nodes, connections) {
 }
 
 const adapters = {
-  "data.local": ({ inputs, config, context }) => {
-    const record = inputs.record;
-    if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error("data.local requires an object on input port 'record'");
+  "data.local": ({ inputs, config, context, realization }) => {
+    const inputPort = config.inputPort || realization.contract.inputs[0]?.id || "record";
+    const outputPort = config.outputPort || realization.contract.outputs[0]?.id || "stored";
+    const record = inputs[inputPort];
+    if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error("data.local requires an object on input port '" + inputPort + "'");
     const collection = config.collection || "records";
     const records = context.records[collection] || [];
     const stored = { ...record, id: record.id || collection + "-" + (records.length + 1) };
     context.records[collection] = [...records, stored];
-    return { outputs: { stored } };
+    return { outputs: { [outputPort]: stored } };
   },
-  "rules.table": ({ inputs, config }) => {
-    const record = inputs.case;
-    if (!record || typeof record !== "object") throw new Error("rules.table requires an object on input port 'case'");
+  "rules.table": ({ inputs, config, realization }) => {
+    const inputPort = config.inputPort || realization.contract.inputs[0]?.id || "case";
+    const outputPort = config.outputPort || realization.contract.outputs[0]?.id || "result";
+    const record = inputs[inputPort];
+    if (!record || typeof record !== "object") throw new Error("rules.table requires an object on input port '" + inputPort + "'");
     const requiredFields = config.requiredFields || ["client-name", "context"];
     const missingFields = requiredFields.filter(key => record[key] === undefined || record[key] === null || String(record[key]).trim() === "");
-    return { outputs: { result: { case: record, complete: missingFields.length === 0, missingFields } } };
+    return { outputs: { [outputPort]: { case: record, complete: missingFields.length === 0, missingFields } } };
   },
-  "compute.expression": ({ inputs, config }) => {
-    const evaluation = inputs.case;
-    if (!evaluation || typeof evaluation !== "object") throw new Error("compute.expression requires an object on input port 'case'");
+  "compute.expression": ({ inputs, config, realization }) => {
+    const inputPort = config.inputPort || realization.contract.inputs[0]?.id || "case";
+    const outputPort = config.outputPort || realization.contract.outputs[0]?.id || "assessment";
+    const evaluation = inputs[inputPort];
+    if (!evaluation || typeof evaluation !== "object") throw new Error("compute.expression requires an object on input port '" + inputPort + "'");
     const record = evaluation.case || evaluation;
     const requiredFields = config.requiredFields || ["client-name", "context"];
     const present = requiredFields.filter(key => record[key] !== undefined && record[key] !== null && String(record[key]).trim() !== "").length;
     const completeness = Math.round((present / Math.max(requiredFields.length, 1)) * 100);
-    return { outputs: { assessment: { case: record, completeness, complete: evaluation.complete ?? present === requiredFields.length, missingFields: evaluation.missingFields || [] } } };
+    return { outputs: { [outputPort]: { case: record, completeness, complete: evaluation.complete ?? present === requiredFields.length, missingFields: evaluation.missingFields || [] } } };
   },
-  "document.template": ({ inputs, config }) => {
-    const assessment = inputs.evidence;
-    if (!assessment || typeof assessment !== "object") throw new Error("document.template requires an object on input port 'evidence'");
+  "document.template": ({ inputs, config, realization }) => {
+    const inputPort = config.inputPort || realization.contract.inputs[0]?.id || "evidence";
+    const outputPort = config.outputPort || realization.contract.outputs[0]?.id || "draft";
+    const assessment = inputs[inputPort];
+    if (!assessment || typeof assessment !== "object") throw new Error("document.template requires an object on input port '" + inputPort + "'");
     const record = assessment.case || {};
     const missing = assessment.missingFields?.length ? assessment.missingFields.join(", ") : "aucune";
     const defaultTemplate = [
@@ -72,19 +80,23 @@ const adapters = {
       const value = key.split(".").reduce((current,part) => current == null ? undefined : current[part], values);
       return value == null ? "Non renseigné" : Array.isArray(value) ? value.join(", ") : String(value);
     });
-    return { outputs: { draft } };
+    return { outputs: { [outputPort]: draft } };
   },
-  "human.task": ({ inputs, config, context }) => {
-    const draft = inputs.draft;
-    if (typeof draft !== "string") throw new Error("human.task requires text on input port 'draft'");
+  "human.task": ({ inputs, config, context, realization }) => {
+    const inputPort = config.inputPort || realization.contract.inputs[0]?.id || "draft";
+    const outputPort = config.outputPort || realization.contract.outputs[0]?.id || "approved";
+    const draft = inputs[inputPort];
+    if (typeof draft !== "string") throw new Error("human.task requires text on input port '" + inputPort + "'");
     if (config.requireExplicitApproval !== true) throw new Error("human.task must require explicit approval");
     if (context.approval === undefined) return { status: "waiting-for-human", pending: { draft } };
     if (context.approval !== true) return { status: "rejected", pending: { draft } };
-    return { outputs: { approved: draft } };
+    return { outputs: { [outputPort]: draft } };
   },
-  "document.local": ({ inputs, config, context }) => {
-    const approved = inputs.approved;
-    if (typeof approved !== "string") throw new Error("document.local requires approved text");
+  "document.local": ({ inputs, config, context, realization }) => {
+    const inputPort = config.inputPort || realization.contract.inputs[0]?.id || "approved";
+    const outputPort = config.outputPort || realization.contract.outputs[0]?.id || "report";
+    const approved = inputs[inputPort];
+    if (typeof approved !== "string") throw new Error("document.local requires text on input port '" + inputPort + "'");
     if (config.format !== "markdown") throw new Error("Unsupported local report format: " + (config.format || "(missing)"));
     const report = [
       "# " + context.offer.title,
@@ -102,7 +114,7 @@ const adapters = {
       "---",
       "Document produit localement par MACLE. La validation humaine est une étape explicite du processus."
     ].join("\n");
-    return { outputs: { report } };
+    return { outputs: { [outputPort]: report } };
   }
 };
 
