@@ -25,6 +25,76 @@ export function topologicalOrder(nodes, connections) {
   return order;
 }
 
+
+/**
+ * Build a human-auditable route through a declared practice process.
+ * This is a planner, not an execution engine: it never invokes adapters.
+ * Multi-way transitions require an explicit route choice for the current step.
+ */
+export function planMacleProcess(model, processId, { route = {} } = {}) {
+  const diagnostics = validateMacleDsl(model);
+  if (diagnostics.length) return { status: "invalid", diagnostics, steps: [] };
+  const process = (model.practice?.processes || []).find(item => item.id === processId);
+  if (!process) return { status: "invalid", diagnostics: ["Unknown process: " + processId], steps: [] };
+  const steps = process.steps || [];
+  if (!steps.length) return { status: "invalid", diagnostics: ["Process has no steps"], steps: [] };
+
+  const byId = new Map(steps.map(step => [step.id, step]));
+  const incoming = new Set();
+  for (const step of steps) {
+    for (const next of step.next || []) {
+      if (!byId.has(next)) return { status: "invalid", diagnostics: ["Step " + step.id + " points to unknown step " + next], steps: [] };
+      incoming.add(next);
+    }
+  }
+  const entries = steps.filter(step => !incoming.has(step.id));
+  if (entries.length !== 1) {
+    return { status: "invalid", diagnostics: ["Process must have exactly one entry step; found " + entries.length], steps: [] };
+  }
+
+  // Check the whole graph, including branches not selected for this run.
+  const visiting = new Set();
+  const visited = new Set();
+  const visit = id => {
+    if (visiting.has(id)) throw new Error("Process contains a cycle at step " + id);
+    if (visited.has(id)) return;
+    visiting.add(id);
+    for (const next of byId.get(id).next || []) visit(next);
+    visiting.delete(id);
+    visited.add(id);
+  };
+  try { visit(entries[0].id); }
+  catch (error) { return { status: "invalid", diagnostics: [error.message], steps: [] }; }
+  const unreachable = steps.filter(step => !visited.has(step.id)).map(step => step.id);
+  if (unreachable.length) return { status: "invalid", diagnostics: ["Unreachable process steps: " + unreachable.join(", ")], steps: [] };
+
+  const plan = [];
+  const selected = new Set();
+  let current = entries[0];
+  while (current) {
+    if (selected.has(current.id)) return { status: "invalid", diagnostics: ["Selected route revisits step " + current.id], steps: plan };
+    selected.add(current.id);
+    plan.push({
+      id: current.id,
+      kind: current.kind,
+      label: current.label,
+      actor: current.actor,
+      uses: [...(current.uses || [])]
+    });
+    const next = current.next || [];
+    if (!next.length) break;
+    if (next.length > 1 && route[current.id] === undefined) {
+      return { status: "branch-required", at: current.id, choices: next.map(id => ({ id, label: byId.get(id).label })), steps: plan };
+    }
+    const chosen = next.length === 1 ? next[0] : route[current.id];
+    if (!next.includes(chosen)) {
+      return { status: "invalid", diagnostics: ["Route choice '" + chosen + "' is not a transition from step " + current.id], steps: plan };
+    }
+    current = byId.get(chosen);
+  }
+  return { status: "planned", process: process.id, steps: plan, terminalStep: plan.at(-1)?.id };
+}
+
 const adapters = {
   "data.local": ({ inputs, config, context, realization }) => {
     const inputPort = config.inputPort || realization.contract.inputs[0]?.id || "record";
