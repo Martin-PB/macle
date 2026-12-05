@@ -69,4 +69,4 @@ Règles de routage :
 - Aucune garde vraie et aucun repli : le processus échoue en mode fermé avec `no-transition-matched`.
 - Plusieurs transitions sans garde : choix humain explicite, comme avec `next`.
 
-Le planificateur statique ne connaît pas les sorties d'exécution : il montre donc les branches possibles sans prétendre évaluer leurs gardes.
+Le Studio permet de basculer une étape entre branchement manuel et gardes déclaratives, de choisir les destinations, chemins, opérateurs et valeurs typées. Le planificateur statique ne connaît pas les sorties d'exécution : il montre donc les branches possibles sans prétendre évaluer leurs gardes.
