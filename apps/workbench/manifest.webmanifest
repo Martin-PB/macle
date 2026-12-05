@@ -1,7 +1,7 @@
 {
   "name": "MACLE",
   "short_name": "MACLE",
-  "start_url": "./studio.html",
+  "start_url": "./offer-studio.html",
   "display": "standalone",
   "background_color": "#263244",
   "theme_color": "#263244",
