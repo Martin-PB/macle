@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { runMacleComposition, topologicalOrder, registeredAdapterIds } from "../tools/macle-runtime.mjs";
+
+const model = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.macle.json", import.meta.url), "utf8"));
+const input = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.input.json", import.meta.url), "utf8"));
+const options = { input: { "case-store": { record: input } } };
+
+test("local composition pauses at explicit human review by default", () => {
+  const result = runMacleComposition(model, options);
+  assert.equal(result.status, "waiting-for-human");
+  assert.equal(result.waitingAt, "human-review-node");
+  assert.ok(result.pending.draft.includes("Atelier des Possibles"));
+  assert.equal(result.outputs.report, undefined);
+});
+
+test("explicit approval completes the local diagnostic and produces Markdown", () => {
+  const result = runMacleComposition(model, { ...options, approval: true });
+  assert.equal(result.status, "completed");
+  assert.ok(result.outputs.report.report.startsWith("# Diagnostic et plan d'action"));
+  assert.ok(result.outputs.report.report.includes("Synthèse validée"));
+  assert.equal(result.records.cases.length, 1);
+});
+
+test("explicit rejection does not produce a report", () => {
+  const result = runMacleComposition(model, { ...options, approval: false });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.outputs.report, undefined);
+});
+
+test("unavailable SQL or AI adapters fail closed when selected", () => {
+  const changed = structuredClone(model);
+  changed.composition.nodes[0].realization = "sql-case-store-alternative";
+  const result = runMacleComposition(changed, options);
+  assert.equal(result.status, "failed");
+  assert.equal(result.error.code, "ADAPTER_UNAVAILABLE");
+  assert.equal(result.error.adapter, "data.sql");
+});
+
+test("topological planner rejects cycles", () => {
+  assert.throws(() => topologicalOrder(
+    [{ id: "a" }, { id: "b" }],
+    [
+      { from: { node: "a" }, to: { node: "b" } },
+      { from: { node: "b" }, to: { node: "a" } }
+    ]
+  ), /cycle/);
+});
+
+test("local execution is deterministic for the same input", () => {
+  const first = runMacleComposition(model, { ...options, approval: true });
+  const second = runMacleComposition(model, { ...options, approval: true });
+  assert.equal(first.outputs.report.report, second.outputs.report.report);
+});
+
+test("the runtime exposes only the small allowlisted adapter set", () => {
+  assert.deepEqual(registeredAdapterIds.sort(), [
+    "compute.expression",
+    "data.local",
+    "document.local",
+    "document.template",
+    "human.task",
+    "rules.table"
+  ]);
+});
