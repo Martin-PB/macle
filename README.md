@@ -30,11 +30,11 @@ The first experimental slice is a local-first, declarative workbench with an ope
 
 To run it locally, use `python3 -m http.server 8000 --directory apps/workbench` from the repository root, then open `http://localhost:8000/studio.html` for the visual three-panel Studio, or `http://localhost:8000/index.html` for the original step-by-step editor. The Studio keeps the model explorer, live preview and context-sensitive inspector visible together; see the [interface proposal](docs/research/STUDIO-INTERFACE-PROPOSAL-2026-12-04.fr.md). The sample domain is a network for sharing professional expertise. Its example records can be edited locally; changes are saved in the browser storage and included in model export. Process steps are described and navigable but are not executed as an automated workflow.
 
-This is an early prototype, not yet a production DSL, workflow execution engine, messaging transport or real-time collaborative editor. Structural checks do not prove that a business model is complete, a process is appropriate or an interface is ergonomic.
+This is an early prototype, not yet a production DSL, durable workflow execution engine, messaging transport or real-time collaborative editor. Structural checks do not prove that a business model is complete, a process is appropriate or an interface is ergonomic.
 
 ## Offer DSL and composition MVP
 
-The initial consultant-offer DSL is documented in [the DSL guide](dsl/README.fr.md), with a [versioned example](dsl/examples/consultant-diagnostic.macle.json), a [JSON Schema](dsl/schema/offer-dsl-0.1.0.schema.json), a [semantic validator](tools/validate-macle-dsl.mjs), and an [MVP architecture brief](docs/architecture/MVP-CONSULTANT-OFFER-DSL.md). Competitive approaches are compared in [the composition ecosystem study](docs/studies/COMPOSITION-ECOSYSTEM-COMPETITORS-2026-12-05.md). This is an initial specification and validator, not yet a production execution engine.
+The initial consultant-offer DSL is documented in [the DSL guide](dsl/README.fr.md), with a [versioned example](dsl/examples/consultant-diagnostic.macle.json), a [JSON Schema](dsl/schema/offer-dsl-0.1.0.schema.json), a [semantic validator](tools/validate-macle-dsl.mjs), and an [MVP architecture brief](docs/architecture/MVP-CONSULTANT-OFFER-DSL.md). Competitive approaches are compared in [the composition ecosystem study](docs/studies/COMPOSITION-ECOSYSTEM-COMPETITORS-2026-12-05.md). The DSL now has an initial allowlisted local runtime; see the [consultant scenario runner](tools/run-macle-composition.mjs). It remains a prototype: its record store is in-memory for one run, and SQL/AI adapters are intentionally unavailable.
 
 ## Existing capture capabilities
 

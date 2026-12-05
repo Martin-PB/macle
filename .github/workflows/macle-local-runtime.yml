@@ -1,0 +1,39 @@
+name: MACLE local composition runtime
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "dsl/**"
+      - "tools/macle-runtime.mjs"
+      - "tools/run-macle-composition.mjs"
+      - "tests/macle-runtime.test.mjs"
+      - ".github/workflows/macle-local-runtime.yml"
+  push:
+    branches: [main]
+    paths:
+      - "dsl/**"
+      - "tools/macle-runtime.mjs"
+      - "tools/run-macle-composition.mjs"
+      - "tests/macle-runtime.test.mjs"
+      - ".github/workflows/macle-local-runtime.yml"
+permissions:
+  contents: read
+concurrency:
+  group: macle-local-runtime-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check tools/macle-runtime.mjs && node --check tools/run-macle-composition.mjs && node --check tests/macle-runtime.test.mjs
+      - name: Run runtime tests
+        run: node --test tests/macle-runtime.test.mjs
+      - name: Validate the consultant fixture
+        run: node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json
+      - name: Execute the consultant scenario with explicit approval
+        run: node tools/run-macle-composition.mjs dsl/examples/consultant-diagnostic.macle.json --input dsl/examples/consultant-diagnostic.input.json --approve --output /tmp/diagnostic-report.md && grep -q "Synthèse validée" /tmp/diagnostic-report.md

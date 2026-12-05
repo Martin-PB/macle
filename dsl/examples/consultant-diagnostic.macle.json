@@ -16,7 +16,7 @@
     ],
     "boundaries": [
       "La décision finale appartient au consultant et au client.",
-      "Une synthèse IA est une proposition à vérifier."
+      "Toute synthèse automatisée est une proposition à vérifier."
     ],
     "problem": "Les petites organisations peinent à transformer une situation complexe en diagnostic partagé et plan d'action priorisé.",
     "scope": "Cadrage, analyse des éléments fournis, qualification des constats et restitution ; pas d'audit réglementaire certifié."
@@ -27,6 +27,13 @@
         "id": "case",
         "label": "Dossier",
         "properties": [
+          {
+            "id": "id",
+            "label": "Identifiant",
+            "type": "string",
+            "required": true,
+            "generated": true
+          },
           {
             "id": "client-name",
             "label": "Organisation cliente",
@@ -282,7 +289,7 @@
       "outputs": [
         {
           "id": "report",
-          "mediaType": "application/pdf",
+          "mediaType": "text/markdown",
           "flow": "single"
         }
       ]
@@ -293,7 +300,7 @@
       "id": "local-case-store",
       "capability": "case-storage",
       "adapter": "data.local",
-      "label": "Stockage local",
+      "label": "Stockage local éphémère (mémoire de session)",
       "protocol": "local.sync",
       "effects": [
         "read",
@@ -318,6 +325,9 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "collection": "cases"
       }
     },
     {
@@ -348,6 +358,12 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "requiredFields": [
+          "client-name",
+          "context"
+        ]
       }
     },
     {
@@ -377,6 +393,12 @@
             "mediaType": "application/json",
             "flow": "single"
           }
+        ]
+      },
+      "config": {
+        "requiredFields": [
+          "client-name",
+          "context"
         ]
       }
     },
@@ -409,6 +431,9 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "connection": "not-configured"
       }
     },
     {
@@ -439,6 +464,9 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "requireExplicitApproval": true
       }
     },
     {
@@ -466,10 +494,13 @@
         "outputs": [
           {
             "id": "report",
-            "mediaType": "application/pdf",
+            "mediaType": "text/markdown",
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "format": "markdown"
       }
     },
     {
@@ -532,6 +563,9 @@
             "flow": "single"
           }
         ]
+      },
+      "config": {
+        "templateId": "diagnostic-summary-v1"
       }
     }
   ],

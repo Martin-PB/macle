@@ -1,7 +1,7 @@
 # MACLE — MVP de construction d'une offre professionnelle
 
 **Date :** 2026-12-05  
-**Statut :** proposition d'architecture et spécification de tranche MVP  
+**Statut :** architecture et DSL initialisés ; runtime local déterministe en prototype  
 **Périmètre :** individu qui conçoit et exploite sa propre offre de conseil ; marketplace, catalogue public, réseau et collaboration multi-utilisateur exclus.
 
 ## 1. Résultat utilisateur attendu
@@ -131,9 +131,10 @@ Le chemin heureux doit être démontrable localement sans compte fournisseur : s
 2. Implémenter le validateur sémantique et ses tests.
 3. Ajouter dans le Studio l'édition de l'offre, des capacités, réalisations et connexions.
 4. Ajouter l'aperçu des diagnostics et des propriétés inconnues.
-5. Exécuter le scénario local déterministe (données, règles, calcul, validation humaine, rapport).
-6. Tester une projection réelle vers LeanUI et comparer le coût d'extension avec un moteur MACLE minimal.
-7. Tester un adaptateur externe concret après définition des frontières de sécurité et des autorisations.
+5. Exécuter le scénario local déterministe (données, règles, calcul, validation humaine, rapport) — premier runner disponible, stockage encore éphémère.
+6. Ajouter une persistance locale durable et une interface de conception DSL-native avant d'élargir l'exécution.
+7. Tester une projection réelle vers LeanUI et comparer le coût d'extension avec un moteur MACLE minimal.
+8. Tester un adaptateur externe concret après définition des frontières de sécurité et des autorisations.
 
 ## 10. Décisions non prises
 
