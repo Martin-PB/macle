@@ -53,6 +53,7 @@ const methodShape = (node,realization,capability) => {
   const returnType=portType(outputs[0]?.mediaType);
   const params=inputs.map(port=>({name:port.id,type:portType(port.mediaType)}));
   const paramsText=params.map(param=>param.name+" : "+param.type).join(", ");
+  const isAsync=[...inputs,...outputs].some(port=>port.flow!=="single");
   const name=methodName(capability,node);
   const summary="MACLE projection only · "+realization.adapter+" · "+realization.protocol;
   return {
@@ -135,7 +136,7 @@ export function projectConsultantOfferToLeanUi(model) {
     const contractId="contract-"+slug(capability.id);
     addNode({
       ...base(contractId,"domain","service_contract",capability.label,500,row*180),
-      interfaceName,methods:methods.length?methods.map(item=>({name:item.name,params:item.params,returnType:item.returnType,isAsync:false,summary:item.summary})): [{
+      interfaceName,methods:methods.length?methods.map(item=>({name:item.name,params:item.params,returnType:item.returnType,isAsync:item.isAsync,summary:item.summary})): [{
         name:capability.id,params:(capability.inputs||[]).map(port=>({name:port.id,type:portType(port.mediaType)})),returnType:portType(firstOutput?.mediaType),summary:"MACLE capability signature"
       }],
       description:"Projected from MACLE capability "+capability.id
