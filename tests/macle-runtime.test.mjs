@@ -21,6 +21,7 @@ test("explicit approval completes the local diagnostic and produces Markdown", (
   assert.ok(result.outputs.report.report.startsWith("# Diagnostic et plan d'action"));
   assert.ok(result.outputs.report.report.includes("Synthèse validée"));
   assert.equal(result.records.cases.length, 1);
+  assert.equal(result.records.cases[0].id, "cases-1");
 });
 
 test("explicit rejection does not produce a report", () => {
