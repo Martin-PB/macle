@@ -418,9 +418,25 @@ function addStep() {
   const current = process(); if (!current) return;
   const id = "step-" + (current.steps.length + 1);
   const previous = current.steps[current.steps.length - 1];
-  if (previous) previous.next = [...(previous.next || []), id];
+  if (previous) {
+    if(Array.isArray(previous.transitions))previous.transitions.push({to:id});
+    else previous.next = [...(previous.next || []), id];
+  }
   current.steps.push({id,kind:"service",label:"Nouvelle étape",actor:"Consultant",uses:[],next:[]});
   save(); render();
+}
+function addTransition(stepId) {
+  const step=process().steps.find(item=>item.id===stepId);if(!step)return;
+  if(!Array.isArray(step.transitions)){step.transitions=(step.next||[]).map(to=>({to}));delete step.next;}
+  const destinations=new Set(step.transitions.map(item=>item.to));
+  const target=process().steps.find(item=>item.id!==step.id&&!destinations.has(item.id));
+  if(!target){runtimeMessage="Aucune autre étape disponible comme destination.";render();return;}
+  step.transitions.push({to:target.id,when:{path:"outputs.rules.result.complete",op:"eq",value:true}});
+  processRoute={};save();renderEditor();
+}
+function removeTransition(stepId,index) {
+  const step=process().steps.find(item=>item.id===stepId);if(!step)return;
+  step.transitions.splice(Number(index),1);processRoute={};save();renderEditor();
 }
 function addView() {
   const id = "view-" + (model.interfaces.length + 1);
@@ -639,7 +655,9 @@ $("#editor").addEventListener("click",event=>{
   else if (action === "remove-property") { const current=entity(); current.properties=current.properties.filter(item=>item.id!==id); save(); render(); }
   else if (action === "add-process") addProcess();
   else if (action === "add-step") addStep();
-  else if (action === "remove-step") { const current=process(); current.steps=current.steps.filter(item=>item.id!==id); for(const step of current.steps)step.next=(step.next||[]).filter(next=>next!==id); save(); render(); }
+  else if (action === "add-transition") addTransition(id);
+  else if (action === "remove-transition") removeTransition(id,button.dataset.index);
+  else if (action === "remove-step") { const current=process(); current.steps=current.steps.filter(item=>item.id!==id); for(const step of current.steps){step.next=(step.next||[]).filter(next=>next!==id);step.transitions=(step.transitions||[]).filter(transition=>transition.to!==id);} save(); render(); }
   else if (action === "add-view") addView();
   else if (action === "add-component") addComponent();
   else if (action === "remove-component") { const current=view(); current.components=current.components.filter(item=>item.id!==id); save(); render(); }
@@ -658,6 +676,18 @@ $("#editor").addEventListener("change",event=>{
   if(target.matches("[data-relation-to]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationTo);if(relation){relation.to=target.value;save();}return;}
   if(target.matches("[data-step-uses]")){const step=process().steps.find(item=>item.id===target.dataset.stepUses);if(step){step.uses=Array.from(target.selectedOptions).map(option=>option.value);save();}return;}
   if(target.matches("[data-step-next]")){const step=process().steps.find(item=>item.id===target.dataset.stepNext);if(step){step.next=Array.from(target.selectedOptions).map(option=>option.value);processRoute={};save();renderEditor();}return;}
+  if(target.matches("[data-step-transition-mode]")){
+    const step=process().steps.find(item=>item.id===target.dataset.stepTransitionMode);if(!step)return;
+    if(target.value==="guarded"){step.transitions=(step.next||[]).map(to=>({to}));delete step.next;}
+    else{step.next=(step.transitions||[]).map(transition=>transition.to);delete step.transitions;}
+    processRoute={};save();renderEditor();return;
+  }
+  if(target.matches("[data-transition-to]")){const step=process().steps.find(item=>item.id===target.dataset.transitionTo);if(step?.transitions?.[Number(target.dataset.index)]){step.transitions[Number(target.dataset.index)].to=target.value;processRoute={};save();renderEditor();}return;}
+  if(target.matches("[data-transition-kind]")){const step=process().steps.find(item=>item.id===target.dataset.transitionKind);const transition=step?.transitions?.[Number(target.dataset.index)];if(transition){if(target.value==="guarded")transition.when={path:"outputs.rules.result.complete",op:"eq",value:true};else delete transition.when;save();renderEditor();}return;}
+  if(target.matches("[data-transition-path]")){const step=process().steps.find(item=>item.id===target.dataset.transitionPath);const transition=step?.transitions?.[Number(target.dataset.index)];if(transition?.when){transition.when.path=target.value;save();}return;}
+  if(target.matches("[data-transition-op]")){const step=process().steps.find(item=>item.id===target.dataset.transitionOp);const transition=step?.transitions?.[Number(target.dataset.index)];if(transition?.when){transition.when.op=target.value;save();}return;}
+  if(target.matches("[data-transition-value-type]")){const step=process().steps.find(item=>item.id===target.dataset.transitionValueType);const transition=step?.transitions?.[Number(target.dataset.index)];const valueInput=$('[data-transition-value="'+target.dataset.transitionValueType+'"][data-index="'+target.dataset.index+'"]');if(transition?.when&&valueInput){transition.when.value=parseTransitionValue(valueInput.value,target.value);save();}return;}
+  if(target.matches("[data-transition-value]")){const step=process().steps.find(item=>item.id===target.dataset.transitionValue);const transition=step?.transitions?.[Number(target.dataset.index)];const typeInput=$('[data-transition-value-type="'+target.dataset.transitionValue+'"][data-index="'+target.dataset.index+'"]');if(transition?.when&&typeInput){transition.when.value=parseTransitionValue(target.value,typeInput.value);save();}return;}
   if(target.matches("[data-process-route]")){processRoute[target.dataset.processRoute]=target.value;renderEditor();return;}
   if(target.matches("[data-property-label]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyLabel);if(p)p.label=target.value;save();renderEditor();return;}
   if(target.matches("[data-property-required]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyRequired);if(p)p.required=target.checked;save();renderEditor();return;}
