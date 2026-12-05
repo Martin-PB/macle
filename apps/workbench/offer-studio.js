@@ -65,6 +65,10 @@ function intro(kicker, title, description) {
 function selectOptions(items, selected, labelKey = "label") {
   return items.map(item => '<option value="' + esc(item.id) + '" ' + (item.id === selected ? "selected" : "") + '>' + esc(item[labelKey] || item.id) + '</option>').join("");
 }
+function multiSelectOptions(items, selectedIds, labelKey = "label") {
+  const selected=new Set(selectedIds||[]);
+  return items.map(item=>'<option value="'+esc(item.id)+'" '+(selected.has(item.id)?"selected":"")+'>'+esc(item[labelKey]||item.id)+'</option>').join("");
+}
 
 function renderOffer() {
   const offer = model.offer;
@@ -90,7 +94,13 @@ function renderDomain() {
     '<label class="editor-check"><input type="checkbox" data-property-required="' + esc(property.id) + '" ' + (property.required ? "checked" : "") + '> requis</label>' +
     '<button class="remove-button" type="button" data-action="remove-property" data-id="' + esc(property.id) + '" aria-label="Supprimer la propriété">×</button></div>'
   ).join("");
-  return intro("02 · LANGAGE MÉTIER", "Les objets de votre activité", "Les objets sont le vocabulaire stable de votre métier. Ils ne dépendent ni de la base de données ni du moteur qui les manipule.") +
+  const relations=(model.domain.relations||[]).map(relation=>
+    '<div class="editor-row relation-row"><div><input data-relation-label="'+esc(relation.id)+'" value="'+esc(relation.label)+'"><small>'+esc(relation.id)+'</small></div>'+
+    '<label class="editor-field">Depuis<select data-relation-from="'+esc(relation.id)+'">'+selectOptions(model.domain.entities,relation.from)+'</select></label>'+
+    '<label class="editor-field">Vers<select data-relation-to="'+esc(relation.id)+'">'+selectOptions(model.domain.entities,relation.to)+'</select></label>'+
+    '<button class="remove-button" type="button" data-action="remove-relation" data-id="'+esc(relation.id)+'" aria-label="Supprimer la relation">×</button></div>'
+  ).join("");
+  return intro("02 · LANGAGE MÉTIER", "Les objets de votre activité", "Les objets sont le vocabulaire stable de votre métier. Définissez leurs propriétés et les relations qui structurent votre domaine, indépendamment des moteurs techniques.") +
     '<div class="editor-toolbar"><label>Objet métier ' + entitySelect + '</label><button class="add-inline" type="button" data-action="add-entity">＋ Nouvel objet</button></div>' +
     (selected ? '<form id="entity-form" class="editor-card"><div class="editor-form-grid">' +
       field("Nom affiché", "label", selected.label, {required:true}).replace('<input name="label"', '<input data-entity-label name="label"') +
@@ -98,21 +108,26 @@ function renderDomain() {
       '</div><div class="editor-card-head" style="margin-top:20px"><h3>Propriétés</h3><button class="add-inline" type="button" data-action="add-property">＋ Propriété</button></div>' +
       '<div class="editor-list">' + (properties || '<div class="empty-note">Aucune propriété. Ajoutez les informations nécessaires pour décrire cet objet.</div>') + '</div>' +
       '<div class="editor-actions"><button class="primary-button" type="submit" data-action="save-entity">Enregistrer l’objet</button></div></form>' : '<div class="empty-note">Créez un objet métier pour commencer.</div>') +
-    '<div class="editor-card"><h3>Relations métier</h3>' + (model.domain.relations.length ? model.domain.relations.map(relation => '<div class="connection-item"><b>' + esc(relation.from) + '</b> — ' + esc(relation.label) + ' → <b>' + esc(relation.to) + '</b></div>').join("") : '<p class="editor-help">Aucune relation déclarée pour le moment.</p>') + '</div>';
+    '<div class="editor-card"><div class="editor-card-head"><h3>Relations métier</h3><button class="add-inline" type="button" data-action="add-relation">＋ Relation</button></div>' +
+    '<div class="editor-list">' + (relations || '<div class="empty-note">Aucune relation déclarée. Reliez les objets qui composent votre domaine.</div>') + '</div></div>';
 }
 
 function renderPractice() {
   const selected = process();
   const processSelect = '<select class="editor-select" data-select-process>' + selectOptions(model.practice.processes, selected?.id) + '</select>';
-  const steps = (selected?.steps || []).map((step,index) =>
-    '<div class="editor-row practice-row"><div><input data-step-label="' + esc(step.id) + '" value="' + esc(step.label) + '"><small>' + String(index + 1).padStart(2,"0") + ' · étape métier</small></div>' +
-    '<select data-step-kind="' + esc(step.id) + '">' + ["human","service","decision","event","message","end"].map(kind => '<option value="' + kind + '" ' + (step.kind === kind ? "selected" : "") + '>' + kind + '</option>').join("") + '</select>' +
-    '<input data-step-actor="' + esc(step.id) + '" value="' + esc(step.actor || "") + '" aria-label="Acteur">' +
-    '<button class="remove-button" type="button" data-action="remove-step" data-id="' + esc(step.id) + '" aria-label="Supprimer l’étape">×</button></div>'
-  ).join("");
-  return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes et les responsabilités. Les transitions du DSL préservent l'ordre et les embranchements, même si ce premier éditeur reste volontairement simple.") +
+  const steps = (selected?.steps || []).map((step,index) => {
+    const uses=multiSelectOptions(model.composition.nodes,step.uses||[],"id");
+    const next=multiSelectOptions((selected?.steps||[]).filter(item=>item.id!==step.id),step.next||[]);
+    return '<div class="practice-step"><div class="editor-row practice-row"><div><input data-step-label="' + esc(step.id) + '" value="' + esc(step.label) + '"><small>' + String(index + 1).padStart(2,"0") + ' · étape métier</small></div>' +
+      '<select data-step-kind="' + esc(step.id) + '">' + ["human","service","decision","event","message","end"].map(kind => '<option value="' + kind + '" ' + (step.kind === kind ? "selected" : "") + '>' + kind + '</option>').join("") + '</select>' +
+      '<input data-step-actor="' + esc(step.id) + '" value="' + esc(step.actor || "") + '" aria-label="Acteur">' +
+      '<button class="remove-button" type="button" data-action="remove-step" data-id="' + esc(step.id) + '" aria-label="Supprimer l’étape">×</button></div>' +
+      '<div class="practice-bindings"><label>Composants utilisés<select multiple size="3" data-step-uses="' + esc(step.id) + '">' + uses + '</select></label>' +
+      '<label>Étapes suivantes (embranchements)<select multiple size="3" data-step-next="' + esc(step.id) + '">' + next + '</select></label></div></div>';
+  }).join("");
+  return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes, les responsabilités, les composants mobilisés et les transitions. Vous pouvez relier plusieurs composants à une étape et définir plusieurs suites possibles.") +
     '<div class="editor-toolbar"><label>Processus ' + processSelect + '</label><button class="add-inline" type="button" data-action="add-process">＋ Processus</button></div>' +
-    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
+    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes et branchements</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
 }
 
 function portLines(ports) {
