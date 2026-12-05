@@ -71,7 +71,7 @@ function renderOffer() {
     field("Périmètre", "scope", offer.scope, {full:true,multiline:true,required:true}) +
     field("Livrables (un par ligne)", "deliverables", (offer.deliverables || []).join("\n"), {multiline:true}) +
     field("Limites et responsabilités (une par ligne)", "boundaries", (offer.boundaries || []).join("\n"), {multiline:true}) +
-    '</div><div class="editor-actions"><button class="primary-button" type="submit">Enregistrer l’offre</button></div></form>' +
+    '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-offer">Enregistrer l’offre</button></div></form>' +
     '<div class="editor-card"><h3>Ce que MACLE va vous aider à construire</h3><p class="editor-help">Un langage métier, une méthode de travail, une composition de composants techniques et les vues nécessaires pour délivrer cette offre. Vous gardez la maîtrise des choix et des décisions.</p></div>';
 }
 
@@ -91,7 +91,7 @@ function renderDomain() {
       field("Identifiant stable", "id", selected.id, {required:true}) +
       '</div><div class="editor-card-head" style="margin-top:20px"><h3>Propriétés</h3><button class="add-inline" type="button" data-action="add-property">＋ Propriété</button></div>' +
       '<div class="editor-list">' + (properties || '<div class="empty-note">Aucune propriété. Ajoutez les informations nécessaires pour décrire cet objet.</div>') + '</div>' +
-      '<div class="editor-actions"><button class="primary-button" type="submit">Enregistrer l’objet</button></div></form>' : '<div class="empty-note">Créez un objet métier pour commencer.</div>') +
+      '<div class="editor-actions"><button class="primary-button" type="submit" data-action="save-entity">Enregistrer l’objet</button></div></form>' : '<div class="empty-note">Créez un objet métier pour commencer.</div>') +
     '<div class="editor-card"><h3>Relations métier</h3>' + (model.domain.relations.length ? model.domain.relations.map(relation => '<div class="connection-item"><b>' + esc(relation.from) + '</b> — ' + esc(relation.label) + ' → <b>' + esc(relation.to) + '</b></div>').join("") : '<p class="editor-help">Aucune relation déclarée pour le moment.</p>') + '</div>';
 }
 
@@ -106,7 +106,7 @@ function renderPractice() {
   ).join("");
   return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes et les responsabilités. Les transitions du DSL préservent l'ordre et les embranchements, même si ce premier éditeur reste volontairement simple.") +
     '<div class="editor-toolbar"><label>Processus ' + processSelect + '</label><button class="add-inline" type="button" data-action="add-process">＋ Processus</button></div>' +
-    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit">Enregistrer le processus</button></div></form>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
+    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
 }
 
 function renderArchitecture() {
@@ -130,11 +130,11 @@ function renderArchitecture() {
   };
   return intro("04 · COMPOSITION HÉTÉROGÈNE", "Brancher les moteurs et composants", "Une capacité exprime le besoin métier ; une réalisation choisit le moyen technique. Vous pouvez remplacer une réalisation par une autre qui respecte le même contrat.") +
     '<div class="editor-card"><div class="editor-card-head"><h3>Réalisations sélectionnées</h3><span class="status-tag validated">' + model.composition.nodes.length + ' composants</span></div><div class="editor-list">' + nodes + '</div></div>' +
-    '<div class="editor-card"><h3>Ajouter un composant à la composition</h3><form id="node-form" class="editor-form-grid"><label class="editor-field">Identifiant<input name="id" value="node-' + (model.composition.nodes.length + 1) + '" required></label><label class="editor-field">Réalisation<select name="realization">' + selectOptions(model.realizations,model.realizations[0]?.id) + '</select></label><div class="editor-actions full"><button class="primary-button" type="submit">Ajouter le composant</button></div></form></div>' +
+    '<div class="editor-card"><h3>Ajouter un composant à la composition</h3><form id="node-form" class="editor-form-grid"><label class="editor-field">Identifiant<input name="id" value="node-' + (model.composition.nodes.length + 1) + '" required></label><label class="editor-field">Réalisation<select name="realization">' + selectOptions(model.realizations,model.realizations[0]?.id) + '</select></label><div class="editor-actions full"><button class="primary-button" type="submit" data-action="add-node">Ajouter le composant</button></div></form></div>' +
     '<div class="editor-card"><h3>Connexions et contrats</h3><div class="connection-list">' + connections + '</div><form id="connection-form" class="editor-form-grid" style="margin-top:15px">' +
     '<label class="editor-field">Depuis le composant<select name="fromNode" data-from-node>' + nodeOptions + '</select></label><label class="editor-field">Port de sortie<select name="fromPort" data-from-port>' + portOptions(firstNode,"outputs") + '</select></label>' +
     '<label class="editor-field">Vers le composant<select name="toNode" data-to-node>' + nodeOptions + '</select></label><label class="editor-field">Port d’entrée<select name="toPort" data-to-port>' + portOptions(firstNode,"inputs") + '</select></label>' +
-    '<div class="editor-actions full"><button class="primary-button" type="submit">Ajouter la connexion</button></div></form><p class="editor-help">Les types de données, modes de flux, ports et contrats d’implémentation sont validés séparément. Une connexion incompatible est refusée. Un adaptateur absent reste indisponible ; il n’est jamais simulé silencieusement.</p></div>' +
+    '<div class="editor-actions full"><button class="primary-button" type="submit" data-action="add-connection">Ajouter la connexion</button></div></form><p class="editor-help">Les types de données, modes de flux, ports et contrats d’implémentation sont validés séparément. Une connexion incompatible est refusée. Un adaptateur absent reste indisponible ; il n’est jamais simulé silencieusement.</p></div>' +
     '<div class="editor-card"><h3>Catalogue local de réalisations</h3>' + model.realizations.map(item => '<div class="editor-row"><div><strong>' + esc(item.label) + '</strong><small>' + esc(item.capability) + ' · ' + esc(item.adapter) + '</small></div><span class="status-tag ' + (registeredAdapterIds.includes(item.adapter) ? "validated" : "rejected") + '">' + (registeredAdapterIds.includes(item.adapter) ? "Installé" : "Non connecté") + '</span><span class="node-meta">' + esc(item.assurance.status) + '</span></div>').join("") + '</div>';
 }
 
@@ -149,7 +149,7 @@ function renderExperience() {
   ).join("");
   return intro("05 · EXPÉRIENCE DE TRAVAIL", "Composer votre espace de travail", "Les vues exposent les objets et les actions utiles à votre pratique. Elles restent séparées du moteur qui exécute les capacités.") +
     '<div class="editor-toolbar"><label>Vue ' + viewSelect + '</label><button class="add-inline" type="button" data-action="add-view">＋ Vue</button></div>' +
-    (selected ? '<form id="view-form" class="editor-card"><div class="editor-form-grid">' + field("Nom de la vue","label",selected.label,{full:true,required:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Composants de la vue</h3><button class="add-inline" type="button" data-action="add-component">＋ Composant</button></div><div class="editor-list">' + (components || '<div class="empty-note">Cette vue ne contient pas encore de composant.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit">Enregistrer la vue</button></div></form>' : '<div class="empty-note">Créez une vue pour commencer.</div>');
+    (selected ? '<form id="view-form" class="editor-card"><div class="editor-form-grid">' + field("Nom de la vue","label",selected.label,{full:true,required:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Composants de la vue</h3><button class="add-inline" type="button" data-action="add-component">＋ Composant</button></div><div class="editor-list">' + (components || '<div class="empty-note">Cette vue ne contient pas encore de composant.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-view">Enregistrer la vue</button></div></form>' : '<div class="empty-note">Créez une vue pour commencer.</div>');
 }
 
 function renderCases() {
@@ -168,7 +168,7 @@ function renderCases() {
     '<form id="case-form" class="editor-card case-form"><h3>Nouveau dossier</h3>' +
     field("Organisation cliente","client-name","",{required:true}) +
     field("Contexte et demande","context","",{full:true,multiline:true,required:true}) +
-    '<div class="editor-actions"><button class="primary-button" type="submit" ' + (pending ? "disabled" : "") + '>Lancer le diagnostic</button></div></form>' +
+    '<div class="editor-actions"><button class="primary-button" type="submit" data-action="run-case" ' + (pending ? "disabled" : "") + '>Lancer le diagnostic</button></div></form>' +
     '<div class="editor-card"><h3>Historique des dossiers</h3>' + history + '</div>' +
     (report ? '<div class="editor-card"><div class="editor-card-head"><h3>Rapport produit</h3><button type="button" class="quiet-button" data-action="close-report">Fermer</button></div><pre class="report-preview">' + esc(report.content) + '</pre><div class="editor-actions"><button type="button" class="add-inline" data-action="download-report" data-id="' + esc(report.id) + '">Exporter le rapport</button></div></div>' : "");
 }
@@ -364,7 +364,14 @@ $("#editor").addEventListener("submit",event=>{
 $("#editor").addEventListener("click",event=>{
   const button = event.target.closest("[data-action]"); if (!button) return;
   const action = button.dataset.action, id = button.dataset.id;
-  if (action === "add-entity") addEntity();
+  if (action === "save-offer") { event.preventDefault(); submitOffer(button.closest("form")); }
+  else if (action === "save-entity") { event.preventDefault(); submitEntity(button.closest("form")); }
+  else if (action === "save-process") { event.preventDefault(); submitProcess(button.closest("form")); }
+  else if (action === "save-view") { event.preventDefault(); submitView(button.closest("form")); }
+  else if (action === "run-case") { event.preventDefault(); submitCase(button.closest("form")); }
+  else if (action === "add-node") { event.preventDefault(); submitNode(button.closest("form")); }
+  else if (action === "add-connection") { event.preventDefault(); submitConnection(button.closest("form")); }
+  else if (action === "add-entity") addEntity();
   else if (action === "add-property") addProperty();
   else if (action === "remove-property") { const current=entity(); current.properties=current.properties.filter(item=>item.id!==id); save(); render(); }
   else if (action === "add-process") addProcess();
