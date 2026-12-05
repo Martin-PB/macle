@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const base = new URL("../apps/workbench/", import.meta.url);
+const read = path => readFile(new URL(path, base), "utf8");
+const [html, script, serviceWorker, manifest, css] = await Promise.all([
+  read("offer-studio.html"),
+  read("offer-studio.js"),
+  read("service-worker.js"),
+  read("manifest.webmanifest").then(JSON.parse),
+  read("offer-studio.css")
+]);
+
+test("consultant Studio exposes all six product work areas", () => {
+  for (const section of ["offer","domain","practice","architecture","experience","cases"]) {
+    assert.ok(html.includes('data-section="' + section + '"'));
+  }
+  assert.ok(html.includes('id="editor"'));
+  assert.ok(html.includes('id="inspector"'));
+});
+
+test("browser UI imports browser-safe DSL and composition modules", () => {
+  assert.ok(script.includes("../../dsl/validate.mjs"));
+  assert.ok(script.includes("../../tools/macle-runtime.mjs"));
+  assert.ok(!script.includes("eval("));
+  assert.ok(!script.includes("new Function("));
+});
+
+test("consultant data is persisted and exported from browser storage", () => {
+  assert.ok(script.includes("macle-consultant-offer-model"));
+  assert.ok(script.includes("localStorage.setItem"));
+  assert.ok(script.includes("model.data.records.cases"));
+  assert.ok(script.includes("model.data.records.reports"));
+});
+
+test("human approval gates report generation in the UI", () => {
+  assert.ok(script.includes("approve-case"));
+  assert.ok(script.includes("reject-case"));
+  assert.ok(script.includes("runMacleComposition(model,{input:"));
+  assert.ok(script.includes("approval:true"));
+});
+
+test("PWA manifest opens the consultant Studio", () => {
+  assert.equal(manifest.start_url, "./offer-studio.html");
+  assert.ok(serviceWorker.includes('"./offer-studio.html"'));
+  assert.ok(serviceWorker.includes('"../../dsl/validate.mjs"'));
+  assert.ok(serviceWorker.includes('"../../tools/macle-runtime.mjs"'));
+});
+
+test("responsive and dark theme rules exist for the consultant editor", () => {
+  assert.ok(css.includes("@media(max-width:820px)"));
+  assert.ok(css.includes('html[data-theme="dark"] .offer-studio'));
+});
