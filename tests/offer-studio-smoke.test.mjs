@@ -171,7 +171,15 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     await page.locator('#case-form input[name="property-5"]').fill("Services");
     await page.locator('#case-form button[type="submit"]').click();
     await page.locator(".case-pending").waitFor();
+    if(await page.locator("[data-pending-route]").count()){
+      await page.locator("[data-pending-route]").selectOption("calculate");
+      await page.locator('[data-action="continue-case-branch"]').click();
+    }
+    await page.locator(".case-pending pre").waitFor();
     assert.match(await page.locator(".case-pending pre").textContent(),/Atelier du Test/);
+    const pausedProcess=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
+    assert.deepEqual(pausedProcess.data.pendingProcessState.completedSteps,["intake","store","check","calculate","summarize"]);
+    assert.ok(pausedProcess.data.pendingProcessState.outputs.summary.draft.includes("Atelier du Test"));
     await page.locator('[data-action="approve-case"]').click();
     await page.locator(".report-preview").waitFor();
     assert.match(await page.locator(".report-preview").textContent(),/Synthèse validée/);
@@ -186,6 +194,11 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     await page.locator('#case-form input[name="property-5"]').fill("Conseil");
     await page.locator('#case-form button[type="submit"]').click();
     await page.locator(".case-pending").waitFor();
+    if(await page.locator("[data-pending-route]").count()){
+      await page.locator("[data-pending-route]").selectOption("calculate");
+      await page.locator('[data-action="continue-case-branch"]').click();
+    }
+    await page.locator(".case-pending pre").waitFor();
     await page.locator('[data-action="reject-case"]').click();
     const afterRejection=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
     assert.equal(afterRejection.data.records.cases.length,2);
