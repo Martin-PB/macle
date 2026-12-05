@@ -23,7 +23,7 @@ async function main() {
   const model = JSON.parse(await readFile(modelPath, "utf8"));
   const input = JSON.parse(await readFile(inputPath, "utf8"));
   let approval = approveFlag ? true : rejectFlag ? false : undefined;
-  result = runMacleComposition(model, { input: { "case-store": { record: input } }, approval });
+  let result = runMacleComposition(model, { input: { "case-store": { record: input } }, approval });
 
   if (result.status === "waiting-for-human" && process.stdin.isTTY) {
     console.log("\n" + result.pending.draft + "\n");
