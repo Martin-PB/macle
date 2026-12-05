@@ -97,10 +97,10 @@ test("typed resources and opaque secret references are valid without embedding c
     config:{host:"db.example.test",database:"consulting",sslMode:"verify-full"},
     secretRefs:{username:"vault://consultant/db-user",password:"vault://consultant/db-password"}
   }];
-  model.realizations.find(item=>item.id==="local-case-store").config={resourceRef:"customer-db"};
+  model.realizations.find(item=>item.id===model.composition.nodes.find(node=>node.id==="case-store").realization).config={resourceRef:"customer-db"};
   assert.deepEqual(validateMacleDsl(model),[]);
   assert.ok(!JSON.stringify(model).includes("not-a-real-password"));
-  model.realizations.find(item=>item.id==="local-case-store").config.resourceRef="missing-resource";
+  model.realizations.find(item=>item.id===model.composition.nodes.find(node=>node.id==="case-store").realization).config.resourceRef="missing-resource";
   assert.ok(validateMacleDsl(model).some(error=>error.includes("unknown resource")));
 });
 
