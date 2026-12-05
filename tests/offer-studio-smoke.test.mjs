@@ -303,6 +303,8 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     assert.equal(afterRejection.data.records.cases.length,2);
     assert.equal(afterRejection.data.records.reports.length,1);
     assert.equal(afterRejection.data.records.cases[1].status,"refuse");
+    assert.equal(apiRequests.length,2);
+    assert.equal(apiRequests[1].headers.authorization,"Bearer session-only-token");
 
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;return true;});
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:10000}).catch(()=>{});
