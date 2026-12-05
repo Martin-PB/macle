@@ -256,3 +256,15 @@ test("condition evaluator rejects unsafe paths and unsupported operators", () =>
   check.transitions=[{to:"calculate",when:{path:"outputs.rules.result.complete",op:"exec",value:"anything"}}];
   assert.ok(validateMacleDsl(guarded).some(error=>error.includes("unsupported transition condition operator")));
 });
+
+test("static process planner does not pretend to evaluate guarded transitions", () => {
+  const guarded=structuredClone(model);
+  const check=guarded.practice.processes[0].steps.find(step=>step.id==="check");
+  delete check.next;
+  check.transitions=[{to:"calculate",when:{path:"outputs.rules.result.complete",op:"eq",value:true}}];
+  const unknown=planMacleProcess(guarded,"deliver-diagnostic");
+  assert.equal(unknown.status,"branch-required");
+  assert.equal(unknown.at,"check");
+  const assumed=planMacleProcess(guarded,"deliver-diagnostic",{route:{check:"calculate"}});
+  assert.equal(assumed.status,"planned");
+});
