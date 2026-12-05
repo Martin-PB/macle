@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { validateMacleDsl } from "../dsl/validate.mjs";
 import { planMacleProcess, runMacleComposition, runMacleProcess, topologicalOrder, registeredAdapterIds } from "../tools/macle-runtime.mjs";
 
 const model = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.macle.json", import.meta.url), "utf8"));
@@ -221,7 +222,10 @@ test("guarded transitions use a unique unconditional fallback and fail closed wi
   assert.equal(fallback.status,"waiting-for-human-step");
   assert.equal(fallback.state.currentStepId,"needs-information");
 
-  check.transitions=check.transitions.slice(0,1);
+  check.transitions=[
+    {to:"calculate",when:{path:"outputs.rules.result.complete",op:"eq",value:true}},
+    {to:"needs-information",when:{path:"outputs.rules.result.complete",op:"eq",value:"unknown"}}
+  ];
   const noMatch=runMacleProcess(guarded,{processId:"deliver-diagnostic",input:{ "case-store":{record:incompleteInput} }});
   assert.equal(noMatch.status,"no-transition-matched");
   assert.equal(noMatch.at,"check");
