@@ -40,6 +40,13 @@ The Studio exposes a model explorer, a live composition surface and a context-se
 
 Meeting capture remains a separate workstream. Existing Chrome and Android prototypes are retained as capabilities and data sources, not as the center of the product.
 
+### Consultant-offer DSL MVP (new proposal, 2026-12-05)
+
+- [DSL guide](../dsl/README.fr.md), [JSON Schema](../dsl/schema/offer-dsl-0.1.0.schema.json), [consultant diagnostic fixture](../dsl/examples/consultant-diagnostic.macle.json), and [semantic validator](../tools/validate-macle-dsl.mjs).
+- [MVP architecture brief](architecture/MVP-CONSULTANT-OFFER-DSL.md) and [competitive ecosystem study](studies/COMPOSITION-ECOSYSTEM-COMPETITORS-2026-12-05.md).
+- Initial scope: an individual consultant models an offer, domain, practice, capabilities, concrete realizations, ports, connections and work interfaces. Marketplace and multi-user collaboration are excluded.
+- Status: proposal and initial validation prototype; no general-purpose runtime or external provider integration is claimed.
+
 ## 4. Separate workstreams
 
 | Workstream | Purpose | Status |
