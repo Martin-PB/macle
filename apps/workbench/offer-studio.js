@@ -1,8 +1,24 @@
 import { validateMacleDsl } from "../../dsl/validate.mjs";
-import { planMacleProcess, runMacleProcess, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
+import { createAdapterRegistry, planMacleProcess, runMacleProcess, runMacleProcessAsync, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
+import { createHttpJsonAdapter } from "../../examples/adapters/http-json.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "macle-consultant-offer-model";
+const RUNTIME_POLICY_KEY = "macle-consultant-runtime-allowed-origins";
+const sessionSecrets = new Map();
+function allowedRuntimeOrigins() {
+  try { const value=JSON.parse(localStorage.getItem(RUNTIME_POLICY_KEY)||"[]");return Array.isArray(value)?value.filter(item=>typeof item==="string"):[]; }
+  catch { return []; }
+}
+function createStudioRuntimeRegistry() {
+  return createAdapterRegistry({"http.json":createHttpJsonAdapter({allowedOrigins:allowedRuntimeOrigins()})},{
+    resolveSecret:async reference=>{
+      if(!sessionSecrets.has(reference))throw new Error("Secret non configuré dans cette session : "+reference);
+      return sessionSecrets.get(reference);
+    }
+  });
+}
+window.addEventListener("pagehide",()=>sessionSecrets.clear());
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const slug = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "item";
 const sectionTitles = {offer:"Votre offre",domain:"Votre métier",practice:"Votre pratique",architecture:"Composition technique",experience:"Expérience de travail",cases:"Dossiers clients"};
