@@ -178,6 +178,8 @@ try{
   }));
   assert.equal(darkSurfaces.bodyFilter,"none","Le mode sombre ne doit pas inverser globalement les couleurs");
   assert.equal(darkSurfaces.crystalFilter,"none","Le cristal ne doit pas être inversé en mode sombre");
+  assert.notEqual(darkSurfaces.body,"rgb(255, 255, 255)","Le fond du Studio ne doit jamais rester blanc en mode sombre");
+  assert.notEqual(darkSurfaces.header,"rgb(255, 255, 255)","L’en-tête du Studio doit adopter la palette sombre");
   assert.notEqual(darkSurfaces.body,darkSurfaces.header,"Le fond général et l'en-tête doivent être distincts");
   assert.notEqual(darkSurfaces.canvas,darkSurfaces.card,"L'aperçu doit se détacher du fond du canevas");
   assert.ok(darkSurfaces.body.match(/[\d.]+/g).slice(0,3).every(value=>Number(value)>30),"Le mode sombre doit rester ardoise et ne pas devenir noir");
