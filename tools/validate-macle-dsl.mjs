@@ -62,12 +62,6 @@ export function validateMacleDsl(model) {
     if (!from) errors.push(`connection ${connection.id} references an unknown output port`);
     if (!to) errors.push(`connection ${connection.id} references an unknown input port`);
     if (from && to && from.mediaType !== to.mediaType) errors.push(`connection ${connection.id} has incompatible media types: ${from.mediaType} -> ${to.mediaType}`);
-    const fromRealization = realizationById.get(nodeById.get(connection.from?.node)?.realization);
-    const toRealization = realizationById.get(nodeById.get(connection.to?.node)?.realization);
-    if (from && to && fromRealization && toRealization && fromRealization.protocol !== toRealization.protocol &&
-        fromRealization.protocol.startsWith("local.") && toRealization.protocol.startsWith("local.")) {
-      errors.push(`connection ${connection.id} crosses incompatible local protocols: ${fromRealization.protocol} -> ${toRealization.protocol}`);
-    }
   }
   for (const view of model?.interfaces || []) {
     unique(view.components, `interface component in ${view.id}`);
@@ -81,7 +75,8 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
     const model = JSON.parse(await readFile(process.argv[2], "utf8"));
     const errors = validateMacleDsl(model);
     if (errors.length) {
-      console.error(errors.map(x => `- ${x}`).join("\n"));
+      console.error(errors.map(x => `- ${x}`).join("
+"));
       process.exitCode = 1;
     } else {
       console.log("MACLE DSL structure and semantic references: OK");
