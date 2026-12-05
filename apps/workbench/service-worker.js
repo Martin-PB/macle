@@ -1,4 +1,4 @@
-const CACHE="macle-workbench-0.4.7";
+const CACHE="macle-workbench-0.4.8";
 const SHELL=[
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const SHELL=[
   "./offer-studio.js",
   "../../dsl/validate.mjs",
   "../../tools/macle-runtime.mjs",
+  "../../examples/adapters/http-json.mjs",
   "../../dsl/examples/consultant-diagnostic.macle.json",
   "../../dsl/schema/offer-dsl-0.1.0.schema.json"
 ];
