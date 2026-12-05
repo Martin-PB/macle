@@ -218,7 +218,8 @@ const adapters = {
  * Build a host-trusted adapter registry. Extensions are executable host code;
  * they are never loaded from or evaluated out of a MACLE model.
  */
-export function createAdapterRegistry(extensions = {}) {
+export function createAdapterRegistry(extensions = {}, { resolveSecret } = {}) {
+  if (resolveSecret !== undefined && typeof resolveSecret !== "function") throw new Error("Secret resolver must be a host function");
   const registry = new Map(Object.entries(adapters));
   const entries = extensions instanceof Map ? [...extensions.entries()] : Object.entries(extensions);
   for (const [id, execute] of entries) {
@@ -231,9 +232,26 @@ export function createAdapterRegistry(extensions = {}) {
     get: id => registry.get(id),
     has: id => registry.has(id),
     ids: () => Object.freeze([...registry.keys()]),
+    resolveSecret,
     get size() { return registry.size; }
   });
 }
+
+function adapterResourceContext(model, realization, node, registry, context, { async = false } = {}) {
+  const resourceRef=realization.config?.resourceRef;
+  const resource=resourceRef?(model.resources||[]).find(item=>item.id===resourceRef):undefined;
+  if(resourceRef&&!resource)throw new Error("Resource is unavailable: "+resourceRef);
+  const resolveSecret=name=>{
+    const ref=resource?.secretRefs?.[name];
+    if(!ref)throw new Error("Secret reference is not declared on resource for key: "+name);
+    if(typeof registry.resolveSecret!=="function")throw new Error("No host secret resolver is configured");
+    const value=registry.resolveSecret(ref,{resource,secretName:name,adapterId:realization.adapter,realization,node});
+    if(!async&&value&&typeof value.then==="function")throw new Error("Async secret resolution requires the asynchronous runtime");
+    return value;
+  };
+  return {resource,context:{...context,resource,resolveSecret}};
+}
+
 const defaultAdapterRegistry = createAdapterRegistry();
 export function registeredAdapterIdsFor(registry = defaultAdapterRegistry) {
   return registry.ids();
@@ -288,7 +306,8 @@ export function runMacleComposition(model, { input = {}, approval, nodeIds, prio
     }
 
     try {
-      const result = adapter({ inputs, config: realization.config || {}, context, model, node, realization });
+      const resolved=adapterResourceContext(model,realization,node,adapterRegistry,context);
+      const result = adapter({ inputs, config: realization.config || {}, context:resolved.context, resource:resolved.resource, model, node, realization });
       if (result && typeof result.then === "function") return { status:"failed", error:{code:"ASYNC_ADAPTER_REQUIRES_ASYNC_RUNTIME",node:nodeId,adapter:realization.adapter}, outputs, trace, records:context.records };
       if (result.status === "waiting-for-human" || result.status === "rejected") {
         trace.push({ node: nodeId, realization: realization.id, adapter: realization.adapter, status: result.status });
@@ -351,7 +370,8 @@ export async function runMacleCompositionAsync(model, {
     signal?.addEventListener("abort",abortFromCaller,{once:true});
     let timer;
     try{
-      const execution=Promise.resolve(adapter({inputs,config:realization.config||{},context:{...context,signal:controller.signal},model,node,realization}));
+      const resolved=adapterResourceContext(model,realization,node,adapterRegistry,{...context,signal:controller.signal},{async:true});
+      const execution=Promise.resolve(adapter({inputs,config:realization.config||{},context:resolved.context,resource:resolved.resource,model,node,realization}));
       const result=timeoutMs>0?await Promise.race([execution,new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort("adapter-timeout");const error=new Error("Adapter timed out after "+timeoutMs+"ms");error.code="ADAPTER_TIMEOUT";reject(error);},timeoutMs);})]):await execution;
       if(result.status==="waiting-for-human"||result.status==="rejected"){
         trace.push({node:nodeId,realization:realization.id,adapter:realization.adapter,status:result.status});
