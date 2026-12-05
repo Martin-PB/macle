@@ -64,11 +64,11 @@ const adapters = {
       "Informations manquantes : {{missingFields}}",
       "",
       "Cette synthèse est un brouillon déterministe. Elle ne constitue ni une expertise autonome ni une décision."
-    ].join("\\n");
+    ].join("\n");
     const template = typeof config.template === "string" ? config.template : (config.templateId === "diagnostic-summary-v1" ? defaultTemplate : null);
     if (template === null) throw new Error("A local summary template must be declared in realization config");
     const values = { ...record, completeness: assessment.completeness ?? 0, missingFields: missing };
-    const draft = template.replace(/\\{\\{([a-zA-Z0-9_.-]+)\\}\\}/g, (_match,key) => {
+    const draft = template.replace(/\{\{([a-zA-Z0-9_.-]+)\}\}/g, (_match,key) => {
       const value = key.split(".").reduce((current,part) => current == null ? undefined : current[part], values);
       return value == null ? "Non renseigné" : Array.isArray(value) ? value.join(", ") : String(value);
     });
