@@ -248,8 +248,8 @@ function renderArchitecture() {
     const cap = model.capabilities.find(item => item.id === current?.capability);
     const alternatives = model.realizations.filter(item => item.capability === current?.capability);
     const selected = current?.id || "";
-    const available = current && registeredAdapterIds.includes(current.adapter);
-    return '<article class="node-card"><div class="node-card-head"><div><strong>' + esc(node.id) + '</strong><small>' + esc(cap?.label || "Capacité inconnue") + '</small></div><span class="status-tag ' + (available ? "validated" : "rejected") + '">' + (available ? "ADAPTATEUR LOCAL" : "NON CONNECTÉ") + '</span></div>' +
+    const available = current && (registeredAdapterIds.includes(current.adapter) || current.adapter === "http.json");
+    return '<article class="node-card"><div class="node-card-head"><div><strong>' + esc(node.id) + '</strong><small>' + esc(cap?.label || "Capacité inconnue") + '</small></div><span class="status-tag ' + (available ? "validated" : "rejected") + '">' + (available ? (current.adapter === "http.json" ? "ADAPTATEUR HTTP" : "ADAPTATEUR LOCAL") : "NON CONNECTÉ") + '</span></div>' +
       '<select data-node-realization="' + esc(node.id) + '">' + selectOptions(alternatives, selected) + '</select>' +
       '<div class="node-meta"><span>' + esc(current?.adapter || "adapter inconnu") + '</span><span>' + esc(current?.protocol || "protocole inconnu") + '</span><span>' + esc(current?.assurance?.status || "unknown") + '</span></div></article>';
   }).join("");
