@@ -31,7 +31,9 @@ jobs:
         run: node --check tools/validate-macle-dsl.mjs && node --check tests/macle-dsl.test.mjs
       - name: Run semantic DSL tests
         run: node --test tests/macle-dsl.test.mjs
-      - name: Validate consultant example
+      - name: Validate JSON Schema 2020-12 against the example
+        run: npx --yes ajv-cli@5 validate --spec=draft2020 -s dsl/schema/offer-dsl-0.1.0.schema.json -d dsl/examples/consultant-diagnostic.macle.json
+      - name: Validate consultant example semantically
         run: node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json
       - name: Validate fixture JSON
         run: node -e "for (const p of ['dsl/examples/consultant-diagnostic.macle.json','dsl/schema/offer-dsl-0.1.0.schema.json']) JSON.parse(require('fs').readFileSync(p,'utf8'))"
