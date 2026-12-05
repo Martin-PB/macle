@@ -48,7 +48,6 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
   page.on("requestfailed",request=>failedRequests.push(request.url()+" :: "+(request.failure()?.errorText||"failed")));
   page.on("response",response=>{if(response.status()>=400)badResponses.push(response.status()+" "+response.url());});
   try {
-    await page.addInitScript(()=>localStorage.removeItem("macle-studio-theme"));
     await page.goto("http://127.0.0.1:"+address.port+"/apps/workbench/offer-studio.html");
     const brand = await page.locator(".brand").evaluate(async element => {
       const crystal = element.querySelector(".brand-crystal");
