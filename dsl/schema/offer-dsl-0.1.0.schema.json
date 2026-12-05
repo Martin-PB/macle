@@ -196,6 +196,13 @@
         },
         "additionalProperties": true
       }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/resource"
+      },
+      "description": "Reusable non-secret connection/configuration resources; secretRefs contain opaque references only."
     }
   },
   "$defs": {
@@ -521,7 +528,12 @@
         },
         "config": {
           "type": "object",
-          "description": "Non-secret adapter configuration; credentials must be stored outside the DSL."
+          "description": "Non-secret adapter configuration; credentials must be stored outside the DSL.",
+          "properties": {
+            "resourceRef": {
+              "$ref": "#/$defs/id"
+            }
+          }
         }
       },
       "additionalProperties": true
@@ -608,6 +620,38 @@
             "boolean",
             "null"
           ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "config": {
+          "type": "object",
+          "description": "Non-secret resource configuration only."
+        },
+        "secretRefs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Opaque host-resolved secret references, never secret values."
         }
       },
       "additionalProperties": false
