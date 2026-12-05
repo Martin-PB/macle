@@ -172,7 +172,11 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     await page.locator('#case-form textarea[name="context"]').fill("Clarifier les responsabilités et les priorités.");
     await page.locator('#case-form input[name="property-5"]').fill("Services");
     await page.locator('#case-form button[type="submit"]').click();
-    await page.locator(".case-pending").waitFor();
+    await page.locator(".case-pending").waitFor({timeout:10000}).catch(async error=>{
+      const state=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
+      const inspector=await page.locator("#inspector").innerText().catch(()=>"");
+      throw new Error("Process did not pause. runtime="+inspector+" state="+JSON.stringify({pendingCase:state.data.pendingCase,pendingProcessState:state.data.pendingProcessState})+" cause="+error.message);
+    });
     if(await page.locator("[data-pending-route]").count()){
       await page.locator("[data-pending-route]").selectOption("calculate");
       await page.locator('[data-action="continue-case-branch"]').click();
