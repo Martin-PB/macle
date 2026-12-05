@@ -42,11 +42,18 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
   const address=server.address();
   const browser=await chromium.launch({headless:true});
   const page=await browser.newPage();
-  const pageErrors=[];
+  const pageErrors=[],consoleMessages=[],failedRequests=[],badResponses=[];
   page.on("pageerror",error=>pageErrors.push(error.message));
+  page.on("console",message=>{if(message.type()==="error")consoleMessages.push(message.text());});
+  page.on("requestfailed",request=>failedRequests.push(request.url()+" :: "+(request.failure()?.errorText||"failed")));
+  page.on("response",response=>{if(response.status()>=400)badResponses.push(response.status()+" "+response.url());});
   try {
     await page.goto("http://127.0.0.1:"+address.port+"/apps/workbench/offer-studio.html");
-    await page.locator("#offer-form").waitFor();
+    try { await page.locator("#offer-form").waitFor({timeout:12000}); }
+    catch(error) {
+      const body=await page.locator("body").innerText().catch(()=>"(body unavailable)");
+      throw new Error("Studio did not initialize. body="+body+" pageErrors="+JSON.stringify(pageErrors)+" console="+JSON.stringify(consoleMessages)+" failedRequests="+JSON.stringify(failedRequests)+" badResponses="+JSON.stringify(badResponses));
+    }
     assert.equal(await page.locator('input[name="title"]').inputValue(),"Diagnostic et plan d'action");
 
     await page.locator('input[name="title"]').fill("Diagnostic test consultant");
