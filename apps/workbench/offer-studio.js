@@ -692,6 +692,9 @@ $("#editor").addEventListener("click",event=>{
   else if (action === "save-view") { event.preventDefault(); submitView(button.closest("form")); }
   else if (action === "save-capability") { event.preventDefault(); submitCapability(button.closest("form")); }
   else if (action === "save-realization") { event.preventDefault(); submitRealization(button.closest("form")); }
+  else if (action === "save-resource") { event.preventDefault(); submitResource(button.closest("form")); }
+  else if (action === "add-resource") addResource();
+  else if (action === "remove-resource") removeResource(id);
   else if (action === "add-capability") addCapability();
   else if (action === "add-realization") addRealization();
   else if (action === "run-case") { event.preventDefault(); submitCase(button.closest("form")); }
@@ -750,6 +753,7 @@ $("#editor").addEventListener("change",event=>{
   if(target.matches("[data-select-view]")){selectedViewId=target.value;renderEditor();return;}
   if(target.matches("[data-select-capability]")){selectedCapabilityId=target.value;renderEditor();return;}
   if(target.matches("[data-select-realization]")){selectedRealizationId=target.value;renderEditor();return;}
+  if(target.matches("[data-select-resource]")){selectedResourceId=target.value;renderEditor();return;}
   if(target.matches("[data-select-case-entity]")){model.data.primaryEntityId=target.value;save();renderEditor();return;}
   if(target.matches("[data-property-type]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyType);if(p)p.type=target.value;save();renderEditor();return;}
   if(target.matches("[data-step-kind]")){const s=process().steps.find(x=>x.id===target.dataset.stepKind);if(s)s.kind=target.value;save();renderEditor();return;}
