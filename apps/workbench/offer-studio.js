@@ -87,7 +87,7 @@ function renderDomain() {
   return intro("02 · LANGAGE MÉTIER", "Les objets de votre activité", "Les objets sont le vocabulaire stable de votre métier. Ils ne dépendent ni de la base de données ni du moteur qui les manipule.") +
     '<div class="editor-toolbar"><label>Objet métier ' + entitySelect + '</label><button class="add-inline" type="button" data-action="add-entity">＋ Nouvel objet</button></div>' +
     (selected ? '<form id="entity-form" class="editor-card"><div class="editor-form-grid">' +
-      field("Nom affiché", "label", selected.label, {required:true}) +
+      field("Nom affiché", "label", selected.label, {required:true}).replace('<input name="label"', '<input data-entity-label name="label"') +
       field("Identifiant stable", "id", selected.id, {required:true}) +
       '</div><div class="editor-card-head" style="margin-top:20px"><h3>Propriétés</h3><button class="add-inline" type="button" data-action="add-property">＋ Propriété</button></div>' +
       '<div class="editor-list">' + (properties || '<div class="empty-note">Aucune propriété. Ajoutez les informations nécessaires pour décrire cet objet.</div>') + '</div>' +
@@ -346,6 +346,10 @@ function downloadReport(reportId) {
 $("#sections").addEventListener("click",event=>{
   const button = event.target.closest("[data-section]"); if (!button) return;
   section = button.dataset.section; runtimeMessage = ""; renderEditor();
+});
+$("#editor").addEventListener("input",event=>{
+  const target=event.target;
+  if(target.matches("[data-entity-label]")){const current=entity();if(current){current.label=target.value;save();}}
 });
 $("#editor").addEventListener("submit",event=>{
   event.preventDefault();
