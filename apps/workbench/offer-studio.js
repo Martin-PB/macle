@@ -356,6 +356,35 @@ function hasSecretKeys(value) {
   if(!value||typeof value!=="object")return false;
   return Object.entries(value).some(([key,child])=>/secret|token|password|credential|api.?key|private.?key/i.test(key)||hasSecretKeys(child));
 }
+
+function addResource() {
+  const index=model.resources.length+1;
+  let id="resource-"+index;
+  while(model.resources.some(item=>item.id===id))id="resource-"+(model.resources.length+2);
+  model.resources.push({id,type:"http.origin",label:"Nouvelle ressource",config:{},secretRefs:{}});
+  selectedResourceId=id;save();render();
+}
+function submitResource(form) {
+  const current=resource();if(!current)return;
+  try {
+    const data=new FormData(form),oldId=current.id,nextId=slug(data.get("id")||oldId);
+    if(model.resources.some(item=>item!==current&&item.id===nextId))throw new Error("Cet identifiant de ressource existe déjà.");
+    const config=JSON.parse(String(data.get("config")||"{}"));
+    const secretRefs=JSON.parse(String(data.get("secretRefs")||"{}"));
+    if(!config||typeof config!=="object"||Array.isArray(config))throw new Error("La configuration doit être un objet JSON.");
+    if(!secretRefs||typeof secretRefs!=="object"||Array.isArray(secretRefs))throw new Error("Les références de secrets doivent être un objet JSON.");
+    if(hasSecretKeys(config))throw new Error("Les valeurs secrètes doivent être remplacées par des références dans secretRefs.");
+    for(const [name,ref] of Object.entries(secretRefs))if(typeof ref!=="string"||!ref.trim())throw new Error("Chaque référence de secret doit être une chaîne non vide.");
+    current.id=nextId;current.type=String(data.get("type")||"").trim();current.label=String(data.get("label")||"").trim();current.config=config;current.secretRefs=secretRefs;
+    if(oldId!==nextId)for(const item of model.realizations)if(item.config?.resourceRef===oldId)item.config.resourceRef=nextId;
+    selectedResourceId=nextId;save();render();
+  } catch(error){alert("Ressource non enregistrée : "+error.message);}
+}
+function removeResource(id) {
+  model.resources=model.resources.filter(item=>item.id!==id);
+  for(const item of model.realizations)if(item.config?.resourceRef===id)delete item.config.resourceRef;
+  selectedResourceId=model.resources[0]?.id||"";save();render();
+}
 function addCapability() {
   const id="capability-"+(model.capabilities.length+1);
   const item={id,label:"Nouvelle capacité",category:"service",inputs:[{id:"input",mediaType:"application/json",flow:"single"}],outputs:[{id:"output",mediaType:"application/json",flow:"single"}]};
@@ -390,6 +419,9 @@ function submitRealization(form) {
     const config=JSON.parse(String(data.get("config")||"{}"));
     if(!config||typeof config!=="object"||Array.isArray(config))throw new Error("La configuration doit être un objet JSON.");
     if(hasSecretKeys(config))throw new Error("Les secrets doivent rester hors du DSL.");
+    const resourceRef=String(data.get("resourceRef")||"");
+    if(resourceRef&&!model.resources.some(item=>item.id===resourceRef))throw new Error("Choisissez une ressource existante.");
+    if(resourceRef)config.resourceRef=resourceRef;else delete config.resourceRef;
     current.id=nextId;current.label=String(data.get("label")||"").trim();current.capability=capId;
     current.adapter=String(data.get("adapter")||"");current.protocol=String(data.get("protocol")||"");
     current.effects=String(data.get("effects")||"").split("\n").map(value=>value.trim()).filter(Boolean);
