@@ -1,5 +1,5 @@
 import { validateMacleDsl } from "../../dsl/validate.mjs";
-import { runMacleComposition, registeredAdapterIds } from "../../tools/macle-runtime.mjs";
+import { runMacleComposition, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "macle-consultant-offer-model";
@@ -247,6 +247,7 @@ function submitConnection(form) {
   const data=new FormData(form),connection={id:"connection-"+(model.composition.connections.length+1),from:{node:String(data.get("fromNode")),port:String(data.get("fromPort"))},to:{node:String(data.get("toNode")),port:String(data.get("toPort"))}};
   model.composition.connections.push(connection);
   const errors=diagnostics();
+  try{topologicalOrder(model.composition.nodes,model.composition.connections);}catch(error){errors.push(error.message);}
   if(errors.length){model.composition.connections.pop();alert("Connexion refusée :\n"+errors.join("\n"));return;}
   save();render();
 }
