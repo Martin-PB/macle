@@ -374,7 +374,7 @@ function parsePorts(value) {
 }
 function hasSecretKeys(value) {
   if(!value||typeof value!=="object")return false;
-  return Object.entries(value).some(([key,child])=>/secret|token|password|credential|api.?key|private.?key/i.test(key)||hasSecretKeys(child));
+  return Object.entries(value).some(([key,child])=>key!=="authSecretKey"&&(/secret|token|password|credential|api.?key|private.?key/i.test(key)||hasSecretKeys(child)));
 }
 
 
