@@ -29,8 +29,17 @@ test("unknown ports are rejected", () => {
 
 test("incompatible media types are rejected", () => {
   const model = structuredClone(fixture);
-  model.capabilities.find(x => x.id === "completeness-rules").inputs[0].mediaType = "text/plain";
-  assert.ok(validateMacleDsl(model).some(x => x.includes("incompatible media types")));
+  model.realizations.find(x => x.id === "builtin-rules").contract.inputs[0].mediaType = "text/plain";
+  assert.ok(validateMacleDsl(model).some(x => x.includes("differs from capability")));
+});
+
+test("incompatible flow modes are rejected between connected ports", () => {
+  const model = structuredClone(fixture);
+  model.realizations.find(x => x.id === "builtin-rules").contract.inputs[0].flow = "stream";
+  assert.ok(validateMacleDsl(model).some(x => x.includes("differs from capability")));
+  model.realizations.find(x => x.id === "builtin-rules").contract.inputs[0].flow = "single";
+  model.realizations.find(x => x.id === "local-case-store").contract.outputs[0].flow = "event";
+  assert.ok(validateMacleDsl(model).some(x => x.includes("incompatible flow modes")));
 });
 
 test("duplicate connection identifiers are rejected", () => {
