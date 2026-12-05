@@ -55,7 +55,7 @@ test("local execution is deterministic for the same input", () => {
 });
 
 test("the runtime exposes only the small allowlisted adapter set", () => {
-  assert.deepEqual(registeredAdapterIds.sort(), [
+  assert.deepEqual([...registeredAdapterIds].sort(), [
     "compute.expression",
     "data.local",
     "document.local",
