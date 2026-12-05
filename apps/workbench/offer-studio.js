@@ -235,6 +235,65 @@ function render() {
   renderEditor();
 }
 
+function parsePorts(value) {
+  const lines=String(value||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const ports=lines.map((line,index)=>{
+    const parts=line.split("|").map(part=>part.trim());
+    if(parts.length!==3||!parts[0]||!parts[1]||!parts[2])throw new Error("Port invalide à la ligne "+(index+1)+". Format attendu : id | type MIME | flux.");
+    if(!["single","stream","event"].includes(parts[2]))throw new Error("Flux invalide pour le port "+parts[0]+".");
+    return {id:slug(parts[0]),mediaType:parts[1],flow:parts[2]};
+  });
+  if(new Set(ports.map(port=>port.id)).size!==ports.length)throw new Error("Les identifiants de ports doivent être uniques.");
+  return ports;
+}
+function hasSecretKeys(value) {
+  if(!value||typeof value!=="object")return false;
+  return Object.entries(value).some(([key,child])=>/secret|token|password|credential|api.?key|private.?key/i.test(key)||hasSecretKeys(child));
+}
+function addCapability() {
+  const id="capability-"+(model.capabilities.length+1);
+  const item={id,label:"Nouvelle capacité",category:"service",inputs:[{id:"input",mediaType:"application/json",flow:"single"}],outputs:[{id:"output",mediaType:"application/json",flow:"single"}]};
+  model.capabilities.push(item);selectedCapabilityId=id;save();render();
+}
+function addRealization() {
+  const cap=capability();if(!cap)return;
+  const id="realization-"+(model.realizations.length+1);
+  model.realizations.push({id,label:"Nouvelle réalisation",capability:cap.id,adapter:"data.local",protocol:"local.sync",effects:[],assurance:{status:"unknown",evidence:[]},contract:{inputs:structuredClone(cap.inputs||[]),outputs:structuredClone(cap.outputs||[])},config:{}});
+  selectedRealizationId=id;save();render();
+}
+function submitCapability(form) {
+  const current=capability();if(!current)return;
+  try {
+    const data=new FormData(form),oldId=current.id,nextId=slug(data.get("id")||oldId);
+    if(model.capabilities.some(item=>item!==current&&item.id===nextId))throw new Error("Cet identifiant de capacité existe déjà.");
+    const inputs=parsePorts(data.get("inputs")),outputs=parsePorts(data.get("outputs"));
+    current.id=nextId;current.label=String(data.get("label")||"").trim();current.category=String(data.get("category")||"service").trim();
+    current.inputs=inputs;current.outputs=outputs;
+    for(const item of model.realizations)if(item.capability===oldId){item.capability=nextId;item.contract={inputs:structuredClone(inputs),outputs:structuredClone(outputs)};}
+    for(const item of model.interfaces)for(const component of item.components||[])if(component.capability===oldId)component.capability=nextId;
+    selectedCapabilityId=nextId;save();render();
+  } catch(error){alert("Capacité non enregistrée : "+error.message);}
+}
+function submitRealization(form) {
+  const current=realization();if(!current)return;
+  try {
+    const data=new FormData(form),oldId=current.id,nextId=slug(data.get("id")||oldId),capId=String(data.get("capability")||"");
+    const cap=model.capabilities.find(item=>item.id===capId);
+    if(!cap)throw new Error("Choisissez une capacité existante.");
+    if(model.realizations.some(item=>item!==current&&item.id===nextId))throw new Error("Cet identifiant de réalisation existe déjà.");
+    const config=JSON.parse(String(data.get("config")||"{}"));
+    if(!config||typeof config!=="object"||Array.isArray(config))throw new Error("La configuration doit être un objet JSON.");
+    if(hasSecretKeys(config))throw new Error("Les secrets doivent rester hors du DSL.");
+    current.id=nextId;current.label=String(data.get("label")||"").trim();current.capability=capId;
+    current.adapter=String(data.get("adapter")||"");current.protocol=String(data.get("protocol")||"");
+    current.effects=String(data.get("effects")||"").split("\n").map(value=>value.trim()).filter(Boolean);
+    current.assurance={status:String(data.get("assurance")||"unknown"),evidence:current.assurance?.evidence||[]};
+    current.contract={inputs:structuredClone(cap.inputs||[]),outputs:structuredClone(cap.outputs||[])};
+    current.config=config;
+    for(const node of model.composition.nodes)if(node.realization===oldId)node.realization=nextId;
+    selectedRealizationId=nextId;save();render();
+  } catch(error){alert("Réalisation non enregistrée : "+error.message);}
+}
 function addEntity() {
   const id = "entity-" + (model.domain.entities.length + 1);
   model.domain.entities.push({id,label:"Nouvel objet",properties:[]});
@@ -390,6 +449,8 @@ $("#editor").addEventListener("submit",event=>{
   else if (event.target.id === "entity-form") submitEntity(event.target);
   else if (event.target.id === "process-form") submitProcess(event.target);
   else if (event.target.id === "view-form") submitView(event.target);
+  else if (event.target.id === "capability-form") submitCapability(event.target);
+  else if (event.target.id === "realization-form") submitRealization(event.target);
   else if (event.target.id === "case-form") submitCase(event.target);
   else if (event.target.id === "node-form") submitNode(event.target);
   else if (event.target.id === "connection-form") submitConnection(event.target);
@@ -401,6 +462,10 @@ $("#editor").addEventListener("click",event=>{
   else if (action === "save-entity") { event.preventDefault(); submitEntity(button.closest("form")); }
   else if (action === "save-process") { event.preventDefault(); submitProcess(button.closest("form")); }
   else if (action === "save-view") { event.preventDefault(); submitView(button.closest("form")); }
+  else if (action === "save-capability") { event.preventDefault(); submitCapability(button.closest("form")); }
+  else if (action === "save-realization") { event.preventDefault(); submitRealization(button.closest("form")); }
+  else if (action === "add-capability") addCapability();
+  else if (action === "add-realization") addRealization();
   else if (action === "run-case") { event.preventDefault(); submitCase(button.closest("form")); }
   else if (action === "add-node") { event.preventDefault(); submitNode(button.closest("form")); }
   else if (action === "add-connection") { event.preventDefault(); submitConnection(button.closest("form")); }
@@ -432,6 +497,8 @@ $("#editor").addEventListener("change",event=>{
   if(target.matches("[data-to-node]")){refreshConnectionPorts("to");return;}
   if(target.matches("[data-select-process]")){selectedProcessId=target.value;renderEditor();return;}
   if(target.matches("[data-select-view]")){selectedViewId=target.value;renderEditor();return;}
+  if(target.matches("[data-select-capability]")){selectedCapabilityId=target.value;renderEditor();return;}
+  if(target.matches("[data-select-realization]")){selectedRealizationId=target.value;renderEditor();return;}
   if(target.matches("[data-property-type]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyType);if(p)p.type=target.value;save();renderEditor();return;}
   if(target.matches("[data-step-kind]")){const s=process().steps.find(x=>x.id===target.dataset.stepKind);if(s)s.kind=target.value;save();renderEditor();return;}
   if(target.matches("[data-node-realization]")){const n=model.composition.nodes.find(x=>x.id===target.dataset.nodeRealization);if(n)n.realization=target.value;save();renderEditor();return;}
@@ -453,7 +520,7 @@ $("#reset-button").addEventListener("click",async()=>{
   if(!confirm("Recharger l'exemple initial ? Les données locales de cette offre seront remplacées."))return;
   const response=await fetch("../../dsl/examples/consultant-diagnostic.macle.json");
   if(!response.ok){alert("Exemple indisponible.");return;}
-  model=await response.json();ensureData();selectedEntityId=model.domain.entities[0]?.id||"";selectedProcessId=model.practice.processes[0]?.id||"";selectedViewId=model.interfaces[0]?.id||"";selectedReportId="";runtimeMessage="Exemple initial rechargé.";
+  model=await response.json();ensureData();selectedEntityId=model.domain.entities[0]?.id||"";selectedProcessId=model.practice.processes[0]?.id||"";selectedViewId=model.interfaces[0]?.id||"";selectedCapabilityId=model.capabilities[0]?.id||"";selectedRealizationId=model.realizations[0]?.id||"";selectedReportId="";runtimeMessage="Exemple initial rechargé.";
   save();render();
 });
 const THEME_STORAGE_KEY="macle-studio-theme";
@@ -496,6 +563,8 @@ async function loadModel() {
     selectedEntityId=model.domain.entities[0]?.id||"";
     selectedProcessId=model.practice.processes[0]?.id||"";
     selectedViewId=model.interfaces[0]?.id||"";
+    selectedCapabilityId=model.capabilities[0]?.id||"";
+    selectedRealizationId=model.realizations[0]?.id||"";
     render();
     $("#save-status").textContent=localStorage.getItem(STORAGE_KEY)?"● Offre restaurée":"Exemple chargé";
   } catch(error) {
