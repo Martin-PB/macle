@@ -40,14 +40,13 @@ The Studio exposes a model explorer, a live composition surface and a context-se
 
 Meeting capture remains a separate workstream. Existing Chrome and Android prototypes are retained as capabilities and data sources, not as the center of the product.
 
-### Consultant-offer DSL MVP (new proposal, 2026-12-05)
+### Consultant-offer DSL MVP (implementation, 2026-12-05)
 
 - [DSL guide](../dsl/README.fr.md), [JSON Schema](../dsl/schema/offer-dsl-0.1.0.schema.json), [consultant diagnostic fixture](../dsl/examples/consultant-diagnostic.macle.json), and [semantic validator](../tools/validate-macle-dsl.mjs).
 - [MVP architecture brief](architecture/MVP-CONSULTANT-OFFER-DSL.md) and [competitive ecosystem study](studies/COMPOSITION-ECOSYSTEM-COMPETITORS-2026-12-05.md).
 - Initial scope: an individual consultant models an offer, domain, practice, capabilities, concrete realizations, ports, connections and work interfaces. Marketplace and multi-user collaboration are excluded.
 - Status: first consultant MVP slice delivered. The Studio supports authoring capabilities and realizations, deriving realization contracts from capability ports, adding composition nodes/connections, generating dossier forms from domain properties, configuring non-secret adapter settings and summary templates, and explicit human approval/rejection. It persists dossiers and reports in browser localStorage and runs offline after first installation. The runner's internal store remains in-memory per execution; SQL/AI providers remain unconnected and fail closed.
 - [Consultant Studio](../apps/workbench/offer-studio.html), [Chromium browser smoke test](../tests/offer-studio-smoke.test.mjs), [local composition runtime](../tools/macle-runtime.mjs), [CLI runner](../tools/run-macle-composition.mjs), [runtime tests](../tests/macle-runtime.test.mjs), and [sample intake data](../dsl/examples/consultant-diagnostic.input.json).
-- [DSL-native consultant Studio](../apps/workbench/offer-studio.html): offer, domain, practice, architecture, work views and case execution; browser-local persistence and explicit human approval.
 
 ## 4. Separate workstreams
 
