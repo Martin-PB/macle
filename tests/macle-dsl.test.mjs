@@ -9,6 +9,11 @@ test("consultant offer fixture is structurally and semantically coherent", () =>
   assert.deepEqual(validateMacleDsl(fixture), []);
 });
 
+test("an alternative realization can remain catalogued but unselected", () => {
+  assert.ok(fixture.realizations.some(x => x.id === "remote-ai-summary"));
+  assert.ok(!fixture.composition.nodes.some(x => x.realization === "remote-ai-summary"));
+});
+
 test("unknown realization capability is rejected", () => {
   const model = structuredClone(fixture);
   model.realizations[0].capability = "missing";
