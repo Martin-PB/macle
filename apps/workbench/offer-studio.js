@@ -288,6 +288,7 @@ function submitView(form) {
   save(); render();
 }
 function submitCase(form) {
+  if(model.data.pendingCase){runtimeMessage="Une validation humaine est déjà en attente. Terminez-la avant de créer un autre dossier.";render();return;}
   const data = new FormData(form);
   const record = {
     id:"case-" + Date.now(),
