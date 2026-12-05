@@ -133,7 +133,7 @@ function transitionValueType(value) {
 }
 function parseTransitionValue(value,type) {
   if(type==="boolean")return value==="true";
-  if(type==="number")return Number(value);
+  if(type==="number")return String(value).trim()===""?null:Number(value);
   if(type==="null")return null;
   return String(value);
 }
