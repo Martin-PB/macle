@@ -92,14 +92,14 @@
   .editor-row{grid-template-columns:1fr}
 }
 @media(max-width:560px){
-  .offer-studio .studio-topbar{padding:0 10px;gap:8px}
-  .offer-studio .top-actions .quiet-button[href],.offer-studio #reset-button{display:none}
-  .offer-studio .brand{grid-template-columns:35px 88px;grid-template-rows:1fr 10px;width:130px}
-  .offer-studio .brand-crystal{width:35px;height:53px}
-  .offer-studio .brand-wordmark{width:88px;height:43px}
-  .offer-studio .top-actions{gap:4px}
-  .offer-studio .top-actions #save-status{display:none}
-  .offer-studio .top-actions .quiet-button,.offer-studio .top-actions .primary-button{padding:8px;font-size:9px}
+  .studio-topbar{padding:0 10px;gap:8px}
+  .studio-topbar .top-actions .quiet-button[href],.studio-topbar .top-actions #reset-button{display:none}
+  .studio-topbar .brand{grid-template-columns:35px 88px;grid-template-rows:1fr 10px;width:130px}
+  .studio-topbar .brand-crystal{width:35px;height:53px}
+  .studio-topbar .brand-wordmark{width:88px;height:43px}
+  .studio-topbar .top-actions{gap:4px}
+  .studio-topbar .top-actions #save-status{display:none}
+  .studio-topbar .top-actions .quiet-button,.studio-topbar .top-actions .primary-button{padding:8px;font-size:9px}
   .offer-studio .offer-sections{grid-template-columns:repeat(2,minmax(0,1fr))}
   .offer-studio .canvas-toolbar{padding:14px}
   .offer-studio .canvas{padding:0 12px 20px}
