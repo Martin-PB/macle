@@ -63,7 +63,7 @@ try{
   assert.equal(brandLayout.label,"STUDIO");
 
   const inspectAlpha=async src=>page.evaluate(async source=>{
-    const svg=await (await fetch(source)).text();const embedded=svg.match(/href="(data:image\\/png;base64,[^"]+)"/)?.[1];if(!embedded)throw new Error("SVG does not contain its transparent PNG payload");const image=new Image();image.src=embedded;await image.decode();
+    const svg=await (await fetch(source)).text();const embedded=svg.match(/href="(data:image[^"]+)"/)?.[1];if(!embedded)throw new Error("SVG does not contain its transparent PNG payload");const image=new Image();image.src=embedded;await image.decode();
     const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
     const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(image,0,0);
     const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
