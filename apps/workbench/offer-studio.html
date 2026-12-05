@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="MACLE — concevoir et délivrer une offre professionnelle avec un DSL et des composants composables.">
+  <link rel="icon" type="image/png" href="./assets/brand/macle-icon-transparent.png?v=0.3.9">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("macle-studio-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = savedTheme === "dark" || (!savedTheme && prefersDark) ? "dark" : "light";
+    } catch {
+      document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+  </script>
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./offer-studio.css">
+  <title>MACLE — Offre consultant</title>
+</head>
+<body>
+  <header class="studio-topbar">
+    <a class="brand" href="./offer-studio.html" aria-label="MACLE Offre"><img class="brand-crystal" src="./assets/brand/macle-crystal-transparent.png?v=0.3.9" alt="Cristal MACLE"><img class="brand-wordmark" src="./assets/brand/macle-wordmark-transparent.png?v=0.3.9" alt="MACLE"><span class="brand-context">STUDIO</span></a>
+    <div class="workspace-title"><span class="status-dot"></span><span id="workspace-name">Chargement de l'offre…</span><small>CONCEPTION D'OFFRE</small></div>
+    <div class="top-actions">
+      <span id="save-status" role="status">Chargement</span>
+      <a class="quiet-button" href="./studio.html">Workbench classique</a>
+      <button class="quiet-button" id="reset-button" type="button">Exemple</button>
+      <button class="quiet-button" id="import-button" type="button">Importer</button>
+      <button class="primary-button" id="export-button" type="button">Exporter JSON ↗</button>
+      <button class="quiet-button theme-toggle" id="theme-toggle" type="button" aria-label="Mode sombre" aria-pressed="false" title="Activer le mode sombre">☾</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+  <main class="studio offer-studio">
+    <aside class="left-panel" aria-label="Navigation de l'offre">
+      <div class="panel-kicker">VOTRE ACTIVITÉ</div>
+      <div class="model-name"><span class="model-icon">◇</span><div><b id="model-title">Nouvelle offre</b><small>DSL MACLE · local</small></div></div>
+      <nav id="sections" class="offer-sections" aria-label="Étapes de conception">
+        <button class="offer-section active" data-section="offer"><span>01</span> Offre</button>
+        <button class="offer-section" data-section="domain"><span>02</span> Métier</button>
+        <button class="offer-section" data-section="practice"><span>03</span> Pratique</button>
+        <button class="offer-section" data-section="architecture"><span>04</span> Architecture</button>
+        <button class="offer-section" data-section="experience"><span>05</span> Expérience</button>
+        <button class="offer-section" data-section="cases"><span>06</span> Dossiers</button>
+      </nav>
+      <div class="tree-note" id="section-note">Décrivez la valeur que vous apportez avant de choisir les outils qui vous aideront à la délivrer.</div>
+      <div class="left-footer"><span class="avatar">M</span><span><b>Conception locale</b><small>Vos données restent dans ce navigateur</small></span><span class="lock">⌑</span></div>
+    </aside>
+    <section class="canvas-panel" aria-label="Éditeur de l'offre">
+      <div class="canvas-toolbar">
+        <div><div class="panel-kicker">OFFRE PROFESSIONNELLE · MODÈLE VIVANT</div><div class="canvas-heading"><h1 id="canvas-title">Votre offre</h1><span class="preview-badge">DSL 0.1.0</span></div></div>
+        <div class="canvas-actions"><span id="editor-state" class="editor-state">Édition locale</span></div>
+      </div>
+      <div id="editor" class="canvas"><div class="loading-card">Préparation de votre espace…</div></div>
+      <div class="canvas-foot"><span>◉ Modèle canonique MACLE</span><span>Enregistrement local automatique</span></div>
+    </section>
+    <aside class="inspector-panel" aria-label="Inspecteur et validation">
+      <div class="inspector-head"><div><div class="panel-kicker">CONTRÔLE DU MODÈLE</div><h2>Inspecteur</h2></div><span class="inspector-icon">☷</span></div>
+      <div id="inspector" class="inspector"></div>
+      <div id="validation" class="validation" aria-live="polite"></div>
+      <div class="runtime-card"><b>Exécution locale</b><span>6 adaptateurs autorisés</span><small>SQL et IA sont des alternatives non connectées. Toute validation humaine reste explicite.</small></div>
+    </aside>
+  </main>
+  <script type="module" src="./offer-studio.js"></script>
+</body>
+</html>
