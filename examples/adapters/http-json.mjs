@@ -61,7 +61,7 @@ export function createHttpJsonAdapter({ allowedOrigins = [], fetchImpl = globalT
       headers.authorization = "Bearer " + token;
     }
 
-    const response = await fetchImpl(url, { method, headers, body, redirect: "error", signal: context.signal });
+    const response = await fetchImpl(url, { method, headers, body, redirect: "error", credentials: "omit", cache: "no-store", signal: context.signal });
     if (!response.ok) throw new Error("HTTP service returned status " + response.status);
     const text = await response.text();
     if (jsonSize(text) > MAX_BODY_BYTES) throw new Error("HTTP response body exceeds 1 MiB");
