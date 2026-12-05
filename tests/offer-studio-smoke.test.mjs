@@ -66,6 +66,11 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     await page.locator('#node-form select[name="realization"]').selectOption("builtin-rules");
     await page.locator('#node-form button[type="submit"]').click();
     assert.equal(await page.locator(".node-card").count(),beforeNodes+1);
+    await page.locator('#connection-form select[name="fromNode"]').selectOption("case-store");
+    await page.locator('#connection-form select[name="fromPort"]').selectOption("stored");
+    await page.locator('#connection-form select[name="toNode"]').selectOption("manual-component");
+    await page.locator('#connection-form select[name="toPort"]').selectOption("case");
+    await page.locator('#connection-form button[type="submit"]').click();
 
     await page.locator('[data-section="cases"]').click();
     await page.locator("#case-form").waitFor();
@@ -94,7 +99,7 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     assert.equal(afterRejection.data.records.cases[1].status,"refusé");
 
     await page.evaluate(()=>navigator.serviceWorker.ready);
-    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{timeout:10000}).catch(()=>{});
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:10000}).catch(()=>{});
     await page.reload();
     await page.locator("#offer-form").waitFor();
     await page.context().setOffline(true);
