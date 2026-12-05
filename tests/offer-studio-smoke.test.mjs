@@ -56,8 +56,8 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
         const response = await fetch(source);
         if (!response.ok) throw new Error("Brand SVG unavailable: " + source);
         const svg = await response.text();
-        const payload = svg.match(/href="(data:image\\/png;base64,[^"]+)"/)?.[1];
-        if (!payload) throw new Error("Transparent PNG payload missing from " + source);
+        const payload = svg.split('href="')[1]?.split('"')[0];
+        if (!payload?.startsWith("data:image/png;base64,")) throw new Error("Transparent PNG payload missing from " + source);
         const image = new Image();
         image.src = payload;
         await image.decode();
@@ -83,12 +83,12 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
         wordmarkAlpha: await alphaSummary(wordmark.getAttribute("src"))
       };
     });
-    assert.match(brand.crystalSrc, /macle-crystal-transparent\\.svg\\?v=0\\.3\\.10/);
-    assert.match(brand.wordmarkSrc, /macle-wordmark-transparent\\.svg\\?v=0\\.3\\.10/);
+    assert.ok(brand.crystalSrc.includes("macle-crystal-transparent.svg?v=0.3.10"));
+    assert.ok(brand.wordmarkSrc.includes("macle-wordmark-transparent.svg?v=0.3.10"));
     assert.ok(brand.crystalLoaded && brand.wordmarkLoaded, "Crystal and wordmark SVGs must load: " + JSON.stringify(brand));
     assert.ok(brand.crystalAlpha.transparent > 1000, "Crystal background must be transparent: " + JSON.stringify(brand.crystalAlpha));
     assert.ok(brand.wordmarkAlpha.transparent > 1000, "Wordmark background must be transparent: " + JSON.stringify(brand.wordmarkAlpha));
-    assert.match(await page.locator('link[rel="icon"]').getAttribute("href"), /macle-icon-transparent\\.svg/);
+    assert.ok((await page.locator('link[rel="icon"]').getAttribute("href")).includes("macle-icon-transparent.svg"));
     try { await page.locator("#offer-form").waitFor({timeout:12000}); }
     catch(error) {
       const body=await page.locator("body").innerText().catch(()=>"(body unavailable)");
