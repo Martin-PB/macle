@@ -448,15 +448,15 @@ function approveCase() {
   try{result=runMacleComposition(model,{input:compositionInput(record),approval:true});}
   catch(error){runtimeMessage="Échec de l'exécution : "+error.message;render();return;}
   if(result.status!=="completed"){runtimeMessage="Échec de l'exécution : "+(result.error?.code||result.status);render();return;}
-  const statusProperty=primaryEntity()?.properties.find(property=>property.id==="status");
-  const validStatus=(statusProperty?.values||[]).includes("valide")?"valide":(statusProperty?.values||[]).includes("validé")?"validé":"validé";
-  record.status=validStatus;if(statusProperty)record[statusProperty.id]=validStatus;
-  model.data.records.cases.push(record);
   const reportNode=model.composition.nodes.find(node=>model.realizations.find(realization=>realization.id===node.realization)?.adapter==="document.local");
   const reportRealization=model.realizations.find(realization=>realization.id===reportNode?.realization);
   const reportPort=reportRealization?.contract?.outputs?.[0]?.id||"report";
   const report={id:"report-"+record.id,caseId:record.id,content:result.outputs[reportNode?.id]?.[reportPort]||result.outputs.report?.report||"",createdAt:new Date().toISOString()};
   if(!report.content){runtimeMessage="Le rapport n’a pas été trouvé dans les sorties de la composition.";render();return;}
+  const statusProperty=primaryEntity()?.properties.find(property=>property.id==="status");
+  const validStatus=(statusProperty?.values||[]).includes("valide")?"valide":(statusProperty?.values||[]).includes("validé")?"validé":"validé";
+  record.status=validStatus;if(statusProperty)record[statusProperty.id]=validStatus;
+  model.data.records.cases.push(record);
   model.data.records.reports.push(report);
   model.data.pendingCase=null;model.data.pendingDraft=null;selectedReportId=report.id;
   runtimeMessage="Rapport produit après votre approbation explicite.";
