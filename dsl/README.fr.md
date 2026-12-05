@@ -1,0 +1,35 @@
+# DSL MACLE — guide initial
+
+Le DSL MACLE décrit une offre professionnelle et le système qui permet de la délivrer. Dans le MVP, sa représentation canonique est un document JSON versionné. Ce JSON est l'AST sérialisé du DSL, pas une obligation de saisir le modèle à la main.
+
+## Sections
+
+- `offer` : public, promesse, livrables, limites.
+- `domain` : entités et propriétés métier.
+- `practice` : processus, étapes et responsabilités.
+- `capabilities` : fonctions abstraites nécessaires.
+- `realizations` : composants concrets capables de réaliser une fonction.
+- `composition` : instances retenues, ports et connexions.
+- `interfaces` : vues métier et composants de présentation.
+
+## Vocabulaire essentiel
+
+- Capability : ce qui doit être possible, indépendamment de la technologie.
+- Realization : un moyen concret de le faire.
+- Composition node : une instance d'une réalisation dans une composition.
+- Port : frontière d'entrée ou de sortie d'un composant.
+- Connection : liaison explicite entre deux ports.
+- Adapter : implémentation installée qui sait invoquer une réalisation.
+- Contract : déclaration des entrées, sorties, protocole, effets et limites.
+
+Plusieurs réalisations peuvent satisfaire une capacité ; seule une instance présente dans `composition.nodes` est effectivement sélectionnée.
+
+## Vérification
+
+`node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json`
+
+Le validateur initial contrôle les identifiants, références, capacités, réalisations, ports et connexions. Il ne prouve ni l'équivalence sémantique des services ni leur disponibilité. Les verdicts non établis restent inconnus.
+
+## Sécurité
+
+Le DSL ne contient ni secrets ni code arbitraire. Les références de secrets sont des identifiants opaques. Les adaptateurs doivent être installés et autorisés séparément.
