@@ -185,23 +185,41 @@ function renderExperience() {
     (selected ? '<form id="view-form" class="editor-card"><div class="editor-form-grid">' + field("Nom de la vue","label",selected.label,{full:true,required:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Composants de la vue</h3><button class="add-inline" type="button" data-action="add-component">＋ Composant</button></div><div class="editor-list">' + (components || '<div class="empty-note">Cette vue ne contient pas encore de composant.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-view">Enregistrer la vue</button></div></form>' : '<div class="empty-note">Créez une vue pour commencer.</div>');
 }
 
+function renderCaseField(property) {
+  if(property.generated||property.id==="id")return "";
+  const label=esc(property.label||property.id),name=esc(property.id),required=property.required?" required":"";
+  const values=property.values||property.enum||[];
+  if(property.type==="enum"&&values.length){
+    const defaultValue=property.default??values[0];
+    return '<label class="editor-field">'+label+'<select name="'+name+'"'+required+'>'+values.map(value=>'<option value="'+esc(value)+'" '+(String(value)===String(defaultValue)?"selected":"")+'>'+esc(value)+'</option>').join("")+'</select></label>';
+  }
+  if(property.type==="boolean")return '<label class="editor-field">'+label+'<span><input type="checkbox" name="'+name+'" '+(property.default?"checked":"")+'></span></label>';
+  if(property.type==="text")return '<label class="editor-field full">'+label+'<textarea name="'+name+'"'+required+'></textarea></label>';
+  const type=({number:"number",date:"date",datetime:"datetime-local",email:"email",url:"url"})[property.type]||"text";
+  return '<label class="editor-field">'+label+'<input type="'+type+'" name="'+name+'" '+(property.default!==undefined?'value="'+esc(property.default)+'"':"")+required+'></label>';
+}
 function renderCases() {
   const pending = model.data.pendingCase;
   const cases = model.data.records.cases || [];
   const reports = model.data.records.reports || [];
+  const primary=primaryEntity();
+  const entitySelector='<label class="editor-field">Objet métier principal<select data-select-case-entity>'+selectOptions(model.domain.entities,primary?.id)+'</select></label>';
+  const formFields=(primary?.properties||[]).map(renderCaseField).join("");
+  const nameProperty=primary?.properties.find(property=>property.id==="client-name")||primary?.properties.find(property=>!property.generated&&property.type!=="boolean")||{id:"id"};
+  const statusProperty=primary?.properties.find(property=>property.id==="status");
   const pendingPanel = pending ? '<div class="case-pending"><h3>Validation du consultant requise</h3><p class="editor-help">Relisez le brouillon avant de décider. Le rapport ne sera produit qu’après votre approbation explicite.</p><pre>' + esc(model.data.pendingDraft || "") + '</pre><div class="case-pending-actions"><button class="danger-button" type="button" data-action="reject-case">Refuser</button><button class="primary-button" type="button" data-action="approve-case">Valider et produire le rapport</button></div></div>' : "";
-  const history = cases.length ? '<table class="case-history"><thead><tr><th>Organisation</th><th>Statut</th><th>Rapport</th></tr></thead><tbody>' + cases.slice().reverse().map(record => {
+  const history = cases.length ? '<table class="case-history"><thead><tr><th>' + esc(nameProperty.label||"Dossier") + '</th><th>Statut</th><th>Rapport</th></tr></thead><tbody>' + cases.slice().reverse().map(record => {
     const report = reports.find(item => item.caseId === record.id);
-    const statusClass = record.status === "validé" ? "validated" : record.status === "refusé" ? "rejected" : "";
-    return '<tr><td>' + esc(record["client-name"]) + '</td><td><span class="status-tag ' + statusClass + '">' + esc(record.status) + '</span></td><td>' + (report ? '<button type="button" data-action="open-report" data-id="' + esc(report.id) + '">Consulter</button>' : "—") + '</td></tr>';
+    const status=record[statusProperty?.id||"status"]||record.status||"—";
+    const statusClass = ["validé","valide","livre","approved"].includes(status) ? "validated" : ["refusé","refuse","rejected"].includes(status) ? "rejected" : "";
+    return '<tr><td>' + esc(record[nameProperty.id]||record.id) + '</td><td><span class="status-tag ' + statusClass + '">' + esc(status) + '</span></td><td>' + (report ? '<button type="button" data-action="open-report" data-id="' + esc(report.id) + '">Consulter</button>' : "—") + '</td></tr>';
   }).join("") + '</tbody></table>' : '<div class="empty-note">Aucun dossier pour le moment. Créez un premier cas pour tester votre offre.</div>';
   const report = reports.find(item => item.id === selectedReportId);
-  return intro("06 · DÉLIVRER VOTRE OFFRE", "Travailler sur un dossier", "Le scénario local enchaîne stockage de session, règles, calcul, synthèse, validation humaine et rapport. Les données saisies sont conservées dans ce navigateur.") +
+  return intro("06 · DÉLIVRER VOTRE OFFRE", "Travailler sur un dossier", "Le formulaire est généré à partir de l’objet métier choisi. Le scénario local exécute la composition et attend votre validation avant de produire le rapport.") +
     pendingPanel +
-    '<form id="case-form" class="editor-card case-form"><h3>Nouveau dossier</h3>' +
-    field("Organisation cliente","client-name","",{required:true}) +
-    field("Contexte et demande","context","",{full:true,multiline:true,required:true}) +
-    '<div class="editor-actions"><button class="primary-button" type="submit" data-action="run-case" ' + (pending ? "disabled" : "") + '>Lancer le diagnostic</button></div></form>' +
+    '<form id="case-form" class="editor-card case-form"><h3>Nouveau dossier</h3>'+entitySelector+
+    '<div class="editor-form-grid">'+(formFields||'<div class="empty-note">Ajoutez des propriétés à cet objet métier avant de créer un dossier.</div>')+'</div>'+
+    '<div class="editor-actions"><button class="primary-button" type="submit" data-action="run-case" '+(pending?"disabled":"") +'>Lancer le diagnostic</button></div></form>' +
     '<div class="editor-card"><h3>Historique des dossiers</h3>' + history + '</div>' +
     (report ? '<div class="editor-card"><div class="editor-card-head"><h3>Rapport produit</h3><button type="button" class="quiet-button" data-action="close-report">Fermer</button></div><pre class="report-preview">' + esc(report.content) + '</pre><div class="editor-actions"><button type="button" class="add-inline" data-action="download-report" data-id="' + esc(report.id) + '">Exporter le rapport</button></div></div>' : "");
 }
@@ -380,47 +398,75 @@ function submitView(form) {
   current.label = String(data.get("label") || "").trim();
   save(); render();
 }
+function compositionInput(record) {
+  const node=model.composition.nodes.find(item=>model.realizations.find(realization=>realization.id===item.realization)?.adapter==="data.local");
+  if(!node)throw new Error("Aucun composant de stockage local n’est branché dans la composition.");
+  const selected=model.realizations.find(item=>item.id===node.realization);
+  const inputPort=selected?.contract?.inputs?.[0]?.id;
+  if(!inputPort)throw new Error("Le composant de stockage ne déclare aucun port d’entrée.");
+  return {[node.id]:{[inputPort]:record}};
+}
+function collectCaseRecord(form) {
+  const entity=primaryEntity();
+  if(!entity)throw new Error("Aucun objet métier principal n’est défini.");
+  const data=new FormData(form),record={id:"case-"+Date.now()};
+  for(const property of entity.properties||[]){
+    if(property.generated||property.id==="id")continue;
+    const raw=data.get(property.id);
+    if(property.type==="boolean"){record[property.id]=raw==="on";continue;}
+    if(raw===null||String(raw).trim()===""){
+      if(property.default!==undefined)record[property.id]=property.default;
+      else if(property.type==="enum"&&(property.values||[]).length)record[property.id]=property.values[0];
+      continue;
+    }
+    record[property.id]=property.type==="number"?Number(raw):String(raw).trim();
+  }
+  const statusProperty=entity.properties.find(property=>property.id==="status");
+  if(statusProperty&&!record.status)record.status=record[statusProperty.id]||statusProperty.default||(statusProperty.values||[])[0]||"nouveau";
+  return record;
+}
 function submitCase(form) {
   if(model.data.pendingCase){runtimeMessage="Une validation humaine est déjà en attente. Terminez-la avant de créer un autre dossier.";render();return;}
-  const data = new FormData(form);
-  const record = {
-    id:"case-" + Date.now(),
-    "client-name":String(data.get("client-name") || "").trim(),
-    context:String(data.get("context") || "").trim(),
-    status:"nouveau"
-  };
-  const result = runMacleComposition(model,{input:{"case-store":{record}}});
-  if (result.status !== "waiting-for-human") {
-    runtimeMessage = result.error ? "Exécution impossible : " + result.error.code + " — " + (result.error.adapter || result.error.message || "") : "Le scénario n'a pas atteint l'étape de validation humaine.";
-    render();
-    return;
-  }
-  model.data.pendingCase = record;
-  model.data.pendingDraft = result.pending.draft;
-  runtimeMessage = "Brouillon prêt. Votre approbation est requise avant la production du rapport.";
-  save(); render();
+  try {
+    const record=collectCaseRecord(form);
+    const result=runMacleComposition(model,{input:compositionInput(record)});
+    if(result.status!=="waiting-for-human"){
+      runtimeMessage=result.error?"Exécution impossible : "+result.error.code+" — "+(result.error.adapter||result.error.message||""):"Le scénario n'a pas atteint l'étape de validation humaine.";
+      render();return;
+    }
+    model.data.pendingCase=record;model.data.pendingDraft=result.pending.draft;
+    runtimeMessage="Brouillon prêt. Votre approbation est requise avant la production du rapport.";
+    save();render();
+  } catch(error){runtimeMessage="Dossier non exécuté : "+error.message;render();}
 }
 function approveCase() {
-  const record = model.data.pendingCase; if (!record) return;
-  const result = runMacleComposition(model,{input:{"case-store":{record}},approval:true});
-  if (result.status !== "completed") {
-    runtimeMessage = "Échec de l'exécution : " + (result.error?.code || result.status);
-    render(); return;
-  }
-  record.status = "validé";
+  const record=model.data.pendingCase;if(!record)return;
+  let result;
+  try{result=runMacleComposition(model,{input:compositionInput(record),approval:true});}
+  catch(error){runtimeMessage="Échec de l'exécution : "+error.message;render();return;}
+  if(result.status!=="completed"){runtimeMessage="Échec de l'exécution : "+(result.error?.code||result.status);render();return;}
+  const statusProperty=primaryEntity()?.properties.find(property=>property.id==="status");
+  const validStatus=(statusProperty?.values||[]).includes("valide")?"valide":(statusProperty?.values||[]).includes("validé")?"validé":"validé";
+  record.status=validStatus;if(statusProperty)record[statusProperty.id]=validStatus;
   model.data.records.cases.push(record);
-  const report = {id:"report-" + record.id,caseId:record.id,content:result.outputs.report.report,createdAt:new Date().toISOString()};
+  const reportNode=model.composition.nodes.find(node=>model.realizations.find(realization=>realization.id===node.realization)?.adapter==="document.local");
+  const reportRealization=model.realizations.find(realization=>realization.id===reportNode?.realization);
+  const reportPort=reportRealization?.contract?.outputs?.[0]?.id||"report";
+  const report={id:"report-"+record.id,caseId:record.id,content:result.outputs[reportNode?.id]?.[reportPort]||result.outputs.report?.report||"",createdAt:new Date().toISOString()};
+  if(!report.content){runtimeMessage="Le rapport n’a pas été trouvé dans les sorties de la composition.";render();return;}
   model.data.records.reports.push(report);
-  model.data.pendingCase = null; model.data.pendingDraft = null; selectedReportId = report.id;
-  runtimeMessage = "Rapport produit après votre approbation explicite.";
-  save(); render();
+  model.data.pendingCase=null;model.data.pendingDraft=null;selectedReportId=report.id;
+  runtimeMessage="Rapport produit après votre approbation explicite.";
+  save();render();
 }
 function rejectCase() {
-  const record = model.data.pendingCase; if (!record) return;
-  record.status = "refusé";
+  const record=model.data.pendingCase;if(!record)return;
+  const statusProperty=primaryEntity()?.properties.find(property=>property.id==="status");
+  const refusedStatus=(statusProperty?.values||[]).includes("refuse")?"refuse":(statusProperty?.values||[]).includes("refusé")?"refusé":"refusé";
+  record.status=refusedStatus;if(statusProperty)record[statusProperty.id]=refusedStatus;
   model.data.records.cases.push(record);
-  model.data.pendingCase = null; model.data.pendingDraft = null; runtimeMessage = "Synthèse refusée. Aucun rapport n'a été produit.";
-  save(); render();
+  model.data.pendingCase=null;model.data.pendingDraft=null;runtimeMessage="Synthèse refusée. Aucun rapport n'a été produit.";
+  save();render();
 }
 function exportModel() {
   const errors = diagnostics(); if (errors.length) { alert(errors.join("\n")); return; }
