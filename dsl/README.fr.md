@@ -8,7 +8,7 @@ Le DSL MACLE décrit une offre professionnelle et le système qui permet de la d
 
 - `offer` : public, promesse, livrables, limites.
 - `domain` : entités et propriétés métier.
-- `practice` : processus, étapes, transitions et responsabilités.
+- `practice` : processus, étapes, transitions gardées et responsabilités.
 - `capabilities` : fonctions abstraites nécessaires.
 - `realizations` : composants concrets capables de réaliser une fonction.
 - `composition` : instances retenues, ports et connexions.
@@ -40,3 +40,33 @@ Le planificateur de processus vérifie l'entrée, les cycles, l'accessibilité e
 ## Sécurité
 
 Le DSL ne contient ni secrets ni code arbitraire. Les références de secrets sont des identifiants opaques. Les adaptateurs doivent être installés et autorisés séparément.
+
+
+## Transitions conditionnelles
+
+Une étape peut conserver le champ historique `next` (liste de destinations pour un choix explicite) ou utiliser `transitions`, mais jamais les deux à la fois.
+
+Une transition est de la forme :
+
+```json
+{
+  "to": "calculate",
+  "when": {
+    "path": "outputs.rules.result.complete",
+    "op": "eq",
+    "value": true
+  }
+}
+```
+
+Le chemin est résolu dans l'état du processus après l'exécution des composants liés à l'étape courante. Les racines autorisées sont `outputs`, `records`, `input` et `offer`. Les opérateurs autorisés sont `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains` et `exists`. Il s'agit d'un petit langage de prédicats déclaratif : aucune expression JavaScript, fonction ou évaluation dynamique n'est acceptée.
+
+Règles de routage :
+
+- Une seule garde vraie : la transition est suivie automatiquement.
+- Plusieurs gardes vraies : le processus s'arrête et demande un choix humain explicite.
+- Aucune garde vraie et une seule transition sans garde : celle-ci sert de branche de repli.
+- Aucune garde vraie et aucun repli : le processus échoue en mode fermé avec `no-transition-matched`.
+- Plusieurs transitions sans garde : choix humain explicite, comme avec `next`.
+
+Le planificateur statique ne connaît pas les sorties d'exécution : il montre donc les branches possibles sans prétendre évaluer leurs gardes.
