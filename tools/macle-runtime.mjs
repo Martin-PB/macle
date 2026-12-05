@@ -290,6 +290,7 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
     if (!choices.includes(routeChoice)) return { status: "invalid", diagnostics: ["Invalid branch choice '" + routeChoice + "' at step " + current.pendingBranch.from] };
     current.currentStepId = routeChoice;
     current.pendingBranch = null;
+    routeChoice = undefined;
   }
 
   let safety = 0;
