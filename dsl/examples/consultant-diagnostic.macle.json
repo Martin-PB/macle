@@ -139,9 +139,9 @@
             "id": "summarize",
             "kind": "service",
             "label": "Proposer une synthèse",
-            "actor": "Service IA",
+            "actor": "Générateur de synthèse local",
             "uses": [
-              "ai-summary"
+              "summary"
             ],
             "next": [
               "review"
@@ -231,9 +231,9 @@
       ]
     },
     {
-      "id": "optional-ai-summary",
-      "label": "Proposer une synthèse",
-      "category": "cognition.generation",
+      "id": "draft-summary",
+      "label": "Préparer une synthèse",
+      "category": "document.generation",
       "inputs": [
         {
           "id": "evidence",
@@ -387,8 +387,8 @@
       }
     },
     {
-      "id": "remote-ai-contract",
-      "capability": "optional-ai-summary",
+      "id": "remote-ai-summary",
+      "capability": "draft-summary",
       "adapter": "ai.provider",
       "label": "Service IA (non connecté)",
       "protocol": "https.request",
@@ -509,6 +509,38 @@
           }
         ]
       }
+    },
+    {
+      "id": "local-summary-template",
+      "capability": "draft-summary",
+      "adapter": "document.template",
+      "label": "Synthèse par modèle local",
+      "protocol": "local.sync",
+      "effects": [
+        "compute"
+      ],
+      "assurance": {
+        "status": "tested",
+        "evidence": [
+          "summary-template-tests"
+        ]
+      },
+      "contract": {
+        "inputs": [
+          {
+            "id": "evidence",
+            "mediaType": "application/json",
+            "flow": "single"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "draft",
+            "mediaType": "text/plain",
+            "flow": "single"
+          }
+        ]
+      }
     }
   ],
   "composition": {
@@ -526,16 +558,16 @@
         "realization": "builtin-compute"
       },
       {
-        "id": "ai-summary",
-        "realization": "remote-ai-contract"
-      },
-      {
         "id": "human-review-node",
         "realization": "human-review"
       },
       {
         "id": "report",
         "realization": "local-report"
+      },
+      {
+        "id": "summary",
+        "realization": "local-summary-template"
       }
     ],
     "connections": [
@@ -562,20 +594,20 @@
         }
       },
       {
-        "id": "compute-to-ai",
+        "id": "compute-to-summary",
         "from": {
           "node": "compute",
           "port": "assessment"
         },
         "to": {
-          "node": "ai-summary",
+          "node": "summary",
           "port": "evidence"
         }
       },
       {
-        "id": "ai-to-review",
+        "id": "summary-to-review",
         "from": {
-          "node": "ai-summary",
+          "node": "summary",
           "port": "draft"
         },
         "to": {
