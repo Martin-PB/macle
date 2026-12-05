@@ -1,5 +1,5 @@
 import { validateMacleDsl } from "../../dsl/validate.mjs";
-import { runMacleComposition, registeredAdapterIds } from "../../tools/macle-runtime.mjs";
+import { runMacleComposition, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "macle-consultant-offer-model";
@@ -79,8 +79,9 @@ function renderDomain() {
   const selected = entity();
   const entitySelect = '<select class="editor-select" data-select-entity>' + selectOptions(model.domain.entities, selected?.id) + '</select>';
   const properties = (selected?.properties || []).map(property =>
-    '<div class="editor-row"><div><strong>' + esc(property.label) + '</strong><small>' + esc(property.id) + (property.generated ? " · généré par MACLE" : "") + '</small></div>' +
+    '<div class="editor-row property-row"><div><input data-property-label="' + esc(property.id) + '" value="' + esc(property.label) + '"><small>' + esc(property.id) + (property.generated ? " · généré par MACLE" : "") + '</small></div>' +
     '<select data-property-type="' + esc(property.id) + '">' + ["string","text","number","boolean","date","datetime","email","url","enum"].map(type => '<option value="' + type + '" ' + (property.type === type ? "selected" : "") + '>' + type + '</option>').join("") + '</select>' +
+    '<label class="editor-check"><input type="checkbox" data-property-required="' + esc(property.id) + '" ' + (property.required ? "checked" : "") + '> requis</label>' +
     '<button class="remove-button" type="button" data-action="remove-property" data-id="' + esc(property.id) + '" aria-label="Supprimer la propriété">×</button></div>'
   ).join("");
   return intro("02 · LANGAGE MÉTIER", "Les objets de votre activité", "Les objets sont le vocabulaire stable de votre métier. Ils ne dépendent ni de la base de données ni du moteur qui les manipule.") +
@@ -98,8 +99,9 @@ function renderPractice() {
   const selected = process();
   const processSelect = '<select class="editor-select" data-select-process>' + selectOptions(model.practice.processes, selected?.id) + '</select>';
   const steps = (selected?.steps || []).map((step,index) =>
-    '<div class="editor-row practice-row"><div><strong>' + String(index + 1).padStart(2,"0") + ' · ' + esc(step.label) + '</strong><small>' + esc(step.actor || "Acteur à préciser") + ' · ' + esc(step.kind) + '</small></div>' +
+    '<div class="editor-row practice-row"><div><input data-step-label="' + esc(step.id) + '" value="' + esc(step.label) + '"><small>' + String(index + 1).padStart(2,"0") + ' · étape métier</small></div>' +
     '<select data-step-kind="' + esc(step.id) + '">' + ["human","service","decision","event","message","end"].map(kind => '<option value="' + kind + '" ' + (step.kind === kind ? "selected" : "") + '>' + kind + '</option>').join("") + '</select>' +
+    '<input data-step-actor="' + esc(step.id) + '" value="' + esc(step.actor || "") + '" aria-label="Acteur">' +
     '<button class="remove-button" type="button" data-action="remove-step" data-id="' + esc(step.id) + '" aria-label="Supprimer l’étape">×</button></div>'
   ).join("");
   return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes et les responsabilités. Les transitions du DSL préservent l'ordre et les embranchements, même si ce premier éditeur reste volontairement simple.") +
@@ -119,9 +121,20 @@ function renderArchitecture() {
       '<div class="node-meta"><span>' + esc(current?.adapter || "adapter inconnu") + '</span><span>' + esc(current?.protocol || "protocole inconnu") + '</span><span>' + esc(current?.assurance?.status || "unknown") + '</span></div></article>';
   }).join("");
   const connections = model.composition.connections.map(connection => '<div class="connection-item"><b>' + esc(connection.from.node) + '.' + esc(connection.from.port) + '</b><span>→</span><b>' + esc(connection.to.node) + '.' + esc(connection.to.port) + '</b></div>').join("");
+  const nodeOptions = model.composition.nodes.map(node => '<option value="' + esc(node.id) + '">' + esc(node.id) + '</option>').join("");
+  const firstNode = model.composition.nodes[0]?.id || "";
+  const portOptions = (nodeId,direction) => {
+    const node=model.composition.nodes.find(item=>item.id===nodeId);
+    const realization=model.realizations.find(item=>item.id===node?.realization);
+    return (realization?.contract?.[direction]||[]).map(port=>'<option value="' + esc(port.id) + '">' + esc(port.id) + ' · ' + esc(port.mediaType) + ' · ' + esc(port.flow) + '</option>').join("");
+  };
   return intro("04 · COMPOSITION HÉTÉROGÈNE", "Brancher les moteurs et composants", "Une capacité exprime le besoin métier ; une réalisation choisit le moyen technique. Vous pouvez remplacer une réalisation par une autre qui respecte le même contrat.") +
     '<div class="editor-card"><div class="editor-card-head"><h3>Réalisations sélectionnées</h3><span class="status-tag validated">' + model.composition.nodes.length + ' composants</span></div><div class="editor-list">' + nodes + '</div></div>' +
-    '<div class="editor-card"><h3>Connexions et contrats</h3><div class="connection-list">' + connections + '</div><p class="editor-help">Les types de données, modes de flux, ports et contrats d’implémentation sont validés séparément. Un adaptateur absent reste indisponible ; il n'est jamais simulé silencieusement.</p></div>' +
+    '<div class="editor-card"><h3>Ajouter un composant à la composition</h3><form id="node-form" class="editor-form-grid"><label class="editor-field">Identifiant<input name="id" value="node-' + (model.composition.nodes.length + 1) + '" required></label><label class="editor-field">Réalisation<select name="realization">' + selectOptions(model.realizations,model.realizations[0]?.id) + '</select></label><div class="editor-actions full"><button class="primary-button" type="submit">Ajouter le composant</button></div></form></div>' +
+    '<div class="editor-card"><h3>Connexions et contrats</h3><div class="connection-list">' + connections + '</div><form id="connection-form" class="editor-form-grid" style="margin-top:15px">' +
+    '<label class="editor-field">Depuis le composant<select name="fromNode" data-from-node>' + nodeOptions + '</select></label><label class="editor-field">Port de sortie<select name="fromPort" data-from-port>' + portOptions(firstNode,"outputs") + '</select></label>' +
+    '<label class="editor-field">Vers le composant<select name="toNode" data-to-node>' + nodeOptions + '</select></label><label class="editor-field">Port d’entrée<select name="toPort" data-to-port>' + portOptions(firstNode,"inputs") + '</select></label>' +
+    '<div class="editor-actions full"><button class="primary-button" type="submit">Ajouter la connexion</button></div></form><p class="editor-help">Les types de données, modes de flux, ports et contrats d’implémentation sont validés séparément. Une connexion incompatible est refusée. Un adaptateur absent reste indisponible ; il n’est jamais simulé silencieusement.</p></div>' +
     '<div class="editor-card"><h3>Catalogue local de réalisations</h3>' + model.realizations.map(item => '<div class="editor-row"><div><strong>' + esc(item.label) + '</strong><small>' + esc(item.capability) + ' · ' + esc(item.adapter) + '</small></div><span class="status-tag ' + (registeredAdapterIds.includes(item.adapter) ? "validated" : "rejected") + '">' + (registeredAdapterIds.includes(item.adapter) ? "Installé" : "Non connecté") + '</span><span class="node-meta">' + esc(item.assurance.status) + '</span></div>').join("") + '</div>';
 }
 
@@ -129,8 +142,9 @@ function renderExperience() {
   const selected = view();
   const viewSelect = '<select class="editor-select" data-select-view>' + selectOptions(model.interfaces, selected?.id) + '</select>';
   const components = (selected?.components || []).map(component =>
-    '<div class="editor-row"><div><strong>' + esc(component.id) + '</strong><small>' + esc(component.capability || "aucune capacité liée") + '</small></div>' +
+    '<div class="editor-row component-row"><div><input data-component-label="' + esc(component.id) + '" value="' + esc(component.label || component.id) + '"><small>' + esc(component.id) + '</small></div>' +
     '<select data-component-type="' + esc(component.id) + '">' + ["form","list","status","document-preview","metric","text"].map(type => '<option value="' + type + '" ' + (component.type === type ? "selected" : "") + '>' + type + '</option>').join("") + '</select>' +
+    '<select data-component-capability="' + esc(component.id) + '"><option value="">Sans capacité</option>' + selectOptions(model.capabilities, component.capability) + '</select>' +
     '<button class="remove-button" type="button" data-action="remove-component" data-id="' + esc(component.id) + '">×</button></div>'
   ).join("");
   return intro("05 · EXPÉRIENCE DE TRAVAIL", "Composer votre espace de travail", "Les vues exposent les objets et les actions utiles à votre pratique. Elles restent séparées du moteur qui exécute les capacités.") +
@@ -223,6 +237,28 @@ function addComponent() {
   current.components.push({id,type:"form",label:"Nouveau composant",capability:model.capabilities[0]?.id || ""});
   save(); render();
 }
+function submitNode(form) {
+  const data=new FormData(form),id=slug(data.get("id")),realization=String(data.get("realization")||"");
+  if(model.composition.nodes.some(node=>node.id===id)){alert("Cet identifiant de composant existe déjà.");return;}
+  if(!model.realizations.some(item=>item.id===realization)){alert("Choisissez une réalisation connue.");return;}
+  model.composition.nodes.push({id,realization});save();render();
+}
+function submitConnection(form) {
+  const data=new FormData(form),connection={id:"connection-"+(model.composition.connections.length+1),from:{node:String(data.get("fromNode")),port:String(data.get("fromPort"))},to:{node:String(data.get("toNode")),port:String(data.get("toPort"))}};
+  model.composition.connections.push(connection);
+  const errors=diagnostics();
+  try{topologicalOrder(model.composition.nodes,model.composition.connections);}catch(error){errors.push(error.message);}
+  if(errors.length){model.composition.connections.pop();alert("Connexion refusée :\n"+errors.join("\n"));return;}
+  save();render();
+}
+function refreshConnectionPorts(direction) {
+  const nodeSelect=$('[data-'+direction+'-node]'),portSelect=$('[data-'+direction+'-port]');
+  if(!nodeSelect||!portSelect)return;
+  const node=model.composition.nodes.find(item=>item.id===nodeSelect.value);
+  const realization=model.realizations.find(item=>item.id===node?.realization);
+  const ports=realization?.contract?.[direction==="from"?"outputs":"inputs"]||[];
+  portSelect.innerHTML=ports.map(port=>'<option value="'+esc(port.id)+'">'+esc(port.id)+' · '+esc(port.mediaType)+' · '+esc(port.flow)+'</option>').join("");
+}
 function submitOffer(form) {
   const data = new FormData(form);
   for (const key of ["title","audience","problem","promise","scope"]) model.offer[key] = String(data.get(key) || "").trim();
@@ -252,6 +288,7 @@ function submitView(form) {
   save(); render();
 }
 function submitCase(form) {
+  if(model.data.pendingCase){runtimeMessage="Une validation humaine est déjà en attente. Terminez-la avant de créer un autre dossier.";render();return;}
   const data = new FormData(form);
   const record = {
     id:"case-" + Date.now(),
@@ -316,6 +353,8 @@ $("#editor").addEventListener("submit",event=>{
   else if (event.target.id === "process-form") submitProcess(event.target);
   else if (event.target.id === "view-form") submitView(event.target);
   else if (event.target.id === "case-form") submitCase(event.target);
+  else if (event.target.id === "node-form") submitNode(event.target);
+  else if (event.target.id === "connection-form") submitConnection(event.target);
 });
 $("#editor").addEventListener("click",event=>{
   const button = event.target.closest("[data-action]"); if (!button) return;
@@ -338,6 +377,14 @@ $("#editor").addEventListener("click",event=>{
 $("#editor").addEventListener("change",event=>{
   const target=event.target;
   if(target.matches("[data-select-entity]")){selectedEntityId=target.value;renderEditor();return;}
+  if(target.matches("[data-property-label]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyLabel);if(p)p.label=target.value;save();renderEditor();return;}
+  if(target.matches("[data-property-required]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyRequired);if(p)p.required=target.checked;save();renderEditor();return;}
+  if(target.matches("[data-step-label]")){const s=process().steps.find(x=>x.id===target.dataset.stepLabel);if(s)s.label=target.value;save();renderEditor();return;}
+  if(target.matches("[data-step-actor]")){const s=process().steps.find(x=>x.id===target.dataset.stepActor);if(s)s.actor=target.value;save();renderEditor();return;}
+  if(target.matches("[data-component-label]")){const comp=view().components.find(x=>x.id===target.dataset.componentLabel);if(comp)comp.label=target.value;save();renderEditor();return;}
+  if(target.matches("[data-component-capability]")){const comp=view().components.find(x=>x.id===target.dataset.componentCapability);if(comp)comp.capability=target.value;save();renderEditor();return;}
+  if(target.matches("[data-from-node]")){refreshConnectionPorts("from");return;}
+  if(target.matches("[data-to-node]")){refreshConnectionPorts("to");return;}
   if(target.matches("[data-select-process]")){selectedProcessId=target.value;renderEditor();return;}
   if(target.matches("[data-select-view]")){selectedViewId=target.value;renderEditor();return;}
   if(target.matches("[data-property-type]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyType);if(p)p.type=target.value;save();renderEditor();return;}
