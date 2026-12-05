@@ -380,8 +380,11 @@ function submitEntity(form) {
   const current = entity(); if (!current) return;
   const data = new FormData(form);
   current.label = String(data.get("label") || "").trim();
+  const oldId = current.id;
   const nextId = String(data.get("id") || "").trim();
   if (nextId) current.id = slug(nextId);
+  if (model.data.primaryEntityId === oldId) model.data.primaryEntityId = current.id;
+  for (const relation of model.domain.relations) { if (relation.from === oldId) relation.from = current.id; if (relation.to === oldId) relation.to = current.id; }
   selectedEntityId = current.id;
   save(); render();
 }
@@ -545,6 +548,7 @@ $("#editor").addEventListener("change",event=>{
   if(target.matches("[data-select-view]")){selectedViewId=target.value;renderEditor();return;}
   if(target.matches("[data-select-capability]")){selectedCapabilityId=target.value;renderEditor();return;}
   if(target.matches("[data-select-realization]")){selectedRealizationId=target.value;renderEditor();return;}
+  if(target.matches("[data-select-case-entity]")){model.data.primaryEntityId=target.value;save();renderEditor();return;}
   if(target.matches("[data-property-type]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyType);if(p)p.type=target.value;save();renderEditor();return;}
   if(target.matches("[data-step-kind]")){const s=process().steps.find(x=>x.id===target.dataset.stepKind);if(s)s.kind=target.value;save();renderEditor();return;}
   if(target.matches("[data-node-realization]")){const n=model.composition.nodes.find(x=>x.id===target.dataset.nodeRealization);if(n)n.realization=target.value;save();renderEditor();return;}
