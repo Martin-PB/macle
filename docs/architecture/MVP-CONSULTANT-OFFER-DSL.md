@@ -139,7 +139,7 @@ Le chemin heureux doit être démontrable localement sans compte fournisseur : s
 10. Ajouter un planificateur de processus en lecture seule : ordre, références de composants, détection des cycles et des étapes inaccessibles ; choix explicite sur les branches multiples — livré. L'interpréteur qui exécute chaque étape du processus et reprend après interruption reste à construire.
 11. Ajouter un interpréteur de processus reprenable : exécution des nœuds liés à l'étape courante, état sérialisable, pauses humaines, approbation/rejet et choix explicite des branches — livré.
 12. Raccorder le parcours de dossier du Studio à cet interpréteur ; persister l'état en attente et reprendre après approbation ou choix de branche — livré.
-13. Ajouter des gardes déclaratives aux transitions de processus, évaluées sur les sorties typées des composants et avec échec fermé en cas d'absence de correspondance — runtime et schéma livrés ; édition visuelle des gardes à réaliser.
+13. Ajouter des gardes déclaratives aux transitions de processus, évaluées sur les sorties typées des composants et avec échec fermé en cas d'absence de correspondance — runtime, schéma et édition visuelle des gardes livrés.
 12. Tester un adaptateur externe concret après définition des frontières de sécurité, permissions, secrets et assurance.
 
 ## 10. Décisions non prises

@@ -191,6 +191,25 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     const plannedSteps=await page.locator(".process-plan-list li span").allTextContents();
     assert.deepEqual(plannedSteps,["Recueillir la demande","Enregistrer le dossier","Vérifier la complétude","Examiner et valider","Produire le rapport"]);
 
+    await page.locator('[data-step-transition-mode="check"]').selectOption("guarded");
+    await page.locator('[data-transition-kind="check"][data-index="0"]').selectOption("guarded");
+    await page.locator('[data-transition-path="check"][data-index="0"]').fill("outputs.rules.result.complete");
+    await page.locator('[data-transition-op="check"][data-index="0"]').selectOption("eq");
+    await page.locator('[data-transition-value-type="check"][data-index="0"]').selectOption("boolean");
+    await page.locator('[data-transition-value="check"][data-index="0"]').fill("true");
+    await page.locator('[data-transition-kind="check"][data-index="1"]').selectOption("guarded");
+    await page.locator('[data-transition-path="check"][data-index="1"]').fill("outputs.rules.result.complete");
+    await page.locator('[data-transition-op="check"][data-index="1"]').selectOption("eq");
+    await page.locator('[data-transition-value-type="check"][data-index="1"]').selectOption("boolean");
+    await page.locator('[data-transition-value="check"][data-index="1"]').fill("false");
+    const guardedState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
+    assert.deepEqual(guardedState.practice.processes[0].steps.find(item=>item.id==="check").transitions,[
+      {to:"calculate",when:{path:"outputs.rules.result.complete",op:"eq",value:true}},
+      {to:"review",when:{path:"outputs.rules.result.complete",op:"eq",value:false}}
+    ]);
+    await page.locator('[data-step-transition-mode="check"]').selectOption("manual");
+    assert.deepEqual((await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")))).practice.processes[0].steps.find(item=>item.id==="check").next,["calculate","review"]);
+
     await page.locator('[data-section="cases"]').click();
     await page.locator("#case-form").waitFor();
     await page.locator('#case-form input[name="property-5"]').waitFor();

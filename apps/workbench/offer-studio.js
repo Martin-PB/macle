@@ -125,33 +125,62 @@ function renderDomain() {
     '<div class="editor-list">' + (relations || '<div class="empty-note">Aucune relation déclarée. Reliez les objets qui composent votre domaine.</div>') + '</div></div>';
 }
 
+function processDestinations(step) {
+  return Array.isArray(step.transitions) ? step.transitions.map(transition=>transition.to) : (step.next||[]);
+}
+function transitionValueType(value) {
+  return value===null?"null":typeof value==="boolean"?"boolean":typeof value==="number"?"number":"string";
+}
+function parseTransitionValue(value,type) {
+  if(type==="boolean")return value==="true";
+  if(type==="number")return String(value).trim()===""?null:Number(value);
+  if(type==="null")return null;
+  return String(value);
+}
 function renderPractice() {
   const selected = process();
   const processSelect = '<select class="editor-select" data-select-process>' + selectOptions(model.practice.processes, selected?.id) + '</select>';
-  const branches=(selected?.steps||[]).filter(step=>(step.next||[]).length>1).map(step=>
-    '<label class="process-route-choice">'+esc(step.label)+'<select data-process-route="'+esc(step.id)+'"><option value="">Choisir la suite…</option>'+
-    (step.next||[]).map(id=>'<option value="'+esc(id)+'" '+(processRoute[step.id]===id?"selected":"")+'>'+esc(selected.steps.find(item=>item.id===id)?.label||id)+'</option>').join("")+
-    '</select></label>'
-  ).join("");
+  const branches=(selected?.steps||[]).filter(step=>processDestinations(step).length>1||(step.transitions||[]).some(transition=>transition.when)).map(step=>{
+    const destinations=processDestinations(step);
+    return '<label class="process-route-choice">'+esc(step.label)+'<select data-process-route="'+esc(step.id)+'"><option value="">Choisir la suite…</option>'+
+      destinations.map(id=>'<option value="'+esc(id)+'" '+(processRoute[step.id]===id?"selected":"")+'>'+esc(selected.steps.find(item=>item.id===id)?.label||id)+'</option>').join("")+
+      '</select></label>';
+  }).join("");
   const processPlan=selected?planMacleProcess(model,selected.id,{route:processRoute}):null;
   const planMarkup=!selected?'':processPlan.status==="planned"
     ?'<div class="process-plan-status is-ready">Parcours déterminé · '+processPlan.steps.length+' étapes</div><ol class="process-plan-list">'+processPlan.steps.map(step=>'<li><span>'+esc(step.label)+'</span><small>'+esc(step.actor)+' · '+(step.uses.length?step.uses.map(esc).join(", "):"sans composant lié")+'</small></li>').join("")+'</ol>'
     :processPlan.status==="branch-required"
-      ?'<div class="process-plan-status is-pending">Choisissez une branche à l’étape « '+esc(processPlan.steps.at(-1)?.label||processPlan.at)+' » pour poursuivre l’aperçu.</div>'
+      ?'<div class="process-plan-status is-pending">Aperçu statique : choisissez une branche à l’étape « '+esc(processPlan.steps.at(-1)?.label||processPlan.at)+' ». Les gardes ne sont évaluées qu’à l’exécution.</div>'
       :'<div class="process-plan-status is-invalid">'+(processPlan.diagnostics||[]).map(esc).join("<br>")+'</div>';
   const steps = (selected?.steps || []).map((step,index) => {
     const uses=multiSelectOptions(model.composition.nodes,step.uses||[],"id");
+    const destinations=processDestinations(step);
+    const mode=Array.isArray(step.transitions)?"guarded":"manual";
     const next=multiSelectOptions((selected?.steps||[]).filter(item=>item.id!==step.id),step.next||[]);
+    const transitionRows=(step.transitions||[]).map((transition,transitionIndex)=>{
+      const condition=transition.when||{};
+      const type=transitionValueType(condition.value);
+      return '<div class="guarded-transition"><div class="guarded-transition-head"><label>Destination<select data-transition-to="'+esc(step.id)+'" data-index="'+transitionIndex+'">'+selectOptions((selected?.steps||[]).filter(item=>item.id!==step.id),transition.to)+'</select></label>'+
+        '<label>Règle<select data-transition-kind="'+esc(step.id)+'" data-index="'+transitionIndex+'"><option value="guarded" '+(transition.when?"selected":"")+'>Si condition vraie</option><option value="fallback" '+(!transition.when?"selected":"")+'>Sinon (repli)</option></select></label>'+
+        '<button class="remove-button" type="button" data-action="remove-transition" data-id="'+esc(step.id)+'" data-index="'+transitionIndex+'" aria-label="Supprimer la transition">×</button></div>'+
+        (transition.when?'<div class="guarded-transition-condition"><label>Chemin de donnée<input data-transition-path="'+esc(step.id)+'" data-index="'+transitionIndex+'" value="'+esc(condition.path||"")+'" placeholder="outputs.rules.result.complete"></label>'+
+        '<label>Opérateur<select data-transition-op="'+esc(step.id)+'" data-index="'+transitionIndex+'">'+["eq","neq","gt","gte","lt","lte","contains","exists"].map(op=>'<option value="'+op+'" '+(condition.op===op?"selected":"")+'>'+op+'</option>').join("")+'</select></label>'+
+        '<label>Type<select data-transition-value-type="'+esc(step.id)+'" data-index="'+transitionIndex+'">'+["string","boolean","number","null"].map(valueType=>'<option value="'+valueType+'" '+(type===valueType?"selected":"")+'>'+valueType+'</option>').join("")+'</select></label>'+
+        '<label>Valeur<input data-transition-value="'+esc(step.id)+'" data-index="'+transitionIndex+'" value="'+(condition.value===null?"":esc(condition.value))+'" placeholder="true"></label></div>':'<small class="transition-fallback-note">Cette transition est utilisée si aucune garde ne correspond.</small>')+'</div>';
+    }).join("");
+    const transitionEditor=mode==="guarded"
+      ?'<div class="guarded-transition-list">'+(transitionRows||'<div class="empty-note">Aucune transition. Ajoutez une première destination.</div>')+'</div><button class="add-inline" type="button" data-action="add-transition" data-id="'+esc(step.id)+'">＋ Transition</button>'
+      :'<select multiple size="3" data-step-next="'+esc(step.id)+'">'+next+'</select>';
     return '<div class="practice-step"><div class="editor-row practice-row"><div><input data-step-label="' + esc(step.id) + '" value="' + esc(step.label) + '"><small>' + String(index + 1).padStart(2,"0") + ' · étape métier</small></div>' +
       '<select data-step-kind="' + esc(step.id) + '">' + ["human","service","decision","event","message","end"].map(kind => '<option value="' + kind + '" ' + (step.kind === kind ? "selected" : "") + '>' + kind + '</option>').join("") + '</select>' +
       '<input data-step-actor="' + esc(step.id) + '" value="' + esc(step.actor || "") + '" aria-label="Acteur">' +
       '<button class="remove-button" type="button" data-action="remove-step" data-id="' + esc(step.id) + '" aria-label="Supprimer l’étape">×</button></div>' +
       '<div class="practice-bindings"><label>Composants utilisés<select multiple size="3" data-step-uses="' + esc(step.id) + '">' + uses + '</select></label>' +
-      '<label>Étapes suivantes (embranchements)<select multiple size="3" data-step-next="' + esc(step.id) + '">' + next + '</select></label></div></div>';
+      '<div class="transition-editor"><label>Type de branchement<select data-step-transition-mode="'+esc(step.id)+'"><option value="manual" '+(mode==="manual"?"selected":"")+'>Choix manuel</option><option value="guarded" '+(mode==="guarded"?"selected":"")+'>Conditions déclaratives</option></select></label><div class="transition-editor-content">'+transitionEditor+'</div></div></div></div>';
   }).join("");
-  return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes, les responsabilités, les composants mobilisés et les transitions. Vous pouvez relier plusieurs composants à une étape et définir plusieurs suites possibles.") +
+  return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes, les responsabilités et les composants mobilisés. Choisissez des suites manuelles ou des transitions conditionnelles évaluées sur les résultats des composants.") +
     '<div class="editor-toolbar"><label>Processus ' + processSelect + '</label><button class="add-inline" type="button" data-action="add-process">＋ Processus</button></div>' +
-    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes et branchements</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form><section class="editor-card process-plan"><div class="editor-card-head"><h3>Aperçu du parcours</h3><span class="editor-hint">Lecture seule</span></div><p>Le parcours suit vos transitions. Les embranchements demandent un choix explicite ; aucun composant n’est exécuté ici.</p>'+(branches?'<div class="process-route-choices">'+branches+'</div>':'')+planMarkup+'</section>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
+    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes et branchements</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form><section class="editor-card process-plan"><div class="editor-card-head"><h3>Aperçu du parcours</h3><span class="editor-hint">Lecture seule</span></div><p>Le parcours suit vos transitions. L’aperçu ne simule pas les résultats des composants et ne les exécute pas.</p>'+(branches?'<div class="process-route-choices">'+branches+'</div>':'')+planMarkup+'</section>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
 }
 
 function portLines(ports) {
@@ -389,9 +418,25 @@ function addStep() {
   const current = process(); if (!current) return;
   const id = "step-" + (current.steps.length + 1);
   const previous = current.steps[current.steps.length - 1];
-  if (previous) previous.next = [...(previous.next || []), id];
+  if (previous) {
+    if(Array.isArray(previous.transitions))previous.transitions.push({to:id});
+    else previous.next = [...(previous.next || []), id];
+  }
   current.steps.push({id,kind:"service",label:"Nouvelle étape",actor:"Consultant",uses:[],next:[]});
   save(); render();
+}
+function addTransition(stepId) {
+  const step=process().steps.find(item=>item.id===stepId);if(!step)return;
+  if(!Array.isArray(step.transitions)){step.transitions=(step.next||[]).map(to=>({to}));delete step.next;}
+  const destinations=new Set(step.transitions.map(item=>item.to));
+  const target=process().steps.find(item=>item.id!==step.id&&!destinations.has(item.id));
+  if(!target){runtimeMessage="Aucune autre étape disponible comme destination.";render();return;}
+  step.transitions.push({to:target.id,when:{path:"outputs.rules.result.complete",op:"eq",value:true}});
+  processRoute={};save();renderEditor();
+}
+function removeTransition(stepId,index) {
+  const step=process().steps.find(item=>item.id===stepId);if(!step)return;
+  step.transitions.splice(Number(index),1);processRoute={};save();renderEditor();
 }
 function addView() {
   const id = "view-" + (model.interfaces.length + 1);
@@ -576,6 +621,8 @@ $("#editor").addEventListener("input",event=>{
   const target=event.target;
   if(target.matches("[data-entity-label]")){const current=entity();if(current){current.label=target.value;save();}}
   if(target.matches("[data-relation-label]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationLabel);if(relation){relation.label=target.value;save();}}
+  if(target.matches("[data-transition-path]")){const step=process().steps.find(item=>item.id===target.dataset.transitionPath);const transition=step?.transitions?.[Number(target.dataset.index)];if(transition?.when){transition.when.path=target.value;save();}}
+  if(target.matches("[data-transition-value]")){const step=process().steps.find(item=>item.id===target.dataset.transitionValue);const transition=step?.transitions?.[Number(target.dataset.index)];const typeInput=$('[data-transition-value-type="'+target.dataset.transitionValue+'"][data-index="'+target.dataset.index+'"]');if(transition?.when&&typeInput){transition.when.value=parseTransitionValue(target.value,typeInput.value);save();}}
 });
 $("#editor").addEventListener("submit",event=>{
   event.preventDefault();
@@ -610,7 +657,9 @@ $("#editor").addEventListener("click",event=>{
   else if (action === "remove-property") { const current=entity(); current.properties=current.properties.filter(item=>item.id!==id); save(); render(); }
   else if (action === "add-process") addProcess();
   else if (action === "add-step") addStep();
-  else if (action === "remove-step") { const current=process(); current.steps=current.steps.filter(item=>item.id!==id); for(const step of current.steps)step.next=(step.next||[]).filter(next=>next!==id); save(); render(); }
+  else if (action === "add-transition") addTransition(id);
+  else if (action === "remove-transition") removeTransition(id,button.dataset.index);
+  else if (action === "remove-step") { const current=process(); current.steps=current.steps.filter(item=>item.id!==id); for(const step of current.steps){step.next=(step.next||[]).filter(next=>next!==id);step.transitions=(step.transitions||[]).filter(transition=>transition.to!==id);} save(); render(); }
   else if (action === "add-view") addView();
   else if (action === "add-component") addComponent();
   else if (action === "remove-component") { const current=view(); current.components=current.components.filter(item=>item.id!==id); save(); render(); }
@@ -629,6 +678,18 @@ $("#editor").addEventListener("change",event=>{
   if(target.matches("[data-relation-to]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationTo);if(relation){relation.to=target.value;save();}return;}
   if(target.matches("[data-step-uses]")){const step=process().steps.find(item=>item.id===target.dataset.stepUses);if(step){step.uses=Array.from(target.selectedOptions).map(option=>option.value);save();}return;}
   if(target.matches("[data-step-next]")){const step=process().steps.find(item=>item.id===target.dataset.stepNext);if(step){step.next=Array.from(target.selectedOptions).map(option=>option.value);processRoute={};save();renderEditor();}return;}
+  if(target.matches("[data-step-transition-mode]")){
+    const step=process().steps.find(item=>item.id===target.dataset.stepTransitionMode);if(!step)return;
+    if(target.value==="guarded"){step.transitions=(step.next||[]).map(to=>({to}));delete step.next;}
+    else{step.next=(step.transitions||[]).map(transition=>transition.to);delete step.transitions;}
+    processRoute={};save();renderEditor();return;
+  }
+  if(target.matches("[data-transition-to]")){const step=process().steps.find(item=>item.id===target.dataset.transitionTo);if(step?.transitions?.[Number(target.dataset.index)]){step.transitions[Number(target.dataset.index)].to=target.value;processRoute={};save();renderEditor();}return;}
+  if(target.matches("[data-transition-kind]")){const step=process().steps.find(item=>item.id===target.dataset.transitionKind);const transition=step?.transitions?.[Number(target.dataset.index)];if(transition){if(target.value==="guarded")transition.when={path:"outputs.rules.result.complete",op:"eq",value:true};else delete transition.when;save();renderEditor();}return;}
+  if(target.matches("[data-transition-path]")){const step=process().steps.find(item=>item.id===target.dataset.transitionPath);const transition=step?.transitions?.[Number(target.dataset.index)];if(transition?.when){transition.when.path=target.value;save();}return;}
+  if(target.matches("[data-transition-op]")){const step=process().steps.find(item=>item.id===target.dataset.transitionOp);const transition=step?.transitions?.[Number(target.dataset.index)];if(transition?.when){transition.when.op=target.value;save();}return;}
+  if(target.matches("[data-transition-value-type]")){const step=process().steps.find(item=>item.id===target.dataset.transitionValueType);const transition=step?.transitions?.[Number(target.dataset.index)];const valueInput=$('[data-transition-value="'+target.dataset.transitionValueType+'"][data-index="'+target.dataset.index+'"]');if(transition?.when&&valueInput){transition.when.value=parseTransitionValue(valueInput.value,target.value);save();}return;}
+  if(target.matches("[data-transition-value]")){const step=process().steps.find(item=>item.id===target.dataset.transitionValue);const transition=step?.transitions?.[Number(target.dataset.index)];const typeInput=$('[data-transition-value-type="'+target.dataset.transitionValue+'"][data-index="'+target.dataset.index+'"]');if(transition?.when&&typeInput){transition.when.value=parseTransitionValue(target.value,typeInput.value);save();}return;}
   if(target.matches("[data-process-route]")){processRoute[target.dataset.processRoute]=target.value;renderEditor();return;}
   if(target.matches("[data-property-label]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyLabel);if(p)p.label=target.value;save();renderEditor();return;}
   if(target.matches("[data-property-required]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyRequired);if(p)p.required=target.checked;save();renderEditor();return;}
