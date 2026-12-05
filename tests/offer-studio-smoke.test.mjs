@@ -42,7 +42,23 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
   const address=server.address();
   const browser=await chromium.launch({headless:true});
   const page=await browser.newPage();
+  const apiRequests=[];
+  await page.route("https://api.example.test/**",async route=>{
+    const request=route.request(),method=request.method();
+    if(method==="OPTIONS"){
+      await route.fulfill({status:204,headers:{
+        "access-control-allow-origin":"*",
+        "access-control-allow-methods":"POST, GET, OPTIONS",
+        "access-control-allow-headers":"authorization,content-type"
+      }});
+      return;
+    }
+    const body=request.postDataJSON();
+    apiRequests.push({url:request.url(),method,headers:request.headers(),body});
+    await route.fulfill({status:201,headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:JSON.stringify({...body,id:"api-case-"+apiRequests.length})});
+  });
   const pageErrors=[],consoleMessages=[],failedRequests=[],badResponses=[];
+  page.on("dialog",dialog=>dialog.accept());
   page.on("pageerror",error=>pageErrors.push(error.message));
   page.on("console",message=>{if(message.type()==="error")consoleMessages.push(message.text());});
   page.on("requestfailed",request=>failedRequests.push(request.url()+" :: "+(request.failure()?.errorText||"failed")));
@@ -166,17 +182,31 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     await page.locator("#resource-form").waitFor();
     await page.locator('#resource-form input[name="id"]').fill("consultant-db");
     await page.locator('#resource-form input[name="label"]').fill("Base dossiers du consultant");
-    await page.locator('#resource-form input[name="type"]').fill("sql.postgresql");
-    await page.locator('#resource-form textarea[name="config"]').fill('{"host":"db.example.test","database":"consulting","sslMode":"verify-full"}');
-    await page.locator('#resource-form textarea[name="secretRefs"]').fill('{"username":"vault://consultant/db-user","password":"vault://consultant/db-password"}');
+    await page.locator('#resource-form input[name="type"]').fill("http.origin");
+    await page.locator('#resource-form textarea[name="config"]').fill('{"baseUrl":"https://api.example.test"}');
+    await page.locator('#resource-form textarea[name="secretRefs"]').fill('{"bearerToken":"vault://consultant/api-token"}');
     await page.locator('[data-action="save-resource"]').click();
     await page.locator('#realization-form select[name="resourceRef"]').selectOption("consultant-db");
     await page.locator('[data-action="save-realization"]').click();
     const authoringState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
     assert.ok(authoringState.capabilities.some(item=>item.id===customCapabilityId&&item.label==="Gestion des missions"));
     assert.ok(authoringState.realizations.some(item=>item.id===customRealizationId&&item.adapter==="data.sql"&&item.config.resourceRef==="consultant-db"));
-    assert.ok(authoringState.resources.some(item=>item.id==="consultant-db"&&item.type==="sql.postgresql"&&item.secretRefs.password==="vault://consultant/db-password"));
-    assert.ok(!JSON.stringify(authoringState).includes("db-password-value"));
+    assert.ok(authoringState.resources.some(item=>item.id==="consultant-db"&&item.type==="http.origin"&&item.secretRefs.bearerToken==="vault://consultant/api-token"));
+    assert.ok(!JSON.stringify(authoringState).includes("session-only-token"));
+    const caseStoreRealizationId=await page.evaluate(()=>{const model=JSON.parse(localStorage.getItem("macle-consultant-offer-model"));return model.composition.nodes.find(node=>node.id==="case-store").realization;});
+    await page.locator("[data-select-realization]").selectOption(caseStoreRealizationId);
+    await page.locator('#realization-form select[name="adapter"]').selectOption("http.json");
+    await page.locator('#realization-form select[name="protocol"]').selectOption("https.request");
+    await page.locator('#realization-form textarea[name="config"]').fill('{"method":"POST","path":"/v1/dossiers","inputPort":"record","outputPort":"stored","authSecretKey":"bearerToken"}');
+    await page.locator('#realization-form select[name="resourceRef"]').selectOption("consultant-db");
+    await page.locator('[data-action="save-realization"]').click();
+    await page.locator('[data-action="allow-resource-origin"]').click();
+    await page.locator('[data-action="manage-resource-secrets"]').click();
+    await page.locator('#resource-secrets-dialog input[data-secret-ref="vault://consultant/api-token"]').fill("session-only-token");
+    await page.locator('#resource-secrets-dialog button[type="submit"]').click();
+    const localSecretsCheck=await page.evaluate(()=>({model:localStorage.getItem("macle-consultant-offer-model"),policy:localStorage.getItem("macle-consultant-runtime-allowed-origins")}));
+    assert.ok(!localSecretsCheck.model.includes("session-only-token"));
+    assert.ok(JSON.parse(localSecretsCheck.policy).includes("https://api.example.test"));
     await page.locator("#node-form").waitFor();
     const beforeNodes=await page.locator(".node-card").count();
     await page.locator('#node-form input[name="id"]').fill("manual-component");
@@ -241,6 +271,11 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     }
     await page.locator(".case-pending pre").waitFor();
     assert.match(await page.locator(".case-pending pre").textContent(),/Atelier du Test/);
+    assert.equal(apiRequests.length,1);
+    assert.equal(apiRequests[0].url,"https://api.example.test/v1/dossiers");
+    assert.equal(apiRequests[0].headers.authorization,"Bearer session-only-token");
+    assert.equal(apiRequests[0].body["client-name"],"Atelier du Test");
+    assert.ok(!JSON.stringify(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)))).includes("session-only-token"));
     const pausedProcess=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
     assert.deepEqual(pausedProcess.data.pendingProcessState.completedSteps,["intake","store","check","calculate","summarize"]);
     assert.ok(pausedProcess.data.pendingProcessState.outputs.summary.draft.includes("Atelier du Test"));
