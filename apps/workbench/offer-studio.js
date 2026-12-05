@@ -1,5 +1,5 @@
 import { validateMacleDsl } from "../../dsl/validate.mjs";
-import { runMacleComposition, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
+import { planMacleProcess, runMacleComposition, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "macle-consultant-offer-model";
@@ -18,6 +18,7 @@ let model;
 let section = "offer";
 let selectedEntityId = "";
 let selectedProcessId = "";
+let processRoute = {};
 let selectedViewId = "";
 let selectedCapabilityId = "";
 let selectedRealizationId = "";
@@ -115,6 +116,17 @@ function renderDomain() {
 function renderPractice() {
   const selected = process();
   const processSelect = '<select class="editor-select" data-select-process>' + selectOptions(model.practice.processes, selected?.id) + '</select>';
+  const branches=(selected?.steps||[]).filter(step=>(step.next||[]).length>1).map(step=>
+    '<label class="process-route-choice">'+esc(step.label)+'<select data-process-route="'+esc(step.id)+'"><option value="">Choisir la suite…</option>'+
+    (step.next||[]).map(id=>'<option value="'+esc(id)+'" '+(processRoute[step.id]===id?"selected":"")+'>'+esc(selected.steps.find(item=>item.id===id)?.label||id)+'</option>').join("")+
+    '</select></label>'
+  ).join("");
+  const processPlan=selected?planMacleProcess(model,selected.id,{route:processRoute}):null;
+  const planMarkup=!selected?'':processPlan.status==="planned"
+    ?'<div class="process-plan-status is-ready">Parcours déterminé · '+processPlan.steps.length+' étapes</div><ol class="process-plan-list">'+processPlan.steps.map(step=>'<li><span>'+esc(step.label)+'</span><small>'+esc(step.actor)+' · '+(step.uses.length?step.uses.map(esc).join(", "):"sans composant lié")+'</small></li>').join("")+'</ol>'
+    :processPlan.status==="branch-required"
+      ?'<div class="process-plan-status is-pending">Choisissez une branche à l’étape « '+esc(processPlan.steps.at(-1)?.label||processPlan.at)+' » pour poursuivre l’aperçu.</div>'
+      :'<div class="process-plan-status is-invalid">'+(processPlan.diagnostics||[]).map(esc).join("<br>")+'</div>';
   const steps = (selected?.steps || []).map((step,index) => {
     const uses=multiSelectOptions(model.composition.nodes,step.uses||[],"id");
     const next=multiSelectOptions((selected?.steps||[]).filter(item=>item.id!==step.id),step.next||[]);
@@ -127,7 +139,7 @@ function renderPractice() {
   }).join("");
   return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes, les responsabilités, les composants mobilisés et les transitions. Vous pouvez relier plusieurs composants à une étape et définir plusieurs suites possibles.") +
     '<div class="editor-toolbar"><label>Processus ' + processSelect + '</label><button class="add-inline" type="button" data-action="add-process">＋ Processus</button></div>' +
-    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes et branchements</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
+    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes et branchements</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form><section class="editor-card process-plan"><div class="editor-card-head"><h3>Aperçu du parcours</h3><span class="editor-hint">Lecture seule</span></div><p>Le parcours suit vos transitions. Les embranchements demandent un choix explicite ; aucun composant n’est exécuté ici.</p>'+(branches?'<div class="process-route-choices">'+branches+'</div>':'')+planMarkup+'</section>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
 }
 
 function portLines(ports) {
@@ -569,7 +581,8 @@ $("#editor").addEventListener("change",event=>{
   if(target.matches("[data-relation-from]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationFrom);if(relation){relation.from=target.value;save();}return;}
   if(target.matches("[data-relation-to]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationTo);if(relation){relation.to=target.value;save();}return;}
   if(target.matches("[data-step-uses]")){const step=process().steps.find(item=>item.id===target.dataset.stepUses);if(step){step.uses=Array.from(target.selectedOptions).map(option=>option.value);save();}return;}
-  if(target.matches("[data-step-next]")){const step=process().steps.find(item=>item.id===target.dataset.stepNext);if(step){step.next=Array.from(target.selectedOptions).map(option=>option.value);save();}return;}
+  if(target.matches("[data-step-next]")){const step=process().steps.find(item=>item.id===target.dataset.stepNext);if(step){step.next=Array.from(target.selectedOptions).map(option=>option.value);processRoute={};save();renderEditor();}return;}
+  if(target.matches("[data-process-route]")){processRoute[target.dataset.processRoute]=target.value;renderEditor();return;}
   if(target.matches("[data-property-label]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyLabel);if(p)p.label=target.value;save();renderEditor();return;}
   if(target.matches("[data-property-required]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyRequired);if(p)p.required=target.checked;save();renderEditor();return;}
   if(target.matches("[data-step-label]")){const s=process().steps.find(x=>x.id===target.dataset.stepLabel);if(s)s.label=target.value;save();renderEditor();return;}
@@ -578,7 +591,7 @@ $("#editor").addEventListener("change",event=>{
   if(target.matches("[data-component-capability]")){const comp=view().components.find(x=>x.id===target.dataset.componentCapability);if(comp)comp.capability=target.value;save();renderEditor();return;}
   if(target.matches("[data-from-node]")){refreshConnectionPorts("from");return;}
   if(target.matches("[data-to-node]")){refreshConnectionPorts("to");return;}
-  if(target.matches("[data-select-process]")){selectedProcessId=target.value;renderEditor();return;}
+  if(target.matches("[data-select-process]")){selectedProcessId=target.value;processRoute={};renderEditor();return;}
   if(target.matches("[data-select-view]")){selectedViewId=target.value;renderEditor();return;}
   if(target.matches("[data-select-capability]")){selectedCapabilityId=target.value;renderEditor();return;}
   if(target.matches("[data-select-realization]")){selectedRealizationId=target.value;renderEditor();return;}
