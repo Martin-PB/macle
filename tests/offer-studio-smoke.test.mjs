@@ -157,6 +157,8 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     const decisionStep=practiceState.practice.processes[0].steps.find(item=>item.id==="check");
     assert.deepEqual(decisionStep.uses,["rules","manual-component"]);
     assert.deepEqual(decisionStep.next,["calculate","review"]);
+    // The added demo node is intentionally unconnected; keep only the executable rules node for dossier execution.
+    await page.locator('[data-step-uses="check"]').selectOption(["rules"]);
     await page.locator(".process-plan-status.is-pending").waitFor();
     await page.locator('[data-process-route="check"]').selectOption("review");
     await page.locator(".process-plan-status.is-ready").waitFor();
