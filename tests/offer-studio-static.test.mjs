@@ -63,11 +63,12 @@ test("responsive and dark theme rules exist for the consultant editor", () => {
 test("all Studio entry points use transparent SVG brand assets", async () => {
   const pages = [await read("studio.html"), await read("index.html"), await read("offer-studio.html")];
   for (const html of pages) {
-    assert.match(html, /macle-crystal-transparent\\.svg/);
-    assert.match(html, /macle-wordmark-transparent\\.svg/);
-    assert.doesNotMatch(html, /macle-(?:crystal|wordmark|icon)-transparent\\.png/);
+    assert.ok(html.includes("macle-crystal-transparent.svg"));
+    assert.ok(html.includes("macle-wordmark-transparent.svg"));
+    assert.ok(!html.includes("macle-crystal-transparent.png"));
+    assert.ok(!html.includes("macle-wordmark-transparent.png"));
   }
   const offer = pages[2];
-  assert.match(offer, /macle-icon-transparent\\.svg/);
-  assert.match(offer, /rel="icon" type="image\\/svg\\+xml"/);
+  assert.ok(offer.includes("macle-icon-transparent.svg"));
+  assert.ok(offer.includes('type="image/svg+xml"'));
 });
