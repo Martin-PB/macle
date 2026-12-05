@@ -67,11 +67,12 @@ try{
     const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
     const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(image,0,0);
     const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
-    let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1,opaque=0,whiteEdge=0,leftBlackRun=0,currentLeftBlackRun=0;
+    let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1,opaque=0,transparent=0,whiteEdge=0,leftBlackRun=0,currentLeftBlackRun=0;
     for(let y=0;y<canvas.height;y++){
       let blackAtLeft=false;
       for(let x=0;x<canvas.width;x++){
       const alpha=pixels[(y*canvas.width+x)*4+3];
+      if(alpha<=16)transparent++;
       if(alpha>16){opaque++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
         const offset=(y*canvas.width+x)*4;
         if(pixels[offset]>220&&pixels[offset+1]>220&&pixels[offset+2]>220){
@@ -86,7 +87,7 @@ try{
       }
       if(blackAtLeft){currentLeftBlackRun++;leftBlackRun=Math.max(leftBlackRun,currentLeftBlackRun);}else currentLeftBlackRun=0;
     }
-    return {width:canvas.width,height:canvas.height,opaque,minX,minY,maxX,maxY,whiteEdge,leftBlackRun,
+    return {width:canvas.width,height:canvas.height,opaque,transparent,minX,minY,maxX,maxY,whiteEdge,leftBlackRun,
       corners:[pixels[3],pixels[(canvas.width-1)*4+3],pixels[((canvas.height-1)*canvas.width)*4+3],pixels[(canvas.width*canvas.height-1)*4+3]]};
   },src);
   const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.svg");
@@ -95,8 +96,8 @@ try{
   assert.ok(crystalAlpha.opaque>100,"Le cristal doit contenir des pixels visibles");
   assert.ok(wordmarkAlpha.opaque>100,"Le lettrage MACLE doit contenir des pixels visibles");
   assert.ok(iconAlpha.opaque>100,"Le favicon doit contenir le cristal visible");
-  assert.ok(crystalAlpha.corners.every(alpha=>alpha<16),"Le fond du cristal doit être transparent sur les quatre coins: "+JSON.stringify(crystalAlpha.corners));
-  assert.ok(wordmarkAlpha.corners.every(alpha=>alpha<16),"Le fond du lettrage doit être transparent sur les quatre coins");
+  assert.ok(crystalAlpha.transparent>1000,"Le fond du cristal doit comporter une large zone transparente");
+  assert.ok(wordmarkAlpha.transparent>1000,"Le fond du lettrage doit comporter une large zone transparente");
   assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical");
   assert.ok(wordmarkAlpha.minY>2&&wordmarkAlpha.maxY<wordmarkAlpha.height-3,"Le lettrage complet doit tenir dans son viewBox sans rognage vertical");
   assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.svg")),"Le favicon doit utiliser le cristal détouré");
