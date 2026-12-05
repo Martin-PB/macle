@@ -2,6 +2,13 @@ export function validateMacleDsl(model) {
   const errors = [];
   if (!model || model.dslVersion !== "0.1.0") errors.push("dslVersion must be 0.1.0");
   if (!model?.workspace?.id || !model?.offer?.id || !model?.offer?.title) errors.push("workspace and offer identity are required");
+  const containsSecretField = (value, path, owner) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return;
+    for (const [key,child] of Object.entries(value)) {
+      if (/^(password|passwd|secret|token|api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|private[_-]?key)$/i.test(key)) errors.push(`${owner} contains a secret-like field at ${path}.${key}; use secretRefs instead`);
+      else containsSecretField(child,path+"."+key,owner);
+    }
+  };
   const unique = (items, label) => {
     const seen = new Set();
     for (const item of items || []) {
@@ -15,6 +22,7 @@ export function validateMacleDsl(model) {
   const resourceIds = unique(model?.resources, "resource");
   for (const resource of model?.resources || []) {
     if (!/^[a-z][a-z0-9._-]*$/.test(resource.type || "")) errors.push(`resource ${resource.id} has an invalid type identifier`);
+    containsSecretField(resource.config || {},`resources.${resource.id}.config`,`resource ${resource.id}`);
     for (const [name,ref] of Object.entries(resource.secretRefs || {})) {
       if (typeof ref !== "string" || !ref.trim()) errors.push(`resource ${resource.id} secret reference ${name} must be a non-empty opaque string`);
     }
@@ -61,6 +69,7 @@ export function validateMacleDsl(model) {
     if (!capability) errors.push(`realization ${realization.id} implements unknown capability ${realization.capability}`);
     if (!realization.adapter || !realization.protocol) errors.push(`realization ${realization.id} must declare adapter and protocol`);
     if (realization.config?.resourceRef && !resourceIds.has(realization.config.resourceRef)) errors.push(`realization ${realization.id} references unknown resource ${realization.config.resourceRef}`);
+    containsSecretField(realization.config || {},`realizations.${realization.id}.config`,`realization ${realization.id}`);
     if (!realization.contract) errors.push(`realization ${realization.id} must declare its implementation contract`);
     for (const direction of ["inputs", "outputs"]) {
       const actual = realization.contract?.[direction] || [];
