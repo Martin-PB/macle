@@ -125,33 +125,62 @@ function renderDomain() {
     '<div class="editor-list">' + (relations || '<div class="empty-note">Aucune relation déclarée. Reliez les objets qui composent votre domaine.</div>') + '</div></div>';
 }
 
+function processDestinations(step) {
+  return Array.isArray(step.transitions) ? step.transitions.map(transition=>transition.to) : (step.next||[]);
+}
+function transitionValueType(value) {
+  return value===null?"null":typeof value==="boolean"?"boolean":typeof value==="number"?"number":"string";
+}
+function parseTransitionValue(value,type) {
+  if(type==="boolean")return value==="true";
+  if(type==="number")return Number(value);
+  if(type==="null")return null;
+  return String(value);
+}
 function renderPractice() {
   const selected = process();
   const processSelect = '<select class="editor-select" data-select-process>' + selectOptions(model.practice.processes, selected?.id) + '</select>';
-  const branches=(selected?.steps||[]).filter(step=>(step.next||[]).length>1).map(step=>
-    '<label class="process-route-choice">'+esc(step.label)+'<select data-process-route="'+esc(step.id)+'"><option value="">Choisir la suite…</option>'+
-    (step.next||[]).map(id=>'<option value="'+esc(id)+'" '+(processRoute[step.id]===id?"selected":"")+'>'+esc(selected.steps.find(item=>item.id===id)?.label||id)+'</option>').join("")+
-    '</select></label>'
-  ).join("");
+  const branches=(selected?.steps||[]).filter(step=>processDestinations(step).length>1||(step.transitions||[]).some(transition=>transition.when)).map(step=>{
+    const destinations=processDestinations(step);
+    return '<label class="process-route-choice">'+esc(step.label)+'<select data-process-route="'+esc(step.id)+'"><option value="">Choisir la suite…</option>'+
+      destinations.map(id=>'<option value="'+esc(id)+'" '+(processRoute[step.id]===id?"selected":"")+'>'+esc(selected.steps.find(item=>item.id===id)?.label||id)+'</option>').join("")+
+      '</select></label>';
+  }).join("");
   const processPlan=selected?planMacleProcess(model,selected.id,{route:processRoute}):null;
   const planMarkup=!selected?'':processPlan.status==="planned"
     ?'<div class="process-plan-status is-ready">Parcours déterminé · '+processPlan.steps.length+' étapes</div><ol class="process-plan-list">'+processPlan.steps.map(step=>'<li><span>'+esc(step.label)+'</span><small>'+esc(step.actor)+' · '+(step.uses.length?step.uses.map(esc).join(", "):"sans composant lié")+'</small></li>').join("")+'</ol>'
     :processPlan.status==="branch-required"
-      ?'<div class="process-plan-status is-pending">Choisissez une branche à l’étape « '+esc(processPlan.steps.at(-1)?.label||processPlan.at)+' » pour poursuivre l’aperçu.</div>'
+      ?'<div class="process-plan-status is-pending">Aperçu statique : choisissez une branche à l’étape « '+esc(processPlan.steps.at(-1)?.label||processPlan.at)+' ». Les gardes ne sont évaluées qu’à l’exécution.</div>'
       :'<div class="process-plan-status is-invalid">'+(processPlan.diagnostics||[]).map(esc).join("<br>")+'</div>';
   const steps = (selected?.steps || []).map((step,index) => {
     const uses=multiSelectOptions(model.composition.nodes,step.uses||[],"id");
+    const destinations=processDestinations(step);
+    const mode=Array.isArray(step.transitions)?"guarded":"manual";
     const next=multiSelectOptions((selected?.steps||[]).filter(item=>item.id!==step.id),step.next||[]);
+    const transitionRows=(step.transitions||[]).map((transition,transitionIndex)=>{
+      const condition=transition.when||{};
+      const type=transitionValueType(condition.value);
+      return '<div class="guarded-transition"><div class="guarded-transition-head"><label>Destination<select data-transition-to="'+esc(step.id)+'" data-index="'+transitionIndex+'">'+selectOptions((selected?.steps||[]).filter(item=>item.id!==step.id),transition.to)+'</select></label>'+
+        '<label>Règle<select data-transition-kind="'+esc(step.id)+'" data-index="'+transitionIndex+'"><option value="guarded" '+(transition.when?"selected":"")+'>Si condition vraie</option><option value="fallback" '+(!transition.when?"selected":"")+'>Sinon (repli)</option></select></label>'+
+        '<button class="remove-button" type="button" data-action="remove-transition" data-id="'+esc(step.id)+'" data-index="'+transitionIndex+'" aria-label="Supprimer la transition">×</button></div>'+
+        (transition.when?'<div class="guarded-transition-condition"><label>Chemin de donnée<input data-transition-path="'+esc(step.id)+'" data-index="'+transitionIndex+'" value="'+esc(condition.path||"")+'" placeholder="outputs.rules.result.complete"></label>'+
+        '<label>Opérateur<select data-transition-op="'+esc(step.id)+'" data-index="'+transitionIndex+'">'+["eq","neq","gt","gte","lt","lte","contains","exists"].map(op=>'<option value="'+op+'" '+(condition.op===op?"selected":"")+'>'+op+'</option>').join("")+'</select></label>'+
+        '<label>Type<select data-transition-value-type="'+esc(step.id)+'" data-index="'+transitionIndex+'">'+["string","boolean","number","null"].map(valueType=>'<option value="'+valueType+'" '+(type===valueType?"selected":"")+'>'+valueType+'</option>').join("")+'</select></label>'+
+        '<label>Valeur<input data-transition-value="'+esc(step.id)+'" data-index="'+transitionIndex+'" value="'+(condition.value===null?"":esc(condition.value))+'" placeholder="true"></label></div>':'<small class="transition-fallback-note">Cette transition est utilisée si aucune garde ne correspond.</small>')+'</div>';
+    }).join("");
+    const transitionEditor=mode==="guarded"
+      ?'<div class="guarded-transition-list">'+(transitionRows||'<div class="empty-note">Aucune transition. Ajoutez une première destination.</div>')+'</div><button class="add-inline" type="button" data-action="add-transition" data-id="'+esc(step.id)+'">＋ Transition</button>'
+      :'<select multiple size="3" data-step-next="'+esc(step.id)+'">'+next+'</select>';
     return '<div class="practice-step"><div class="editor-row practice-row"><div><input data-step-label="' + esc(step.id) + '" value="' + esc(step.label) + '"><small>' + String(index + 1).padStart(2,"0") + ' · étape métier</small></div>' +
       '<select data-step-kind="' + esc(step.id) + '">' + ["human","service","decision","event","message","end"].map(kind => '<option value="' + kind + '" ' + (step.kind === kind ? "selected" : "") + '>' + kind + '</option>').join("") + '</select>' +
       '<input data-step-actor="' + esc(step.id) + '" value="' + esc(step.actor || "") + '" aria-label="Acteur">' +
       '<button class="remove-button" type="button" data-action="remove-step" data-id="' + esc(step.id) + '" aria-label="Supprimer l’étape">×</button></div>' +
       '<div class="practice-bindings"><label>Composants utilisés<select multiple size="3" data-step-uses="' + esc(step.id) + '">' + uses + '</select></label>' +
-      '<label>Étapes suivantes (embranchements)<select multiple size="3" data-step-next="' + esc(step.id) + '">' + next + '</select></label></div></div>';
+      '<div class="transition-editor"><label>Type de branchement<select data-step-transition-mode="'+esc(step.id)+'"><option value="manual" '+(mode==="manual"?"selected":"")+'>Choix manuel</option><option value="guarded" '+(mode==="guarded"?"selected":"")+'>Conditions déclaratives</option></select></label><div class="transition-editor-content">'+transitionEditor+'</div></div></div></div>';
   }).join("");
-  return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes, les responsabilités, les composants mobilisés et les transitions. Vous pouvez relier plusieurs composants à une étape et définir plusieurs suites possibles.") +
+  return intro("03 · PRATIQUE PROFESSIONNELLE", "Formaliser votre méthode", "Décrivez les étapes, les responsabilités et les composants mobilisés. Choisissez des suites manuelles ou des transitions conditionnelles évaluées sur les résultats des composants.") +
     '<div class="editor-toolbar"><label>Processus ' + processSelect + '</label><button class="add-inline" type="button" data-action="add-process">＋ Processus</button></div>' +
-    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes et branchements</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form><section class="editor-card process-plan"><div class="editor-card-head"><h3>Aperçu du parcours</h3><span class="editor-hint">Lecture seule</span></div><p>Le parcours suit vos transitions. Les embranchements demandent un choix explicite ; aucun composant n’est exécuté ici.</p>'+(branches?'<div class="process-route-choices">'+branches+'</div>':'')+planMarkup+'</section>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
+    (selected ? '<form id="process-form" class="editor-card"><div class="editor-form-grid">' + field("Nom du processus","label",selected.label,{full:true,required:true}) + field("Finalité","purpose",selected.purpose || "",{full:true,multiline:true}) + '</div><div class="editor-card-head" style="margin-top:18px"><h3>Étapes et branchements</h3><button class="add-inline" type="button" data-action="add-step">＋ Étape</button></div><div class="editor-list">' + (steps || '<div class="empty-note">Aucune étape définie.</div>') + '</div><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-process">Enregistrer le processus</button></div></form><section class="editor-card process-plan"><div class="editor-card-head"><h3>Aperçu du parcours</h3><span class="editor-hint">Lecture seule</span></div><p>Le parcours suit vos transitions. L’aperçu ne simule pas les résultats des composants et ne les exécute pas.</p>'+(branches?'<div class="process-route-choices">'+branches+'</div>':'')+planMarkup+'</section>' : '<div class="empty-note">Créez un processus pour décrire votre méthode.</div>');
 }
 
 function portLines(ports) {
