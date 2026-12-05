@@ -70,3 +70,21 @@ Règles de routage :
 - Plusieurs transitions sans garde : choix humain explicite, comme avec `next`.
 
 Le Studio permet de basculer une étape entre branchement manuel et gardes déclaratives, de choisir les destinations, chemins, opérateurs et valeurs typées. Le planificateur statique ne connaît pas les sorties d'exécution : il montre donc les branches possibles sans prétendre évaluer leurs gardes.
+
+
+## Adaptateurs et moteurs d'exécution
+
+Le DSL déclare un identifiant d'adaptateur sur chaque réalisation, mais ne contient jamais son code. Le runtime expose `createAdapterRegistry(extensions)` pour qu'un hôte de confiance fournisse explicitement des implémentations. Les identifiants natifs ne peuvent pas être remplacés ; les identifiants supplémentaires sont validés et doivent pointer vers des fonctions fournies par l'hôte.
+
+```js
+const registry = createAdapterRegistry({
+  "company.sql-query": ({ inputs, config, context, realization }) => ({
+    outputs: { rows: [] }
+  })
+});
+const result = runMacleComposition(model, { input, adapterRegistry: registry });
+```
+
+Le même registre est transmis à `runMacleProcess`, y compris lors de la reprise d'un état. Un modèle importé ne peut donc ni charger un module, ni exécuter une fonction, ni remplacer un adaptateur natif. L'hôte doit décider quelles extensions sont installées et autorisées.
+
+Limite actuelle : l'interface d'adaptateur est synchrone. Les connecteurs réseau, SQL distants et moteurs IA asynchrones nécessitent encore une API d'exécution asynchrone, la gestion des délais, annulations, erreurs transitoires et secrets hors du DSL. Aucun adaptateur externe de production n'est livré à ce stade.
