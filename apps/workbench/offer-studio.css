@@ -167,3 +167,27 @@ html[data-theme="dark"] .offer-studio .practice-bindings select{background:#2632
   .offer-studio .relation-row{grid-template-columns:1fr}
   .offer-studio .practice-bindings{grid-template-columns:1fr}
 }
+
+.offer-studio .process-plan{margin-top:16px}
+.offer-studio .process-plan>p{font-size:11px;line-height:1.55;color:#748198;margin:8px 0 14px}
+.offer-studio .process-route-choices{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.offer-studio .process-route-choice{display:grid;gap:5px;min-width:180px;font-size:10px;font-weight:700;color:#66758b}
+.offer-studio .process-route-choice select{border:1px solid #dfe5ee;border-radius:6px;padding:8px;background:#fff;color:#33435b;font:500 11px "DM Sans",sans-serif}
+.offer-studio .process-plan-status{border-radius:6px;padding:9px 11px;font-size:11px;line-height:1.45}
+.offer-studio .process-plan-status.is-ready{background:#eaf7f0;color:#176b45}
+.offer-studio .process-plan-status.is-pending{background:#fff6e5;color:#80520a}
+.offer-studio .process-plan-status.is-invalid{background:#fff0ef;color:#a33c36}
+.offer-studio .process-plan-list{display:grid;gap:8px;list-style:none;padding:12px 0 0;margin:0;counter-reset:process}
+.offer-studio .process-plan-list li{counter-increment:process;display:grid;grid-template-columns:24px 1fr;gap:3px 8px;padding:8px 10px;border:1px solid #e8ecf2;border-radius:7px}
+.offer-studio .process-plan-list li:before{content:counter(process,decimal-leading-zero);grid-row:span 2;font-size:10px;font-weight:700;color:#8090a7}
+.offer-studio .process-plan-list li span{font-size:11px;font-weight:700;color:#33435b}
+.offer-studio .process-plan-list li small{font-size:9px;color:#7c899c}
+html[data-theme="dark"] .offer-studio .process-plan>p,
+html[data-theme="dark"] .offer-studio .process-route-choice{color:#b4c0d0}
+html[data-theme="dark"] .offer-studio .process-route-choice select{background:#263244;border-color:#4a5870;color:#e8edf4}
+html[data-theme="dark"] .offer-studio .process-plan-list li{border-color:#4a5870}
+html[data-theme="dark"] .offer-studio .process-plan-list li span{color:#e8edf4}
+html[data-theme="dark"] .offer-studio .process-plan-list li small{color:#b4c0d0}
+html[data-theme="dark"] .offer-studio .process-plan-status.is-ready{background:#193b30;color:#a6e2c3}
+html[data-theme="dark"] .offer-studio .process-plan-status.is-pending{background:#47361c;color:#f2d39b}
+html[data-theme="dark"] .offer-studio .process-plan-status.is-invalid{background:#4a2526;color:#ffb7b2}

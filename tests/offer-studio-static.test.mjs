@@ -46,6 +46,10 @@ test("human approval gates report generation in the UI", () => {
   assert.ok(script.includes("function addRelation"));
   assert.ok(script.includes("data-step-uses"));
   assert.ok(script.includes("data-step-next"));
+  assert.ok(script.includes("planMacleProcess"));
+  assert.ok(script.includes("data-process-route"));
+  assert.ok(script.includes("Aperçu du parcours"));
+  assert.ok(css.includes(".process-plan-list"));
 });
 
 test("PWA manifest opens the consultant Studio", () => {
