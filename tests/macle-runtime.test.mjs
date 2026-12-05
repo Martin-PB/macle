@@ -368,3 +368,67 @@ test("asynchronous process interpreter resumes across an async adapter and human
   assert.equal(completed.status,"completed");
   assert.ok(completed.outputs.report.report.includes("Synthèse validée"));
 });
+
+test("host adapters receive typed resources and resolve only declared secret references", () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  const realization=changed.realizations.find(item=>item.id===storeNode.realization);
+  realization.adapter="company.sql.query";
+  realization.config={resourceRef:"customer-db"};
+  changed.resources=[{
+    id:"customer-db",type:"sql.postgresql",label:"Base dossiers",
+    config:{host:"db.example.test",database:"consulting"},
+    secretRefs:{password:"vault://consultant/db-password"}
+  }];
+  let resolvedRef;
+  const registry=createAdapterRegistry({
+    "company.sql.query":({inputs,resource,context,realization})=>{
+      assert.equal(resource.id,"customer-db");
+      assert.equal(resource.config.host,"db.example.test");
+      const password=context.resolveSecret("password");
+      assert.equal(password,"test-secret");
+      return {outputs:{[realization.contract.outputs[0].id]:{...inputs[realization.contract.inputs[0].id],id:"db-row-1"}}};
+    }
+  },{resolveSecret:ref=>{resolvedRef=ref;return "test-secret";}});
+  const result=runMacleComposition(changed,{...options,approval:true,adapterRegistry:registry});
+  assert.equal(result.status,"completed");
+  assert.equal(result.outputs["case-store"].stored.id,"db-row-1");
+  assert.equal(resolvedRef,"vault://consultant/db-password");
+  assert.ok(!JSON.stringify(changed).includes("test-secret"));
+});
+
+test("secret resolution cannot access undeclared references or proceed without a host resolver", () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  const realization=changed.realizations.find(item=>item.id===storeNode.realization);
+  realization.adapter="company.sql.query";
+  realization.config={resourceRef:"customer-db"};
+  changed.resources=[{id:"customer-db",type:"sql.postgresql",config:{},secretRefs:{password:"vault://db/password"}}];
+  const adapter=({context})=>{context.resolveSecret("admin-token");return {outputs:{stored:{id:"should-not-run"}}};};
+  const withoutResolver=runMacleComposition(changed,{...options,adapterRegistry:createAdapterRegistry({"company.sql.query":adapter})});
+  assert.equal(withoutResolver.status,"failed");
+  assert.equal(withoutResolver.error.code,"ADAPTER_EXECUTION_FAILED");
+  const undeclared=runMacleComposition(changed,{...options,adapterRegistry:createAdapterRegistry({"company.sql.query":adapter},{resolveSecret:()=> "secret"})});
+  assert.equal(undeclared.status,"failed");
+  assert.match(undeclared.error.message,/not declared/);
+});
+
+test("asynchronous host secret resolution is awaited by async adapters", async () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  const realization=changed.realizations.find(item=>item.id===storeNode.realization);
+  realization.adapter="company.sql.query";
+  realization.config={resourceRef:"customer-db"};
+  changed.resources=[{id:"customer-db",type:"sql.postgresql",config:{host:"db.example.test"},secretRefs:{password:"vault://db/password"}}];
+  const registry=createAdapterRegistry({
+    "company.sql.query":async({inputs,resource,context,realization})=>{
+      const password=await context.resolveSecret("password");
+      assert.equal(password,"async-secret");
+      assert.equal(resource.id,"customer-db");
+      return {outputs:{[realization.contract.outputs[0].id]:{...inputs[realization.contract.inputs[0].id],id:"async-db-row"}}};
+    }
+  },{resolveSecret:async ref=>{assert.equal(ref,"vault://db/password");return "async-secret";}});
+  const result=await runMacleCompositionAsync(changed,{...options,approval:true,adapterRegistry:registry});
+  assert.equal(result.status,"completed");
+  assert.equal(result.outputs["case-store"].stored.id,"async-db-row");
+});
