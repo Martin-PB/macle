@@ -194,7 +194,7 @@ function renderArchitecture() {
   const selectedRealization=realization();
   const selectedResource=resource();
   const realizationConfig={...(selectedRealization?.config||{})};delete realizationConfig.resourceRef;
-  const adapterIds=["data.local","rules.table","compute.expression","document.template","human.task","document.local","data.sql","ai.provider","compute.service","workflow.engine","ui.component","http.client","message.queue"];
+  const adapterIds=["data.local","rules.table","compute.expression","document.template","human.task","document.local","data.sql","ai.provider","compute.service","workflow.engine","ui.component","http.client","http.json","message.queue"];
   const protocols=["local.sync","human.interaction","sql.query","https.request","event.stream","ui.binding","http.webhook","mcp.tools","openapi.http","asyncapi.message"];
   const capabilitySelect='<select class="editor-select" data-select-capability>'+selectOptions(model.capabilities,selectedCapability?.id)+'</select>';
   const realizationSelect='<select class="editor-select" data-select-realization>'+selectOptions(model.realizations,selectedRealization?.id)+'</select>';
