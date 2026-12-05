@@ -12,6 +12,13 @@ export function validateMacleDsl(model) {
   };
   const entityIds = unique(model?.domain?.entities, "entity");
   const capabilityIds = unique(model?.capabilities, "capability");
+  const resourceIds = unique(model?.resources, "resource");
+  for (const resource of model?.resources || []) {
+    if (!/^[a-z][a-z0-9._-]*$/.test(resource.type || "")) errors.push(`resource ${resource.id} has an invalid type identifier`);
+    for (const [name,ref] of Object.entries(resource.secretRefs || {})) {
+      if (typeof ref !== "string" || !ref.trim()) errors.push(`resource ${resource.id} secret reference ${name} must be a non-empty opaque string`);
+    }
+  }
   unique(model?.realizations, "realization");
   const nodeIds = unique(model?.composition?.nodes, "composition node");
   for (const entity of model?.domain?.entities || []) {
@@ -53,6 +60,7 @@ export function validateMacleDsl(model) {
     const capability = capabilityById.get(realization.capability);
     if (!capability) errors.push(`realization ${realization.id} implements unknown capability ${realization.capability}`);
     if (!realization.adapter || !realization.protocol) errors.push(`realization ${realization.id} must declare adapter and protocol`);
+    if (realization.config?.resourceRef && !resourceIds.has(realization.config.resourceRef)) errors.push(`realization ${realization.id} references unknown resource ${realization.config.resourceRef}`);
     if (!realization.contract) errors.push(`realization ${realization.id} must declare its implementation contract`);
     for (const direction of ["inputs", "outputs"]) {
       const actual = realization.contract?.[direction] || [];
