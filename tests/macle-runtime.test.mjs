@@ -49,6 +49,14 @@ test("topological planner rejects cycles", () => {
   ), /cycle/);
 });
 
+test("summary template is data-driven and safely interpolated", () => {
+  const customized = structuredClone(model);
+  customized.realizations.find(x => x.id === "local-summary-template").config.template = "Dossier {{client-name}} · {{completeness}} % · {{missingFields}}";
+  const result = runMacleComposition(customized, { ...options, approval: true });
+  assert.equal(result.status, "completed");
+  assert.ok(result.outputs.report.report.includes("Dossier Atelier des Possibles · 100 % · aucune"));
+});
+
 test("local execution is deterministic for the same input", () => {
   const first = runMacleComposition(model, { ...options, approval: true });
   const second = runMacleComposition(model, { ...options, approval: true });
