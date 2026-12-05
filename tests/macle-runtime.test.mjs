@@ -57,6 +57,19 @@ test("summary template is data-driven and safely interpolated", () => {
   assert.ok(result.outputs.report.report.includes("Dossier Atelier des Possibles · 100 % · aucune"));
 });
 
+test("local adapters follow declared port identifiers instead of hardcoded names", () => {
+  const customized = structuredClone(model);
+  const store = customized.realizations.find(item => item.id === "local-case-store");
+  const capability = customized.capabilities.find(item => item.id === store.capability);
+  capability.inputs[0].id = "payload";
+  capability.outputs[0].id = "stored-record";
+  store.contract = { inputs: structuredClone(capability.inputs), outputs: structuredClone(capability.outputs) };
+  customized.composition.connections.find(connection => connection.from.node === "case-store").from.port = "stored-record";
+  const result = runMacleComposition(customized, { input: { "case-store": { payload: input } }, approval: true });
+  assert.equal(result.status, "completed");
+  assert.ok(result.outputs.report.report.includes("Atelier des Possibles"));
+});
+
 test("local execution is deterministic for the same input", () => {
   const first = runMacleComposition(model, { ...options, approval: true });
   const second = runMacleComposition(model, { ...options, approval: true });
