@@ -98,7 +98,7 @@ try{
   assert.ok(iconAlpha.opaque>100,"Le favicon doit contenir le cristal visible");
   assert.ok(crystalAlpha.transparent>1000,"Le fond du cristal doit comporter une large zone transparente");
   assert.ok(wordmarkAlpha.transparent>1000,"Le fond du lettrage doit comporter une large zone transparente");
-  assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical");
+  assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical: "+JSON.stringify({minY:crystalAlpha.minY,maxY:crystalAlpha.maxY,height:crystalAlpha.height}));
   assert.ok(wordmarkAlpha.minY>2&&wordmarkAlpha.maxY<wordmarkAlpha.height-3,"Le lettrage complet doit tenir dans son viewBox sans rognage vertical");
   assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.svg")),"Le favicon doit utiliser le cristal détouré");
 
