@@ -37,8 +37,9 @@ test("consultant data is persisted and exported from browser storage", () => {
 test("human approval gates report generation in the UI", () => {
   assert.ok(script.includes("approve-case"));
   assert.ok(script.includes("reject-case"));
-  assert.ok(script.includes("runMacleComposition(model,{input:"));
-  assert.ok(script.includes("approval:true"));
+  assert.ok(script.includes("runMacleProcess(model,{processId,input:compositionInput(record)}"));
+  assert.ok(script.includes("pendingProcessState"));
+  assert.ok(script.includes("function continueCaseBranch"));
   assert.ok(script.includes("function renderCaseField"));
   assert.ok(script.includes("function submitCapability"));
   assert.ok(script.includes("function submitRealization"));
