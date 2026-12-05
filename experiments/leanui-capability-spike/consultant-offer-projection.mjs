@@ -137,7 +137,7 @@ export function projectConsultantOfferToLeanUi(model) {
     addNode({
       ...base(contractId,"domain","service_contract",capability.label,500,row*180),
       interfaceName,methods:methods.length?methods.map(item=>({name:item.name,params:item.params,returnType:item.returnType,isAsync:item.isAsync,summary:item.summary})): [{
-        name:capability.id,params:(capability.inputs||[]).map(port=>({name:port.id,type:portType(port.mediaType)})),returnType:portType(firstOutput?.mediaType),summary:"MACLE capability signature"
+        name:capability.id,params:(capability.inputs||[]).map(port=>({name:port.id,type:portType(port.mediaType)})),returnType:portType(firstOutput?.mediaType),isAsync:[...(capability.inputs||[]),...(capability.outputs||[])].some(port=>port.flow!=="single"),summary:"MACLE capability signature"
       }],
       description:"Projected from MACLE capability "+capability.id
     });
