@@ -177,8 +177,9 @@ test("process interpreter requires an explicit route choice and resumes from tha
 
 test("process interpreter can pause at a human-only step and explicitly resume it", () => {
   const humanOnly = structuredClone(model);
-  humanOnly.practice.processes[0].steps.find(step=>step.id==="store").kind="human";
-  humanOnly.practice.processes[0].steps.find(step=>step.id==="store").uses=[];
+  const steps=humanOnly.practice.processes[0].steps;
+  steps.find(step=>step.id==="intake").next=["human-check"];
+  steps.splice(1,0,{id:"human-check",kind:"human",label:"Confirmer le périmètre",actor:"Consultant",uses:[],next:["store"]});
   const started=runMacleProcess(humanOnly,{processId:"deliver-diagnostic",input:options.input});
   assert.equal(started.status,"waiting-for-human-step");
   const resumed=runMacleProcess(humanOnly,{state:started.state,completeHumanStep:true});
