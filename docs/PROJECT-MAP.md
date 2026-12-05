@@ -45,7 +45,8 @@ Meeting capture remains a separate workstream. Existing Chrome and Android proto
 - [DSL guide](../dsl/README.fr.md), [JSON Schema](../dsl/schema/offer-dsl-0.1.0.schema.json), [consultant diagnostic fixture](../dsl/examples/consultant-diagnostic.macle.json), and [semantic validator](../tools/validate-macle-dsl.mjs).
 - [MVP architecture brief](architecture/MVP-CONSULTANT-OFFER-DSL.md) and [competitive ecosystem study](studies/COMPOSITION-ECOSYSTEM-COMPETITORS-2026-12-05.md).
 - Initial scope: an individual consultant models an offer, domain, practice, capabilities, concrete realizations, ports, connections and work interfaces. Marketplace and multi-user collaboration are excluded.
-- Status: proposal and initial validation prototype; no general-purpose runtime or external provider integration is claimed.
+- Status: initial DSL, JSON Schema, semantic validator and allowlisted local execution prototype; the record store is in-memory per run. No general-purpose or external provider runtime is claimed.
+- [Local composition runtime](../tools/macle-runtime.mjs), [CLI runner](../tools/run-macle-composition.mjs), [runtime tests](../tests/macle-runtime.test.mjs), and [sample intake data](../dsl/examples/consultant-diagnostic.input.json).
 
 ## 4. Separate workstreams
 
