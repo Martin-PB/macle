@@ -64,17 +64,17 @@ Le schéma ne contient ni mot de passe, ni clé API, ni jeton, ni code exécutab
 
 ## 5. Contrats et branchements
 
-Chaque réalisation déclare au minimum :
+Chaque capacité déclare ses ports abstraits ; chaque réalisation expose un contrat d'implémentation qui doit les satisfaire. Elle déclare au minimum :
 - la capacité qu'elle réalise ;
 - son type d'adaptateur ;
-- les ports nommés d'entrée et de sortie ;
+- les ports nommés d'entrée et de sortie de son contrat d'implémentation, compatibles avec ceux de la capacité ;
 - le type de données / schéma et le protocole de chaque port ;
 - les effets (lecture, écriture, réseau, calcul, appel externe, interaction humaine) ;
 - les contraintes (local/distant, disponibilité, latence, coût si connu, permissions) ;
 - les propriétés connues, revendiquées, testées ou inconnues ;
 - les paramètres non secrets et la référence éventuelle à un secret externe.
 
-Une connexion est valide structurellement si ses nœuds et ports existent. Elle n'est compatible que si les types, schémas et protocoles déclarés sont compatibles. Une compatibilité comportementale reste un diagnostic distinct. L'absence de déclaration donne « inconnu », jamais « compatible ».
+Une connexion est valide structurellement si ses nœuds et ports d'implémentation existent. Elle n'est compatible que si les types de média et modes de flux déclarés concordent. Le protocole d'invocation de l'adaptateur (par exemple SQL, HTTP ou appel local) est distinct du mode de flux des données entre ports et ne doit pas être comparé naïvement d'un nœud à l'autre. Une compatibilité comportementale reste un diagnostic distinct. L'absence de déclaration donne « inconnu », jamais « compatible ».
 
 Les adaptateurs ne doivent pas être codés dans le DSL. Le DSL décrit une intention et un binding ; le runtime choisit un adaptateur installé et autorisé. Le premier registre d'adaptateurs peut contenir :
 - `ui.form` / `ui.view` : présentation et saisie contrôlées ;
