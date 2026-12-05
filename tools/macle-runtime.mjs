@@ -322,6 +322,7 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
       if (result.status !== "completed") return { ...result, state: current, waitingAt: step.id };
       current.outputs = result.outputs;
       current.records = result.records;
+      if (result.trace.some(item => item.adapter === "human.task")) approval = undefined;
     } else if (step.kind === "human" && completeHumanStep) {
       completeHumanStep = false;
     }
@@ -343,7 +344,6 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
     } else {
       current.currentStepId = next[0];
     }
-    approval = undefined;
   }
   return { status: "invalid", diagnostics: ["Process exceeded its safe step limit"] };
 }
