@@ -213,9 +213,36 @@ const adapters = {
   }
 };
 
-export function runMacleComposition(model, { input = {}, approval, nodeIds, priorOutputs = {}, priorRecords = {} } = {}) {
+
+/**
+ * Build a host-trusted adapter registry. Extensions are executable host code;
+ * they are never loaded from or evaluated out of a MACLE model.
+ */
+export function createAdapterRegistry(extensions = {}) {
+  const registry = new Map(Object.entries(adapters));
+  const entries = extensions instanceof Map ? [...extensions.entries()] : Object.entries(extensions);
+  for (const [id, execute] of entries) {
+    if (!/^[a-z][a-z0-9._-]*$/.test(id)) throw new Error("Invalid adapter identifier: " + id);
+    if (registry.has(id)) throw new Error("Adapter cannot replace a registered adapter: " + id);
+    if (typeof execute !== "function") throw new Error("Adapter must be a host function: " + id);
+    registry.set(id, execute);
+  }
+  return Object.freeze({
+    get: id => registry.get(id),
+    has: id => registry.has(id),
+    ids: () => Object.freeze([...registry.keys()]),
+    get size() { return registry.size; }
+  });
+}
+const defaultAdapterRegistry = createAdapterRegistry();
+export function registeredAdapterIdsFor(registry = defaultAdapterRegistry) {
+  return registry.ids();
+}
+
+export function runMacleComposition(model, { input = {}, approval, nodeIds, priorOutputs = {}, priorRecords = {}, adapterRegistry = defaultAdapterRegistry } = {}) {
   const diagnostics = validateMacleDsl(model);
   if (diagnostics.length) return { status: "invalid", diagnostics, trace: [] };
+  if (!adapterRegistry || typeof adapterRegistry.get !== "function") return { status: "invalid", diagnostics: ["A valid host adapter registry is required"], trace: [] };
 
   let order;
   try {
@@ -238,7 +265,7 @@ export function runMacleComposition(model, { input = {}, approval, nodeIds, prio
   for (const nodeId of order.filter(id => selectedNodes.has(id))) {
     const node = nodes.get(nodeId);
     const realization = realizations.get(node.realization);
-    const adapter = adapters[realization.adapter];
+    const adapter = adapterRegistry.get(realization.adapter);
     if (!adapter) {
       return {
         status: "failed",
@@ -290,7 +317,7 @@ export function runMacleComposition(model, { input = {}, approval, nodeIds, prio
  * gate, or requires an explicit choice between multiple outgoing transitions.
  * Component adapters are executed only for nodes bound to the current step.
  */
-export function runMacleProcess(model, { processId, input = {}, state, approval, routeChoice, completeHumanStep = false } = {}) {
+export function runMacleProcess(model, { processId, input = {}, state, approval, routeChoice, completeHumanStep = false, adapterRegistry = defaultAdapterRegistry } = {}) {
   const diagnostics = validateMacleDsl(model);
   if (diagnostics.length) return { status: "invalid", diagnostics };
   const process = (model.practice?.processes || []).find(item => item.id === (processId || state?.processId));
@@ -336,7 +363,8 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
         approval,
         nodeIds: step.uses,
         priorOutputs: current.outputs || {},
-        priorRecords: current.records || {}
+        priorRecords: current.records || {},
+        adapterRegistry
       });
       if (result.status === "waiting-for-human") {
         return { status: "waiting-for-human", state: current, waitingAt: step.id, pending: result.pending, trace: result.trace };
