@@ -48,7 +48,16 @@ Le canvas n'est pas le DSL ; un moteur d'exécution n'est pas le métamodèle ; 
 - Réserver Temporal/Kestra à des profils d'exécution lorsque le besoin de durabilité/orchestration le justifie.
 - Réutiliser JSON Schema pour les données et contrats ; BPMN/DMN pour les processus/décisions lorsque l'interopérabilité l'exige, par projection explicite et avec pertes documentées.
 
-### 3.3 Les standards de description sont des profils, pas le métamodèle MACLE\n\n- **OpenAPI 3.2.1** décrit une interface HTTP de façon indépendante du langage. MACLE peut importer ses opérations, schémas et exigences de sécurité dans le contrat d'une réalisation HTTP.\n- **AsyncAPI 3.1** décrit les API à messages et événements, leurs canaux, messages et protocoles. Il complète OpenAPI pour les interactions asynchrones.\n- **MCP** normalise l'exposition de tools, resources et prompts. Il peut fournir un adaptateur d'invocation vers un service ou agent ; il ne définit pas la sémantique métier de la capacité ni l'autorité d'exécution. L'interface MACLE doit rendre visibles les outils accessibles et demander confirmation pour les opérations sensibles.\n- **A2UI** sépare le protocole de génération d'interface du catalogue de composants et du renderer. C'est une référence sérieuse pour une future projection UI, à condition de conserver le catalogue MACLE contrôlé et de ne jamais laisser un modèle fournir du code arbitraire.\n\nCes formats doivent être importés ou exportés au niveau approprié : OpenAPI/AsyncAPI/MCP pour les frontières d'intégration, A2UI pour la projection de l'interface, JSON Schema pour les données, BPMN/DMN pour les processus et décisions. Aucun ne remplace le DSL canonique qui relie l'offre, le métier, les pratiques, les capacités et les réalisations.\n\n### 3.4 Pourquoi une couche MACLE reste nécessaire
+### 3.3 Les standards de description sont des profils, pas le métamodèle MACLE
+
+- **OpenAPI 3.2.1** décrit une interface HTTP de façon indépendante du langage. MACLE peut importer ses opérations, schémas et exigences de sécurité dans le contrat d'une réalisation HTTP.
+- **AsyncAPI 3.1** décrit les API à messages et événements, leurs canaux, messages et protocoles. Il complète OpenAPI pour les interactions asynchrones.
+- **MCP** normalise l'exposition de tools, resources et prompts. Il peut fournir un adaptateur d'invocation vers un service ou agent ; il ne définit pas la sémantique métier de la capacité ni l'autorité d'exécution. L'interface MACLE doit rendre visibles les outils accessibles et demander confirmation pour les opérations sensibles.
+- **A2UI** sépare le protocole de génération d'interface du catalogue de composants et du renderer. C'est une référence sérieuse pour une future projection UI, à condition de conserver le catalogue MACLE contrôlé et de ne jamais laisser un modèle fournir du code arbitraire.
+
+Ces formats doivent être importés ou exportés au niveau approprié : OpenAPI/AsyncAPI/MCP pour les frontières d'intégration, A2UI pour la projection de l'interface, JSON Schema pour les données, BPMN/DMN pour les processus et décisions. Aucun ne remplace le DSL canonique qui relie l'offre, le métier, les pratiques, les capacités et les réalisations.
+
+### 3.4 Pourquoi une couche MACLE reste nécessaire
 
 Un consultant ne pense pas d'abord en « nodes », « workers » ou « API calls ». Il pense à une offre, un client, un diagnostic, une méthode, des preuves, une décision et un livrable. MACLE doit préserver ce langage et le relier à des réalisations techniques. Un nœud SQL, un modèle IA et une étape humaine ne sont pas trois variantes interchangeables : ils portent des responsabilités, effets, risques et niveaux d'assurance différents.
 
@@ -69,6 +78,10 @@ Un consultant ne pense pas d'abord en « nodes », « workers » ou « API calls
 - Kestra : https://kestra.io/docs/tutorial/fundamentals ; https://kestra.io/docs/workflow-components/flow ; https://kestra.io/docs/workflow-components/plugins.
 - Temporal : https://docs.temporal.io/durable-execution ; https://docs.temporal.io/design-patterns.
 - Camunda / OMG : https://docs.camunda.io/docs/8.9/components/concepts/bpmn-dmn-feel/ ; https://docs.camunda.io/docs/components/modeler/dmn/ ; https://www.omg.org/spec/BPMN/ ; https://www.omg.org/spec/DMN/.
-- JSON Schema : https://json-schema.org/learn/getting-started-step-by-step ; https://json-schema.org/understanding-json-schema/about.\n- OpenAPI : https://spec.openapis.org/oas/latest.html.\n- AsyncAPI : https://www.asyncapi.com/docs ; https://www.asyncapi.com/docs/tools/generator/asyncapi-document.\n- MCP : https://modelcontextprotocol.io/specification/2025-06-18/server/tools (tools) ; https://modelcontextprotocol.io/specification/2025-06-18/basic (protocol overview).\n- A2UI : https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/docs/a2ui_protocol.md.
+- JSON Schema : https://json-schema.org/learn/getting-started-step-by-step ; https://json-schema.org/understanding-json-schema/about.
+- OpenAPI : https://spec.openapis.org/oas/latest.html.
+- AsyncAPI : https://www.asyncapi.com/docs ; https://www.asyncapi.com/docs/tools/generator/asyncapi-document.
+- MCP : https://modelcontextprotocol.io/specification/2026-07-28/server/tools (tools) ; https://modelcontextprotocol.io/specification/2026-07-28/basic (protocol overview).
+- A2UI : https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/docs/a2ui_protocol.md.
 
 Les sources comparatives secondaires servent uniquement à repérer des candidats ; les conclusions d'architecture doivent être confirmées sur les dépôts, licences et documentations officielles avant une décision d'adoption.
