@@ -621,6 +621,8 @@ $("#editor").addEventListener("input",event=>{
   const target=event.target;
   if(target.matches("[data-entity-label]")){const current=entity();if(current){current.label=target.value;save();}}
   if(target.matches("[data-relation-label]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationLabel);if(relation){relation.label=target.value;save();}}
+  if(target.matches("[data-transition-path]")){const step=process().steps.find(item=>item.id===target.dataset.transitionPath);const transition=step?.transitions?.[Number(target.dataset.index)];if(transition?.when){transition.when.path=target.value;save();}}
+  if(target.matches("[data-transition-value]")){const step=process().steps.find(item=>item.id===target.dataset.transitionValue);const transition=step?.transitions?.[Number(target.dataset.index)];const typeInput=$('[data-transition-value-type="'+target.dataset.transitionValue+'"][data-index="'+target.dataset.index+'"]');if(transition?.when&&typeInput){transition.when.value=parseTransitionValue(target.value,typeInput.value);save();}}
 });
 $("#editor").addEventListener("submit",event=>{
   event.preventDefault();
