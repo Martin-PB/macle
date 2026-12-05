@@ -300,10 +300,8 @@
         "write"
       ],
       "assurance": {
-        "status": "prototype",
-        "evidence": [
-          "local-adapter-tests"
-        ]
+        "status": "declared",
+        "evidence": []
       },
       "contract": {
         "inputs": [
@@ -332,10 +330,8 @@
         "compute"
       ],
       "assurance": {
-        "status": "tested",
-        "evidence": [
-          "rules-tests"
-        ]
+        "status": "declared",
+        "evidence": []
       },
       "contract": {
         "inputs": [
@@ -364,10 +360,8 @@
         "compute"
       ],
       "assurance": {
-        "status": "tested",
-        "evidence": [
-          "compute-tests"
-        ]
+        "status": "declared",
+        "evidence": []
       },
       "contract": {
         "inputs": [
@@ -458,7 +452,7 @@
         "write"
       ],
       "assurance": {
-        "status": "prototype",
+        "status": "declared",
         "evidence": []
       },
       "contract": {
@@ -520,10 +514,8 @@
         "compute"
       ],
       "assurance": {
-        "status": "tested",
-        "evidence": [
-          "summary-template-tests"
-        ]
+        "status": "declared",
+        "evidence": []
       },
       "contract": {
         "inputs": [
