@@ -97,11 +97,11 @@ Le MVP n'a pas à exécuter immédiatement tous les adaptateurs. Il doit en reva
 3. Le système enregistre le dossier.
 4. Un moteur de règles vérifie la présence des informations obligatoires et applique des critères explicites.
 5. Un calcul produit des indicateurs simples.
-6. Une IA peut proposer une synthèse à partir des seules données autorisées ; cette proposition est marquée comme non validée.
+6. Une synthèse locale déterministe est produite ; une réalisation IA alternative peut être sélectionnée plus tard, mais elle reste ici non connectée et non nécessaire au parcours démonstrateur.
 7. Le consultant examine les éléments, corrige et décide.
 8. Le système produit un rapport structuré et conserve les liens vers les sources et décisions.
 
-Le chemin heureux doit être démontrable localement sans compte fournisseur : stockage local, règles et calcul déterministes, étape humaine, rapport. Les nœuds SQL/IA distants doivent être représentables et testables avec des adaptateurs simulés, sans prétendre qu'un service réel a été appelé.
+Le chemin heureux doit être démontrable localement sans compte fournisseur : stockage local, règles et calcul déterministes, étape humaine, rapport. Les réalisations SQL/IA distantes doivent être représentables et testables avec des adaptateurs simulés, sans prétendre qu'un service réel a été appelé. L'exemple conserve une réalisation IA alternative dans le catalogue, mais ne la sélectionne pas dans la composition.
 
 ## 7. Critères d'acceptation du MVP
 
