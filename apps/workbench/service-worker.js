@@ -11,7 +11,7 @@ const SHELL=[
   "./assets/brand/macle-crystal-transparent.png?v=0.3.9",
   "./assets/brand/macle-wordmark-transparent.png?v=0.3.9",
   "./assets/brand/macle-icon-transparent.png?v=0.3.9",
-  "./assets/brand/macle-logo-transparent.png",
+  "./assets/brand/macle-logo.svg",
   "./studio.html",
   "./studio.css",
   "./studio.js"
