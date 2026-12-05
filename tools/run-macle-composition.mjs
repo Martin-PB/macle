@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
-import { runMacleComposition } from "./macle-runtime.mjs";
+import { planMacleProcess, runMacleComposition } from "./macle-runtime.mjs";
 
 function option(name) {
   const index = process.argv.indexOf(name);
@@ -12,15 +12,27 @@ async function main() {
   const modelPath = process.argv[2];
   const inputPath = option("--input");
   const outputPath = option("--output");
+  const processId = option("--process");
+  const planOnly = process.argv.includes("--plan");
+  const routeText = option("--route");
   const approveFlag = process.argv.includes("--approve");
   const rejectFlag = process.argv.includes("--reject");
-  if (!modelPath || !inputPath || (approveFlag && rejectFlag)) {
-    console.error("Usage: node tools/run-macle-composition.mjs <model.json> --input <input.json> [--approve|--reject] [--output <report.md>]");
+  if (!modelPath || (planOnly ? (!processId || inputPath || approveFlag || rejectFlag) : (!inputPath || (approveFlag && rejectFlag))) || (routeText && !planOnly)) {
+    console.error("Usage: node tools/run-macle-composition.mjs <model.json> --plan --process <process-id> [--route '{\"step-id\":\"next-step-id\"}'] OR <model.json> --input <input.json> [--approve|--reject] [--output <report.md>]");
     process.exitCode = 2;
     return;
   }
 
   const model = JSON.parse(await readFile(modelPath, "utf8"));
+  if (planOnly) {
+    let route = {};
+    try { route = routeText ? JSON.parse(routeText) : {}; }
+    catch { console.error("--route must be a JSON object"); process.exitCode = 2; return; }
+    const plan = planMacleProcess(model, processId, { route });
+    console.log(JSON.stringify(plan, null, 2));
+    if (plan.status === "invalid") process.exitCode = 1;
+    return;
+  }
   const input = JSON.parse(await readFile(inputPath, "utf8"));
   let approval = approveFlag ? true : rejectFlag ? false : undefined;
   let result = runMacleComposition(model, { input: { "case-store": { record: input } }, approval });

@@ -136,7 +136,8 @@ Le chemin heureux doit être démontrable localement sans compte fournisseur : s
 7. Exécuter le scénario local déterministe, avec modèle de synthèse configurable, validation humaine et rapport — livré.
 8. Persister offre, dossiers, validation en attente et rapports dans le navigateur ; import/export JSON et PWA hors ligne — livré via localStorage. IndexedDB, sauvegarde/restauration et gestion de versions restent à évaluer avant usage intensif.
 9. Éditer les relations métier, lier les étapes de pratique aux nœuds de composition et définir plusieurs transitions par étape — livré. Éprouver une projection réelle vers LeanUI sans en faire une dépendance — expérience partielle livrée avec rapport de pertes.
-10. Tester un adaptateur externe concret après définition des frontières de sécurité, permissions, secrets et assurance.
+10. Ajouter un planificateur de processus en lecture seule : ordre, références de composants, détection des cycles et des étapes inaccessibles ; choix explicite sur les branches multiples — livré. L'interpréteur qui exécute chaque étape du processus et reprend après interruption reste à construire.
+11. Tester un adaptateur externe concret après définition des frontières de sécurité, permissions, secrets et assurance.
 
 ## 10. Décisions non prises
 

@@ -31,10 +31,11 @@ Plusieurs réalisations peuvent satisfaire une capacité ; seule une instance pr
 
 ```sh
 node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json
+node tools/run-macle-composition.mjs dsl/examples/consultant-diagnostic.macle.json --plan --process deliver-diagnostic
 node tools/run-macle-composition.mjs dsl/examples/consultant-diagnostic.macle.json --input dsl/examples/consultant-diagnostic.input.json --approve --output /tmp/diagnostic-report.md
 ```
 
-Le validateur contrôle les identifiants, références, capacités, réalisations, ports et connexions. Le runtime local exécute seulement six adaptateurs allowlistés et demande une approbation humaine explicite avant le rapport. Le stockage est en mémoire pendant une exécution ; SQL et IA échouent volontairement en mode fermé s'ils sont sélectionnés. Ni le validateur ni le runtime ne prouvent l'équivalence sémantique des services ni leur disponibilité.
+Le planificateur de processus vérifie l'entrée, les cycles, l'accessibilité et les références de composants ; en cas de branchement multiple, il exige un choix explicite via `--route '{"check":"calculate"}'`. Il décrit un chemin, sans exécuter les composants. Le runtime local exécute seulement six adaptateurs allowlistés et demande une approbation humaine explicite avant le rapport. Le stockage est en mémoire pendant une exécution ; SQL et IA échouent volontairement en mode fermé s'ils sont sélectionnés. Ni le validateur ni le runtime ne prouvent l'équivalence sémantique des services ni leur disponibilité.
 
 ## Sécurité
 

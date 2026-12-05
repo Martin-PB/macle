@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { runMacleComposition, topologicalOrder, registeredAdapterIds } from "../tools/macle-runtime.mjs";
+import { planMacleProcess, runMacleComposition, topologicalOrder, registeredAdapterIds } from "../tools/macle-runtime.mjs";
 
 const model = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.macle.json", import.meta.url), "utf8"));
 const input = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.input.json", import.meta.url), "utf8"));
@@ -90,4 +90,48 @@ test("the runtime exposes only the small allowlisted adapter set", () => {
     "human.task",
     "rules.table"
   ]);
+});
+
+test("practice process planner returns the declared linear route and component bindings", () => {
+  const plan = planMacleProcess(model, "deliver-diagnostic");
+  assert.equal(plan.status, "planned");
+  assert.deepEqual(plan.steps.map(step => step.id), ["intake","store","check","calculate","summarize","review","report"]);
+  assert.deepEqual(plan.steps.find(step => step.id === "review").uses, ["human-review-node"]);
+  assert.equal(plan.terminalStep, "report");
+});
+
+test("practice process planner pauses for an explicit choice at a branch", () => {
+  const branched = structuredClone(model);
+  branched.practice.processes[0].steps.find(step => step.id === "check").next = ["calculate","review"];
+  const plan = planMacleProcess(branched, "deliver-diagnostic");
+  assert.equal(plan.status, "branch-required");
+  assert.equal(plan.at, "check");
+  assert.deepEqual(plan.choices.map(choice => choice.id), ["calculate","review"]);
+  assert.equal(plan.steps.at(-1).id, "check");
+});
+
+test("practice process planner follows an explicitly selected branch", () => {
+  const branched = structuredClone(model);
+  branched.practice.processes[0].steps.find(step => step.id === "check").next = ["calculate","review"];
+  const plan = planMacleProcess(branched, "deliver-diagnostic", { route: { check: "review" } });
+  assert.equal(plan.status, "planned");
+  assert.deepEqual(plan.steps.map(step => step.id), ["intake","store","check","review","report"]);
+});
+
+test("practice process planner rejects an invalid branch choice, cycles and unreachable steps", () => {
+  const branched = structuredClone(model);
+  branched.practice.processes[0].steps.find(step => step.id === "check").next = ["calculate","review"];
+  assert.equal(planMacleProcess(branched, "deliver-diagnostic", { route: { check: "intake" } }).status, "invalid");
+  const cyclic = structuredClone(model);
+  cyclic.practice.processes[0].steps.find(step => step.id === "report").next = ["intake"];
+  assert.equal(planMacleProcess(cyclic, "deliver-diagnostic").status, "invalid");
+  const disconnected = structuredClone(model);
+  disconnected.practice.processes[0].steps.push({ id:"orphan",kind:"human",label:"Étape isolée",actor:"Consultant" });
+  assert.equal(planMacleProcess(disconnected, "deliver-diagnostic").status, "invalid");
+});
+
+test("practice process planner never invokes composition adapters", () => {
+  const plan = planMacleProcess(model, "deliver-diagnostic");
+  assert.equal(plan.status, "planned");
+  assert.deepEqual(plan.steps.flatMap(step => step.uses), ["case-store","rules","compute","summary","human-review-node","report"]);
 });
