@@ -34,4 +34,4 @@ jobs:
       - name: Validate consultant example
         run: node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json
       - name: Validate fixture JSON
-        run: node -e "JSON.parse(require('fs').readFileSync('dsl/examples/consultant-diagnostic.macle.json','utf8'))"
+        run: node -e "for (const p of ['dsl/examples/consultant-diagnostic.macle.json','dsl/schema/offer-dsl-0.1.0.schema.json']) JSON.parse(require('fs').readFileSync(p,'utf8'))"
