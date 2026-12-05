@@ -26,7 +26,7 @@
         "label": "Dossier",
         "properties": [
           {
-            "id": "clientName",
+            "id": "client-name",
             "label": "Organisation cliente",
             "type": "string",
             "required": true
@@ -475,4 +475,4 @@
       ]
     }
   ]
-}
+}\n
