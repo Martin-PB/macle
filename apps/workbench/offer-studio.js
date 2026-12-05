@@ -32,6 +32,17 @@ function ensureData() {
   if (!Array.isArray(model.data.records.reports)) model.data.records.reports = [];
   if (model.data.pendingProcessState === undefined) model.data.pendingProcessState = null;
   if (!model.data.primaryEntityId) model.data.primaryEntityId = model.domain.entities[0]?.id || "";
+  // Migrate a dossier left pending by the previous composition-level runner.
+  if (model.data.pendingCase && !model.data.pendingProcessState) {
+    const processId=model.practice.processes[0]?.id;
+    if(processId) {
+      const resumed=runMacleProcess(model,{processId,input:compositionInput(model.data.pendingCase)});
+      if(["waiting-for-human","waiting-for-human-step","branch-required"].includes(resumed.status)) {
+        model.data.pendingProcessState=resumed.state;
+        model.data.pendingDraft=resumed.pending?.draft||"";
+      }
+    }
+  }
 }
 function entity() { return model.domain.entities.find(item => item.id === selectedEntityId) || model.domain.entities[0]; }
 function process() { return model.practice.processes.find(item => item.id === selectedProcessId) || model.practice.processes[0]; }
