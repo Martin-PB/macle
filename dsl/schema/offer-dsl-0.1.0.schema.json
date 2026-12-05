@@ -381,9 +381,22 @@
                 "items": {
                   "$ref": "#/$defs/id"
                 }
+              },
+              "transitions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/processTransition"
+                },
+                "description": "Guarded outgoing transitions. Mutually exclusive with legacy next."
               }
             },
-            "additionalProperties": true
+            "additionalProperties": true,
+            "not": {
+              "required": [
+                "next",
+                "transitions"
+              ]
+            }
           }
         },
         "purpose": {
@@ -545,6 +558,56 @@
         },
         "port": {
           "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "processTransition": {
+      "type": "object",
+      "required": [
+        "to"
+      ],
+      "properties": {
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "when": {
+          "$ref": "#/$defs/processCondition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "processCondition": {
+      "type": "object",
+      "required": [
+        "path",
+        "op",
+        "value"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(outputs|records|input|offer)(\\.[A-Za-z0-9_-]+)+$"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "neq",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "contains",
+            "exists"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
         }
       },
       "additionalProperties": false

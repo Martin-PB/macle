@@ -31,6 +31,30 @@ export function topologicalOrder(nodes, connections) {
  * This is a planner, not an execution engine: it never invokes adapters.
  * Multi-way transitions require an explicit route choice for the current step.
  */
+
+function processTransitions(step) {
+  return Array.isArray(step.transitions)
+    ? step.transitions.map(transition => ({ to: transition.to, when: transition.when }))
+    : (step.next || []).map(to => ({ to }));
+}
+function evaluateProcessCondition(condition, state) {
+  const parts=String(condition?.path||"").split(".");
+  if(!["outputs","records","input","offer"].includes(parts[0])||parts.some(part=>!part||["__proto__","prototype","constructor"].includes(part)))return false;
+  const actual=parts.reduce((value,part)=>value==null?undefined:value[part],state);
+  const expected=condition.value;
+  switch(condition.op){
+    case "eq": return actual===expected;
+    case "neq": return actual!==expected;
+    case "gt": return typeof actual==="number"&&typeof expected==="number"&&actual>expected;
+    case "gte": return typeof actual==="number"&&typeof expected==="number"&&actual>=expected;
+    case "lt": return typeof actual==="number"&&typeof expected==="number"&&actual<expected;
+    case "lte": return typeof actual==="number"&&typeof expected==="number"&&actual<=expected;
+    case "contains": return typeof actual==="string"?actual.includes(String(expected)):Array.isArray(actual)?actual.includes(expected):false;
+    case "exists": return actual!==undefined&&actual!==null;
+    default: return false;
+  }
+}
+
 export function planMacleProcess(model, processId, { route = {} } = {}) {
   const diagnostics = validateMacleDsl(model);
   if (diagnostics.length) return { status: "invalid", diagnostics, steps: [] };
@@ -42,9 +66,9 @@ export function planMacleProcess(model, processId, { route = {} } = {}) {
   const byId = new Map(steps.map(step => [step.id, step]));
   const incoming = new Set();
   for (const step of steps) {
-    for (const next of step.next || []) {
-      if (!byId.has(next)) return { status: "invalid", diagnostics: ["Step " + step.id + " points to unknown step " + next], steps: [] };
-      incoming.add(next);
+    for (const transition of processTransitions(step)) {
+      if (!byId.has(transition.to)) return { status: "invalid", diagnostics: ["Step " + step.id + " points to unknown step " + transition.to], steps: [] };
+      incoming.add(transition.to);
     }
   }
   const entries = steps.filter(step => !incoming.has(step.id));
@@ -59,7 +83,7 @@ export function planMacleProcess(model, processId, { route = {} } = {}) {
     if (visiting.has(id)) throw new Error("Process contains a cycle at step " + id);
     if (visited.has(id)) return;
     visiting.add(id);
-    for (const next of byId.get(id).next || []) visit(next);
+    for (const transition of processTransitions(byId.get(id))) visit(transition.to);
     visiting.delete(id);
     visited.add(id);
   };
@@ -81,10 +105,11 @@ export function planMacleProcess(model, processId, { route = {} } = {}) {
       actor: current.actor,
       uses: [...(current.uses || [])]
     });
-    const next = current.next || [];
+    const transitions = processTransitions(current);
+    const next = transitions.map(transition => transition.to);
     if (!next.length) break;
-    if (next.length > 1 && route[current.id] === undefined) {
-      return { status: "branch-required", at: current.id, choices: next.map(id => ({ id, label: byId.get(id).label })), steps: plan };
+    if ((next.length > 1 || transitions.some(transition => transition.when)) && route[current.id] === undefined) {
+      return { status: "branch-required", at: current.id, choices: transitions.map(transition => ({ id: transition.to, label: byId.get(transition.to).label, when: transition.when || null })), steps: plan };
     }
     const chosen = next.length === 1 ? next[0] : route[current.id];
     if (!next.includes(chosen)) {
@@ -276,7 +301,7 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
   const byId = new Map(process.steps.map(step => [step.id, step]));
   let current = state ? structuredClone(state) : null;
   if (!current) {
-    const incoming = new Set(process.steps.flatMap(step => step.next || []));
+    const incoming = new Set(process.steps.flatMap(step => processTransitions(step).map(transition => transition.to)));
     const entries = process.steps.filter(step => !incoming.has(step.id));
     if (entries.length !== 1) return { status: "invalid", diagnostics: ["Process must have exactly one entry step"] };
     current = { processId: process.id, currentStepId: entries[0].id, completedSteps: [], outputs: {}, records: {}, input: structuredClone(input) };
@@ -299,7 +324,7 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
     if (!step) return { status: "invalid", diagnostics: ["Unknown current process step"] };
     if (step.kind === "human" && !(step.uses || []).length && !completeHumanStep) {
       // The initial intake is considered completed because its submitted data is the process input.
-      if (current.completedSteps.length === 0 && step.id === process.steps.find(item => !(process.steps.flatMap(x => x.next || [])).includes(item.id))?.id && Object.keys(current.input || {}).length) {
+      if (current.completedSteps.length === 0 && step.id === process.steps.find(item => !(process.steps.flatMap(x => processTransitions(x).map(transition => transition.to))).includes(item.id))?.id && Object.keys(current.input || {}).length) {
         // continue and mark the intake step complete
       } else {
         return { status: "waiting-for-human-step", state: current, pending: { stepId: step.id, label: step.label, actor: step.actor } };
@@ -328,21 +353,33 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
     }
 
     if (!current.completedSteps.includes(step.id)) current.completedSteps.push(step.id);
-    const next = step.next || [];
-    if (!next.length) {
+    const transitions = processTransitions(step);
+    if (!transitions.length) {
       current.currentStepId = null;
       return { status: "completed", state: current, outputs: current.outputs, records: current.records };
     }
-    if (next.length > 1) {
+    const conditionalMatches=transitions.filter(transition=>transition.when&&evaluateProcessCondition(transition.when,{
+      outputs:current.outputs,records:current.records,input:current.input,offer:model.offer
+    }));
+    const unconditional=transitions.filter(transition=>!transition.when);
+    const candidates=conditionalMatches.length?conditionalMatches:unconditional;
+    if(!candidates.length) {
+      current.currentStepId=step.id;
+      return {status:"no-transition-matched",state:current,at:step.id,transitions:transitions.map(transition=>({to:transition.to,when:transition.when||null}))};
+    }
+    if(candidates.length>1) {
+      const choices=candidates.map(transition=>transition.to);
       current.currentStepId = step.id;
-      current.pendingBranch = { from: step.id, choices: next };
-      if (!routeChoice) return { status: "branch-required", state: current, at: step.id, choices: next.map(id => ({ id, label: byId.get(id).label })) };
-      if (!next.includes(routeChoice)) return { status: "invalid", diagnostics: ["Invalid branch choice '" + routeChoice + "' at step " + step.id] };
+      current.pendingBranch = { from: step.id, choices };
+      if (!routeChoice) return { status: "branch-required", state: current, at: step.id, choices: candidates.map(transition => ({ id: transition.to, label: byId.get(transition.to).label, when: transition.when || null })) };
+      if (!choices.includes(routeChoice)) return { status: "invalid", diagnostics: ["Invalid branch choice '" + routeChoice + "' at step " + step.id] };
       current.currentStepId = routeChoice;
       current.pendingBranch = null;
       routeChoice = undefined;
     } else {
-      current.currentStepId = next[0];
+      if(routeChoice&&routeChoice!==candidates[0].to)return {status:"invalid",diagnostics:["Route choice '"+routeChoice+"' contradicts the only matching transition from step "+step.id]};
+      current.currentStepId = candidates[0].to;
+      routeChoice=undefined;
     }
   }
   return { status: "invalid", diagnostics: ["Process exceeded its safe step limit"] };
