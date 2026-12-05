@@ -1,0 +1,55 @@
+name: MACLE consultant Studio
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/workbench/offer-studio.*"
+      - "apps/workbench/studio.html"
+      - "apps/workbench/index.html"
+      - "apps/workbench/service-worker.js"
+      - "apps/workbench/manifest.webmanifest"
+      - "dsl/**"
+      - "tools/macle-runtime.mjs"
+      - "tools/validate-macle-dsl.mjs"
+      - "tests/offer-studio-static.test.mjs"
+      - ".github/workflows/macle-consultant-studio.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/workbench/offer-studio.*"
+      - "apps/workbench/studio.html"
+      - "apps/workbench/index.html"
+      - "apps/workbench/service-worker.js"
+      - "apps/workbench/manifest.webmanifest"
+      - "dsl/**"
+      - "tools/macle-runtime.mjs"
+      - "tools/validate-macle-dsl.mjs"
+      - "tests/offer-studio-static.test.mjs"
+      - ".github/workflows/macle-consultant-studio.yml"
+permissions:
+  contents: read
+concurrency:
+  group: macle-consultant-studio-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check apps/workbench/offer-studio.js && node --check dsl/validate.mjs && node --check tools/macle-runtime.mjs && node --check tests/offer-studio-smoke.test.mjs
+      - name: Run consultant Studio static tests
+        run: node --test tests/offer-studio-static.test.mjs
+      - name: Install browser test runtime
+        run: npm install --no-save --package-lock=false playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Run consultant Studio browser smoke test
+        run: node --test tests/offer-studio-smoke.test.mjs
+      - name: Run DSL and runtime tests
+        run: node --test tests/macle-dsl.test.mjs tests/macle-runtime.test.mjs
+      - name: Validate consultant DSL
+        run: node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json
