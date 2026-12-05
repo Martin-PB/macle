@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { validateMacleDsl } from "../dsl/validate.mjs";
-import { planMacleProcess, runMacleComposition, runMacleProcess, topologicalOrder, registeredAdapterIds } from "../tools/macle-runtime.mjs";
+import { createAdapterRegistry, planMacleProcess, runMacleComposition, runMacleProcess, topologicalOrder, registeredAdapterIds, registeredAdapterIdsFor } from "../tools/macle-runtime.mjs";
 
 const model = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.macle.json", import.meta.url), "utf8"));
 const input = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.input.json", import.meta.url), "utf8"));
@@ -267,4 +267,42 @@ test("static process planner does not pretend to evaluate guarded transitions", 
   assert.equal(unknown.at,"check");
   const assumed=planMacleProcess(guarded,"deliver-diagnostic",{route:{check:"calculate"}});
   assert.equal(assumed.status,"planned");
+});
+
+test("host adapter registry adds trusted adapters without changing the DSL", () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  const storeRealization=changed.realizations.find(realization=>realization.id===storeNode.realization);
+  storeRealization.adapter="test.data-store";
+  const registry=createAdapterRegistry({
+    "test.data-store":({inputs,realization})=>({
+      outputs:{[realization.contract.outputs[0].id]:{...inputs[realization.contract.inputs[0].id],id:"host-record-1"}}
+    })
+  });
+  assert.ok(registeredAdapterIdsFor(registry).includes("test.data-store"));
+  assert.ok(registeredAdapterIds.includes("data.local"));
+  const result=runMacleComposition(changed,{...options,approval:true,adapterRegistry:registry});
+  assert.equal(result.status,"completed");
+  assert.equal(result.outputs["case-store"].stored.id,"host-record-1");
+  assert.ok(result.trace.some(item=>item.adapter==="test.data-store"));
+});
+
+test("resumable process interpreter passes the host adapter registry to step execution", () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  changed.realizations.find(realization=>realization.id===storeNode.realization).adapter="test.data-store";
+  const registry=createAdapterRegistry({
+    "test.data-store":({inputs,realization})=>({
+      outputs:{[realization.contract.outputs[0].id]:{...inputs[realization.contract.inputs[0].id],id:"host-process-record"}}
+    })
+  });
+  const result=runMacleProcess(changed,{processId:"deliver-diagnostic",input:options.input,adapterRegistry:registry});
+  assert.equal(result.status,"waiting-for-human");
+  assert.equal(result.state.outputs["case-store"].stored.id,"host-process-record");
+});
+
+test("host adapter registry rejects invalid identifiers, non-functions and builtin replacement", () => {
+  assert.throws(()=>createAdapterRegistry({"../escape":()=>({outputs:{}})}),/Invalid adapter identifier/);
+  assert.throws(()=>createAdapterRegistry({"test.invalid":"not a function"}),/must be a host function/);
+  assert.throws(()=>createAdapterRegistry({"data.local":()=>({outputs:{}})}),/cannot replace a registered adapter/);
 });
