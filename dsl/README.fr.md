@@ -1,6 +1,8 @@
 # DSL MACLE — guide initial
 
-Schéma JSON : [offer-dsl-0.1.0.schema.json](schema/offer-dsl-0.1.0.schema.json). Exemple : [diagnostic consultant](examples/consultant-diagnostic.macle.json).\n\nLe DSL MACLE décrit une offre professionnelle et le système qui permet de la délivrer. Dans le MVP, sa représentation canonique est un document JSON versionné. Ce JSON est l'AST sérialisé du DSL, pas une obligation de saisir le modèle à la main.
+Schéma JSON : [offer-dsl-0.1.0.schema.json](schema/offer-dsl-0.1.0.schema.json). Exemple : [diagnostic consultant](examples/consultant-diagnostic.macle.json).
+
+Le DSL MACLE décrit une offre professionnelle et le système qui permet de la délivrer. Dans le MVP, sa représentation canonique est un document JSON versionné. Ce JSON est l'AST sérialisé du DSL, pas une obligation de saisir le modèle à la main.
 
 ## Sections
 
