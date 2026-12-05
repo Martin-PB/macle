@@ -561,7 +561,7 @@ $("#import-file").addEventListener("change",async event=>{
   try {
     const imported=JSON.parse(await file.text()),errors=validateMacleDsl(imported);
     if(errors.length)throw new Error(errors.join("\n"));
-    model=imported;ensureData();selectedEntityId=model.domain.entities[0]?.id||"";selectedProcessId=model.practice.processes[0]?.id||"";selectedViewId=model.interfaces[0]?.id||"";selectedReportId="";
+    model=imported;ensureData();selectedEntityId=model.domain.entities[0]?.id||"";selectedProcessId=model.practice.processes[0]?.id||"";selectedViewId=model.interfaces[0]?.id||"";selectedCapabilityId=model.capabilities[0]?.id||"";selectedRealizationId=model.realizations[0]?.id||"";selectedReportId="";
     save();render();
   } catch(error) { alert("Import impossible : "+error.message); }
   event.target.value="";
