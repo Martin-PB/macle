@@ -402,8 +402,8 @@ Tests ajoutés : plusieurs réalisations pour une capacité ; sélection explici
 
 La projection a été confrontée aux sources réelles de LeanUI, et non à une reconstruction supposée de ses types. La révision utilisée est `wieslawsoltes/LeanUI@f276569f98fcc63240d5b9de90d97e926d6ae97c`, vérifiée identique à `main` au moment de l'expérience. Les contrats de ports utilisés sont extraits de :
 
-- `packages/core/src/types.ts` — blob `dfaab07863755702ef33a74e58315643d825265a` ;
-- `packages/core/src/graph/ports.ts` — blob `34c2e9a58fc5def604013b405136a50ae7c3a2df`.
+- [`packages/core/src/types.ts`](https://github.com/wieslawsoltes/LeanUI/blob/f276569f98fcc63240d5b9de90d97e926d6ae97c/packages/core/src/types.ts) — blob `dfaab07863755702ef33a74e58315643d825265a` ;
+- [`packages/core/src/graph/ports.ts`](https://github.com/wieslawsoltes/LeanUI/blob/f276569f98fcc63240d5b9de90d97e926d6ae97c/packages/core/src/graph/ports.ts) — blob `34c2e9a58fc5def604013b405136a50ae7c3a2df`.
 
 Le snapshot exact est conservé dans `experiments/leanui-capability-spike/leanui-port-contracts.json`. Le nouveau module `consultant-offer-projection.mjs` produit un objet `SpecGraph` et un sidecar de correspondances/pertes. Le test vérifie les identifiants de ports, les types source/cible et les contrats acceptés pour chaque arête projetée.
 
