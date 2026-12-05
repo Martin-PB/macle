@@ -87,4 +87,6 @@ const result = runMacleComposition(model, { input, adapterRegistry: registry });
 
 Le même registre est transmis à `runMacleProcess`, y compris lors de la reprise d'un état. Un modèle importé ne peut donc ni charger un module, ni exécuter une fonction, ni remplacer un adaptateur natif. L'hôte doit décider quelles extensions sont installées et autorisées.
 
-Limite actuelle : l'interface d'adaptateur est synchrone. Les connecteurs réseau, SQL distants et moteurs IA asynchrones nécessitent encore une API d'exécution asynchrone, la gestion des délais, annulations, erreurs transitoires et secrets hors du DSL. Aucun adaptateur externe de production n'est livré à ce stade.
+Le runtime expose désormais aussi `runMacleCompositionAsync` et `runMacleProcessAsync`. Ils attendent les adaptateurs Promise, fournissent un `AbortSignal` via `context.signal`, appliquent un délai par adaptateur (30 secondes par défaut, configurable via `timeoutMs`) et permettent l'annulation par l'hôte. Les fonctions synchrones refusent explicitement les adaptateurs asynchrones.
+
+Cela ouvre le chemin pour les connecteurs réseau, SQL distants et moteurs IA, mais ne livre pas encore de connecteur de production. Le Studio PWA utilise toujours l'API synchrone et les adaptateurs locaux ; son raccordement à l'API asynchrone, la gestion des secrets hors du DSL, les politiques de retry et le premier connecteur réel restent à réaliser.

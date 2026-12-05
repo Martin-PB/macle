@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { validateMacleDsl } from "../dsl/validate.mjs";
-import { createAdapterRegistry, planMacleProcess, runMacleComposition, runMacleProcess, topologicalOrder, registeredAdapterIds, registeredAdapterIdsFor } from "../tools/macle-runtime.mjs";
+import { createAdapterRegistry, planMacleProcess, runMacleComposition, runMacleCompositionAsync, runMacleProcess, runMacleProcessAsync, topologicalOrder, registeredAdapterIds, registeredAdapterIdsFor } from "../tools/macle-runtime.mjs";
 
 const model = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.macle.json", import.meta.url), "utf8"));
 const input = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.input.json", import.meta.url), "utf8"));
@@ -305,4 +305,66 @@ test("host adapter registry rejects invalid identifiers, non-functions and built
   assert.throws(()=>createAdapterRegistry({"../escape":()=>({outputs:{}})}),/Invalid adapter identifier/);
   assert.throws(()=>createAdapterRegistry({"test.invalid":"not a function"}),/must be a host function/);
   assert.throws(()=>createAdapterRegistry({"data.local":()=>({outputs:{}})}),/cannot replace a registered adapter/);
+});
+
+test("asynchronous host adapters run and validate declared outputs", async () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  const realization=changed.realizations.find(item=>item.id===storeNode.realization);
+  realization.adapter="remote.sql.query";
+  const registry=createAdapterRegistry({
+    "remote.sql.query":async({inputs,realization,context})=>{
+      await Promise.resolve();
+      assert.ok(context.signal instanceof AbortSignal);
+      return {outputs:{[realization.contract.outputs[0].id]:{...inputs[realization.contract.inputs[0].id],id:"remote-row-1"}}};
+    }
+  });
+  const result=await runMacleCompositionAsync(changed,{...options,approval:true,adapterRegistry:registry});
+  assert.equal(result.status,"completed");
+  assert.equal(result.outputs["case-store"].stored.id,"remote-row-1");
+  assert.ok(result.trace.some(item=>item.adapter==="remote.sql.query"));
+});
+
+test("synchronous runtime rejects Promise-returning adapters with an actionable error", () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  changed.realizations.find(item=>item.id===storeNode.realization).adapter="remote.sql.query";
+  const registry=createAdapterRegistry({"remote.sql.query":async()=>({outputs:{stored:{id:"never-sync"}}})});
+  const result=runMacleComposition(changed,{...options,approval:true,adapterRegistry:registry});
+  assert.equal(result.status,"failed");
+  assert.equal(result.error.code,"ASYNC_ADAPTER_REQUIRES_ASYNC_RUNTIME");
+});
+
+test("asynchronous adapters time out and support caller cancellation", async () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  changed.realizations.find(item=>item.id===storeNode.realization).adapter="remote.slow";
+  const timeoutRegistry=createAdapterRegistry({"remote.slow":()=>new Promise(resolve=>setTimeout(()=>resolve({outputs:{stored:{id:"late"}}}),40))});
+  const timedOut=await runMacleCompositionAsync(changed,{...options,adapterRegistry:timeoutRegistry,timeoutMs:2});
+  assert.equal(timedOut.status,"failed");
+  assert.equal(timedOut.error.code,"ADAPTER_TIMEOUT");
+
+  const cancelRegistry=createAdapterRegistry({"remote.slow":({context})=>new Promise((_resolve,reject)=>context.signal.addEventListener("abort",()=>reject(new Error("cancelled")),{once:true}))});
+  const controller=new AbortController();
+  const running=runMacleCompositionAsync(changed,{...options,adapterRegistry:cancelRegistry,signal:controller.signal});
+  setTimeout(()=>controller.abort("user-cancelled"),2);
+  const cancelled=await running;
+  assert.equal(cancelled.status,"cancelled");
+});
+
+test("asynchronous process interpreter resumes across an async adapter and human approval", async () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  changed.realizations.find(item=>item.id===storeNode.realization).adapter="remote.sql.query";
+  const registry=createAdapterRegistry({
+    "remote.sql.query":async({inputs,realization})=>({
+      outputs:{[realization.contract.outputs[0].id]:{...inputs[realization.contract.inputs[0].id],id:"async-process-row"}}
+    })
+  });
+  const started=await runMacleProcessAsync(changed,{processId:"deliver-diagnostic",input:options.input,adapterRegistry:registry});
+  assert.equal(started.status,"waiting-for-human");
+  assert.equal(started.state.outputs["case-store"].stored.id,"async-process-row");
+  const completed=await runMacleProcessAsync(changed,{state:started.state,approval:true,adapterRegistry:registry});
+  assert.equal(completed.status,"completed");
+  assert.ok(completed.outputs.report.report.includes("Synthèse validée"));
 });

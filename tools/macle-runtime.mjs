@@ -289,6 +289,7 @@ export function runMacleComposition(model, { input = {}, approval, nodeIds, prio
 
     try {
       const result = adapter({ inputs, config: realization.config || {}, context, model, node, realization });
+      if (result && typeof result.then === "function") return { status:"failed", error:{code:"ASYNC_ADAPTER_REQUIRES_ASYNC_RUNTIME",node:nodeId,adapter:realization.adapter}, outputs, trace, records:context.records };
       if (result.status === "waiting-for-human" || result.status === "rejected") {
         trace.push({ node: nodeId, realization: realization.id, adapter: realization.adapter, status: result.status });
         return { status: result.status, waitingAt: nodeId, pending: result.pending, outputs, trace, records: context.records };
@@ -311,6 +312,65 @@ export function runMacleComposition(model, { input = {}, approval, nodeIds, prio
   return { status: "completed", outputs, trace, records: context.records };
 }
 
+
+
+/**
+ * Asynchronous counterpart for host adapters that call remote services or
+ * asynchronous engines. Each adapter receives an AbortSignal and a timeout.
+ */
+export async function runMacleCompositionAsync(model, {
+  input = {}, approval, nodeIds, priorOutputs = {}, priorRecords = {},
+  adapterRegistry = defaultAdapterRegistry, signal, timeoutMs = 30_000
+} = {}) {
+  const diagnostics=validateMacleDsl(model);
+  if(diagnostics.length)return {status:"invalid",diagnostics,trace:[]};
+  if(!adapterRegistry||typeof adapterRegistry.get!=="function")return {status:"invalid",diagnostics:["A valid host adapter registry is required"],trace:[]};
+  let order;
+  try{order=topologicalOrder(model.composition.nodes,model.composition.connections);}
+  catch(error){return {status:"invalid",diagnostics:[error.message],trace:[]};}
+  const nodes=new Map(model.composition.nodes.map(node=>[node.id,node]));
+  const realizations=new Map(model.realizations.map(realization=>[realization.id,realization]));
+  const incoming=new Map(model.composition.nodes.map(node=>[node.id,[]]));
+  for(const connection of model.composition.connections)incoming.get(connection.to.node).push(connection);
+  const selectedNodes=nodeIds?new Set(nodeIds):new Set(order);
+  for(const nodeId of selectedNodes)if(!nodes.has(nodeId))return {status:"invalid",diagnostics:["Unknown selected composition node: "+nodeId],trace:[]};
+  const context={approval,offer:model.offer,records:structuredClone(priorRecords)};
+  const outputs=structuredClone(priorOutputs),trace=[];
+  for(const nodeId of order.filter(id=>selectedNodes.has(id))){
+    if(signal?.aborted)return {status:"cancelled",reason:String(signal.reason||"aborted"),outputs,trace,records:context.records};
+    const node=nodes.get(nodeId),realization=realizations.get(node.realization),adapter=adapterRegistry.get(realization.adapter);
+    if(!adapter)return {status:"failed",error:{code:"ADAPTER_UNAVAILABLE",node:nodeId,adapter:realization.adapter},outputs,trace,records:context.records};
+    const inputs={...(input[nodeId]||{})};
+    for(const connection of incoming.get(nodeId)){
+      const sourceOutputs=outputs[connection.from.node];
+      if(!sourceOutputs||!(connection.from.port in sourceOutputs))return {status:"failed",error:{code:"MISSING_UPSTREAM_OUTPUT",node:nodeId,connection:connection.id},outputs,trace,records:context.records};
+      inputs[connection.to.port]=sourceOutputs[connection.from.port];
+    }
+    const controller=new AbortController();
+    const abortFromCaller=()=>controller.abort(signal.reason||"caller-aborted");
+    signal?.addEventListener("abort",abortFromCaller,{once:true});
+    let timer;
+    try{
+      const execution=Promise.resolve(adapter({inputs,config:realization.config||{},context:{...context,signal:controller.signal},model,node,realization}));
+      const result=timeoutMs>0?await Promise.race([execution,new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort("adapter-timeout");const error=new Error("Adapter timed out after "+timeoutMs+"ms");error.code="ADAPTER_TIMEOUT";reject(error);},timeoutMs);})]):await execution;
+      if(result.status==="waiting-for-human"||result.status==="rejected"){
+        trace.push({node:nodeId,realization:realization.id,adapter:realization.adapter,status:result.status});
+        return {status:result.status,waitingAt:nodeId,pending:result.pending,outputs,trace,records:context.records};
+      }
+      if(!result.outputs||typeof result.outputs!=="object")throw new Error("Adapter did not return an outputs object");
+      for(const port of realization.contract.outputs)if(!(port.id in result.outputs))throw new Error("Adapter did not produce declared output port '"+port.id+"'");
+      outputs[nodeId]=result.outputs;
+      trace.push({node:nodeId,realization:realization.id,adapter:realization.adapter,status:"completed"});
+    }catch(error){
+      if(signal?.aborted)return {status:"cancelled",reason:String(signal.reason||"aborted"),outputs,trace,records:context.records};
+      return {status:"failed",error:{code:error.code==="ADAPTER_TIMEOUT"?"ADAPTER_TIMEOUT":"ADAPTER_EXECUTION_FAILED",node:nodeId,adapter:realization.adapter,message:error.message},outputs,trace,records:context.records};
+    }finally{
+      if(timer)clearTimeout(timer);
+      signal?.removeEventListener("abort",abortFromCaller);
+    }
+  }
+  return {status:"completed",outputs,trace,records:context.records};
+}
 
 /**
  * Advance a resumable practice process until it completes, reaches a human
@@ -411,6 +471,74 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
     }
   }
   return { status: "invalid", diagnostics: ["Process exceeded its safe step limit"] };
+}
+
+
+/** Asynchronous process interpreter for host adapters that may await I/O. */
+export async function runMacleProcessAsync(model, {
+  processId, input = {}, state, approval, routeChoice, completeHumanStep = false,
+  adapterRegistry = defaultAdapterRegistry, signal, timeoutMs = 30_000
+} = {}) {
+  const diagnostics=validateMacleDsl(model);
+  if(diagnostics.length)return {status:"invalid",diagnostics};
+  const process=(model.practice?.processes||[]).find(item=>item.id===(processId||state?.processId));
+  if(!process)return {status:"invalid",diagnostics:["Unknown process: "+(processId||state?.processId||"(missing)")]};
+  const structural=planMacleProcess(model,process.id);
+  if(structural.status==="invalid")return structural;
+  const byId=new Map(process.steps.map(step=>[step.id,step]));
+  let current=state?structuredClone(state):null;
+  if(!current){
+    const incoming=new Set(process.steps.flatMap(step=>processTransitions(step).map(transition=>transition.to)));
+    const entries=process.steps.filter(step=>!incoming.has(step.id));
+    if(entries.length!==1)return {status:"invalid",diagnostics:["Process must have exactly one entry step"]};
+    current={processId:process.id,currentStepId:entries[0].id,completedSteps:[],outputs:{},records:{},input:structuredClone(input)};
+  }
+  if(current.processId!==process.id||!byId.has(current.currentStepId))return {status:"invalid",diagnostics:["Process state does not match the selected process"]};
+  if(current.pendingBranch){
+    const choices=current.pendingBranch.choices||[];
+    if(!routeChoice)return {status:"branch-required",state:current,at:current.pendingBranch.from,choices:choices.map(id=>({id,label:byId.get(id)?.label||id}))};
+    if(!choices.includes(routeChoice))return {status:"invalid",diagnostics:["Invalid branch choice '"+routeChoice+"' at step "+current.pendingBranch.from]};
+    current.currentStepId=routeChoice;current.pendingBranch=null;routeChoice=undefined;
+  }
+  let safety=0;
+  while(current.currentStepId&&safety++<=process.steps.length){
+    if(signal?.aborted)return {status:"cancelled",state:current,reason:String(signal.reason||"aborted")};
+    const step=byId.get(current.currentStepId);
+    if(!step)return {status:"invalid",diagnostics:["Unknown current process step"]};
+    if(step.kind==="human"&&!(step.uses||[]).length&&!completeHumanStep){
+      if(current.completedSteps.length===0&&step.id===process.steps.find(item=>!process.steps.flatMap(x=>processTransitions(x).map(transition=>transition.to)).includes(item.id))?.id&&Object.keys(current.input||{}).length){
+      }else return {status:"waiting-for-human-step",state:current,pending:{stepId:step.id,label:step.label,actor:step.actor}};
+    }
+    if((step.uses||[]).length){
+      const result=await runMacleCompositionAsync(model,{
+        input:current.input||{},approval,nodeIds:step.uses,priorOutputs:current.outputs||{},priorRecords:current.records||{},
+        adapterRegistry,signal,timeoutMs
+      });
+      if(result.status==="waiting-for-human")return {status:"waiting-for-human",state:current,waitingAt:step.id,pending:result.pending,trace:result.trace};
+      if(result.status==="rejected")return {status:"rejected",state:current,waitingAt:step.id,pending:result.pending,trace:result.trace};
+      if(result.status==="cancelled")return {...result,state:current,waitingAt:step.id};
+      if(result.status!=="completed")return {...result,state:current,waitingAt:step.id};
+      current.outputs=result.outputs;current.records=result.records;
+      if(result.trace.some(item=>item.adapter==="human.task"))approval=undefined;
+    }else if(step.kind==="human"&&completeHumanStep){completeHumanStep=false;}
+    if(!current.completedSteps.includes(step.id))current.completedSteps.push(step.id);
+    const transitions=processTransitions(step);
+    if(!transitions.length){current.currentStepId=null;return {status:"completed",state:current,outputs:current.outputs,records:current.records};}
+    const conditionalMatches=transitions.filter(transition=>transition.when&&evaluateProcessCondition(transition.when,{outputs:current.outputs,records:current.records,input:current.input,offer:model.offer}));
+    const unconditional=transitions.filter(transition=>!transition.when);
+    const candidates=conditionalMatches.length?conditionalMatches:unconditional;
+    if(!candidates.length){current.currentStepId=step.id;return {status:"no-transition-matched",state:current,at:step.id,transitions:transitions.map(transition=>({to:transition.to,when:transition.when||null}))};}
+    if(candidates.length>1){
+      const choices=candidates.map(transition=>transition.to);current.currentStepId=step.id;current.pendingBranch={from:step.id,choices};
+      if(!routeChoice)return {status:"branch-required",state:current,at:step.id,choices:candidates.map(transition=>({id:transition.to,label:byId.get(transition.to).label,when:transition.when||null}))};
+      if(!choices.includes(routeChoice))return {status:"invalid",diagnostics:["Invalid branch choice '"+routeChoice+"' at step "+step.id]};
+      current.currentStepId=routeChoice;current.pendingBranch=null;routeChoice=undefined;
+    }else{
+      if(routeChoice&&routeChoice!==candidates[0].to)return {status:"invalid",diagnostics:["Route choice '"+routeChoice+"' contradicts the only matching transition from step "+step.id]};
+      current.currentStepId=candidates[0].to;routeChoice=undefined;
+    }
+  }
+  return {status:"invalid",diagnostics:["Process exceeded its safe step limit"]};
 }
 
 export const registeredAdapterIds = Object.freeze(Object.keys(adapters));
