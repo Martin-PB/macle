@@ -95,7 +95,7 @@ try{
   assert.ok(crystalAlpha.opaque>100,"Le cristal doit contenir des pixels visibles");
   assert.ok(wordmarkAlpha.opaque>100,"Le lettrage MACLE doit contenir des pixels visibles");
   assert.ok(iconAlpha.opaque>100,"Le favicon doit contenir le cristal visible");
-  assert.ok(crystalAlpha.corners.every(alpha=>alpha<16),"Le fond du cristal doit être transparent sur les quatre coins");
+  assert.ok(crystalAlpha.corners.every(alpha=>alpha<16),"Le fond du cristal doit être transparent sur les quatre coins: "+JSON.stringify(crystalAlpha.corners));
   assert.ok(wordmarkAlpha.corners.every(alpha=>alpha<16),"Le fond du lettrage doit être transparent sur les quatre coins");
   assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical");
   assert.ok(wordmarkAlpha.minY>2&&wordmarkAlpha.maxY<wordmarkAlpha.height-3,"Le lettrage complet doit tenir dans son viewBox sans rognage vertical");
