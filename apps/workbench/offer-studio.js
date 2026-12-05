@@ -1,5 +1,5 @@
 import { validateMacleDsl } from "../../dsl/validate.mjs";
-import { planMacleProcess, runMacleComposition, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
+import { planMacleProcess, registeredAdapterIds, topologicalOrder } from "../../tools/macle-runtime.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "macle-consultant-offer-model";
