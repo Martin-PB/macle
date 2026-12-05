@@ -8,7 +8,7 @@ Le DSL MACLE décrit une offre professionnelle et le système qui permet de la d
 
 - `offer` : public, promesse, livrables, limites.
 - `domain` : entités et propriétés métier.
-- `practice` : processus, étapes et responsabilités.
+- `practice` : processus, étapes, transitions et responsabilités.
 - `capabilities` : fonctions abstraites nécessaires.
 - `realizations` : composants concrets capables de réaliser une fonction.
 - `composition` : instances retenues, ports et connexions.
@@ -16,6 +16,7 @@ Le DSL MACLE décrit une offre professionnelle et le système qui permet de la d
 
 ## Vocabulaire essentiel
 
+- Offer : problème traité, public, promesse, périmètre et livrables de l'offre.
 - Capability : ce qui doit être possible, indépendamment de la technologie ; elle déclare les ports abstraits.
 - Realization : un moyen concret de le faire ; son contrat d'implémentation doit satisfaire les ports de la capacité.
 - Composition node : une instance d'une réalisation dans une composition.
