@@ -17,7 +17,9 @@
     "boundaries": [
       "La décision finale appartient au consultant et au client.",
       "Une synthèse IA est une proposition à vérifier."
-    ]
+    ],
+    "problem": "Les petites organisations peinent à transformer une situation complexe en diagnostic partagé et plan d'action priorisé.",
+    "scope": "Cadrage, analyse des éléments fournis, qualification des constats et restitution ; pas d'audit réglementaire certifié."
   },
   "domain": {
     "entities": [
@@ -92,7 +94,10 @@
             "creates": [
               "case"
             ],
-            "uses": []
+            "uses": [],
+            "next": [
+              "store"
+            ]
           },
           {
             "id": "store",
@@ -101,6 +106,9 @@
             "actor": "Système",
             "uses": [
               "case-store"
+            ],
+            "next": [
+              "check"
             ]
           },
           {
@@ -110,6 +118,9 @@
             "actor": "Règles métier",
             "uses": [
               "rules"
+            ],
+            "next": [
+              "calculate"
             ]
           },
           {
@@ -119,6 +130,9 @@
             "actor": "Moteur de calcul",
             "uses": [
               "compute"
+            ],
+            "next": [
+              "summarize"
             ]
           },
           {
@@ -128,6 +142,9 @@
             "actor": "Service IA",
             "uses": [
               "ai-summary"
+            ],
+            "next": [
+              "review"
             ]
           },
           {
@@ -137,6 +154,9 @@
             "actor": "Consultant",
             "uses": [
               "human-review-node"
+            ],
+            "next": [
+              "report"
             ]
           },
           {
