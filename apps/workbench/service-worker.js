@@ -14,7 +14,7 @@ const SHELL=[
   "./assets/brand/macle-logo.svg",
   "./studio.html",
   "./studio.css",
-  "./studio.js"
+  "./studio.js",
   "./offer-studio.html",
   "./offer-studio.css",
   "./offer-studio.js",
@@ -48,7 +48,7 @@ self.addEventListener("fetch",event=>{
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
 
-  const isDocument=request.mode==="navigate"||request.destination==="document"||/\.html?$/.test(url.pathname);
+  const isDocument=request.mode==="navigate"||request.destination==="document"||/\\.html?$/.test(url.pathname);
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     if(isDocument){

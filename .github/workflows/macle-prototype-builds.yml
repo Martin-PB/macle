@@ -8,7 +8,6 @@ on:
       - "core/**"
       - "apps/android/**"
       - "connectors/google-meet/chrome-extension/**"
-      - "schemas/**"
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/macle-prototype-builds.yml"
@@ -19,21 +18,50 @@ on:
       - "core/**"
       - "apps/android/**"
       - "connectors/google-meet/chrome-extension/**"
-      - "schemas/**"
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/macle-prototype-builds.yml"
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: macle-prototype-builds-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      chrome: ${{ steps.filter.outputs.chrome }}
+      android: ${{ steps.filter.outputs.android }}
+    steps:
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            chrome:
+              - 'Cargo.toml'
+              - 'core/**'
+              - 'connectors/google-meet/chrome-extension/**'
+              - 'scripts/package-chrome-extension.sh'
+              - 'scripts/build-wasm-core.sh'
+              - 'scripts/test-wasm-core.*'
+              - 'tests/test_extension_manifest.py'
+              - '.github/workflows/macle-prototype-builds.yml'
+            android:
+              - 'Cargo.toml'
+              - 'core/**'
+              - 'apps/android/**'
+              - 'scripts/build-android-apk.sh'
+              - 'scripts/build-android-core.sh'
+              - '.github/workflows/macle-prototype-builds.yml'
+
   chrome:
     name: Chrome extension and shared Rust/WASM core
+    needs: changes
+    if: needs.changes.outputs.chrome == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +88,8 @@ jobs:
 
   android:
     name: Android arm64 debug APK
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +99,6 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v3
         with:
-          # The legacy "tools" SDK package no longer exists in current SDK repositories.
           packages: "platform-tools"
       - uses: gradle/actions/setup-gradle@v4
         with:

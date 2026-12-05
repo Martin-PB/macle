@@ -34,7 +34,7 @@ The first workbench slice is implemented in `apps/workbench/`:
 - [Model validation](../apps/workbench/model.mjs)
 - [Business-domain/process/interface MVP study](research/BUSINESS-DOMAIN-PROCESS-INTERFACE-MVP-2026-12-04.fr.md)
 - [Studio interface proposal](research/STUDIO-INTERFACE-PROPOSAL-2026-12-04.fr.md)
-- [LeanUI as a candidate composition engine](studies/LEANUI-COMPOSITION-ENGINE-ADAPTATION.md) (exploratory audit, heterogeneous-capability spike and loss-aware SpecGraph projection plan; no adoption decision)
+- [LeanUI as a candidate composition engine](studies/LEANUI-COMPOSITION-ENGINE-ADAPTATION.md) (exploratory audit, heterogeneous-capability spike, pinned consultant-DSL SpecGraph projection and explicit loss report; no adoption decision). Reproduction: [projection experiment](../experiments/leanui-capability-spike/README.md).
 
 The Studio exposes a model explorer, a live composition surface and a context-sensitive inspector. It supports local editing of objects, properties, process steps and interface components, local persistence, import/export, and structural validation. Its sample data are illustrative; business actions and messaging transport are not connected.
 
@@ -45,7 +45,7 @@ Meeting capture remains a separate workstream. Existing Chrome and Android proto
 - [DSL guide](../dsl/README.fr.md), [JSON Schema](../dsl/schema/offer-dsl-0.1.0.schema.json), [consultant diagnostic fixture](../dsl/examples/consultant-diagnostic.macle.json), and [semantic validator](../tools/validate-macle-dsl.mjs).
 - [MVP architecture brief](architecture/MVP-CONSULTANT-OFFER-DSL.md) and [competitive ecosystem study](studies/COMPOSITION-ECOSYSTEM-COMPETITORS-2026-12-05.md).
 - Initial scope: an individual consultant models an offer, domain, practice, capabilities, concrete realizations, ports, connections and work interfaces. Marketplace and multi-user collaboration are excluded.
-- Status: first consultant MVP slice delivered. The Studio supports authoring capabilities and realizations, deriving realization contracts from capability ports, adding composition nodes/connections, generating dossier forms from domain properties, configuring non-secret adapter settings and summary templates, and explicit human approval/rejection. It persists dossiers and reports in browser localStorage and runs offline after first installation. The runner's internal store remains in-memory per execution; SQL/AI providers remain unconnected and fail closed.
+- Status: first consultant MVP slice delivered. The Studio supports authoring domain entities, properties and relations; practice steps with explicit component bindings and multiple next transitions; capabilities and realizations; typed composition nodes/connections; generated dossier forms; non-secret adapter settings; configurable summary templates; and explicit human approval/rejection. It persists dossiers and reports in browser localStorage and runs offline after first installation. The runner's internal store remains in-memory per execution; SQL/AI providers remain unconnected and fail closed.
 - [Consultant Studio](../apps/workbench/offer-studio.html), [Chromium browser smoke test](../tests/offer-studio-smoke.test.mjs), [local composition runtime](../tools/macle-runtime.mjs), [CLI runner](../tools/run-macle-composition.mjs), [runtime tests](../tests/macle-runtime.test.mjs), and [sample intake data](../dsl/examples/consultant-diagnostic.input.json).
 
 ## 4. Separate workstreams
@@ -94,6 +94,7 @@ A study recommendation is not a decision. A vendor feature is not automatically 
 - [Capture evaluation protocol](studies/CAPTURE-EVALUATION-PROTOCOL.md)
 - [Data protection and governance study](studies/DATA-PROTECTION-AND-GOVERNANCE.md)
 - [Adjacent tools and components study](studies/ADJACENT-TOOLS.md)
+- [Computational execution engines and infrastructures](studies/COMPUTATIONAL-EXECUTION-ENGINES.md) (PROPOSED implementation landscape; audit of current MACLE coverage and comparative study of orchestration, databases, spreadsheets, logic, probabilistic inference, optimization, ML/LLM, and proof engines)
 - [Software discovery, reuse, assurance reuse, and sustainability study](studies/SOFTWARE-DISCOVERY-REUSE-AND-SUSTAINABILITY.md) (research dossier; reuse-first discovery and waste reduction are strategic proposals, not implemented capabilities)
 - [Sharing, mutualisation, and differentiated assurance conceptual model](studies/SHARING-AND-ASSURANCE-CONCEPTUAL-MODEL.md) (PROPOSED cross-domain conceptual model; assets, arrangements, claims, assessments, evidence, contexts, and consumer decisions)
 - [Percolation, discovery, and need–offer matching study](studies/PERCOLATION-AND-NEED-OFFER-MATCHING.md) (PROPOSED research on network diffusion, economic search/matching, knowledge brokerage, folksonomies, ontologies, hybrid semantic discovery, and outcome evaluation)

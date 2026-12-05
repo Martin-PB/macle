@@ -5,8 +5,8 @@ on:
     paths:
       - "pyproject.toml"
       - "src/macle_meet/**"
-      - "tests/**"
-      - "scripts/**"
+      - "tests/*.py"
+      - "scripts/install-google-meet.sh"
       - "connectors/google-meet/**"
       - ".github/workflows/google-meet-connector.yml"
   push:
@@ -14,8 +14,8 @@ on:
     paths:
       - "pyproject.toml"
       - "src/macle_meet/**"
-      - "tests/**"
-      - "scripts/**"
+      - "tests/*.py"
+      - "scripts/install-google-meet.sh"
       - "connectors/google-meet/**"
       - ".github/workflows/google-meet-connector.yml"
 
@@ -25,9 +25,32 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      extension: ${{ steps.filter.outputs.extension }}
+    steps:
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            python:
+              - 'pyproject.toml'
+              - 'src/macle_meet/**'
+              - 'tests/*.py'
+            extension:
+              - 'connectors/google-meet/**'
+              - 'scripts/install-google-meet.sh'
+              - 'tests/test_extension_manifest.py'
+              - '.github/workflows/google-meet-connector.yml'
+
   python:
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,10 +62,12 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Compile Python sources
         run: python -m compileall -q src tests
-      - name: Run unit tests
+      - name: Run Python unit tests
         run: pytest -q
 
   chrome-extension:
+    needs: changes
+    if: needs.changes.outputs.extension == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

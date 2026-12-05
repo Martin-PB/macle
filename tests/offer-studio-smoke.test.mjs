@@ -72,6 +72,11 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     const customPropertyId=await page.locator("[data-property-label]").last().getAttribute("data-property-label");
     await page.locator('[data-property-label="'+customPropertyId+'"]').fill("Secteur d’activité");
     await page.locator('[data-property-type="'+customPropertyId+'"]').selectOption("string");
+    await page.locator('[data-action="add-relation"]').click();
+    const customRelationId=await page.locator("[data-relation-label]").last().getAttribute("data-relation-label");
+    await page.locator('[data-relation-label="'+customRelationId+'"]').fill("produit une synthèse");
+    const domainState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
+    assert.ok(domainState.domain.relations.some(item=>item.id===customRelationId&&item.label==="produit une synthèse"));
 
     await page.locator('[data-section="architecture"]').click();
     await page.locator("#capability-form").waitFor();
@@ -104,6 +109,14 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     await page.locator('#connection-form select[name="toNode"]').selectOption("manual-component");
     await page.locator('#connection-form select[name="toPort"]').selectOption("case");
     await page.locator('#connection-form button[type="submit"]').click();
+
+    await page.locator('[data-section="practice"]').click();
+    await page.locator('[data-step-uses="check"]').selectOption(["rules","manual-component"]);
+    await page.locator('[data-step-next="check"]').selectOption(["calculate","review"]);
+    const practiceState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
+    const decisionStep=practiceState.practice.processes[0].steps.find(item=>item.id==="check");
+    assert.deepEqual(decisionStep.uses,["rules","manual-component"]);
+    assert.deepEqual(decisionStep.next,["calculate","review"]);
 
     await page.locator('[data-section="cases"]').click();
     await page.locator("#case-form").waitFor();
