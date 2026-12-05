@@ -10,8 +10,14 @@
     "title": "Diagnostic et plan d'action",
     "audience": "Petites organisations",
     "promise": "Aider une organisation à comprendre une situation et prioriser des actions.",
-    "deliverables": ["Rapport de diagnostic", "Plan d'action priorisé"],
-    "boundaries": ["La décision finale appartient au consultant et au client.", "Une synthèse IA est une proposition à vérifier."]
+    "deliverables": [
+      "Rapport de diagnostic",
+      "Plan d'action priorisé"
+    ],
+    "boundaries": [
+      "La décision finale appartient au consultant et au client.",
+      "Une synthèse IA est une proposition à vérifier."
+    ]
   },
   "domain": {
     "entities": [
@@ -19,21 +25,58 @@
         "id": "case",
         "label": "Dossier",
         "properties": [
-          {"id": "clientName", "label": "Organisation cliente", "type": "string", "required": true},
-          {"id": "context", "label": "Contexte", "type": "text", "required": true},
-          {"id": "status", "label": "Statut", "type": "enum", "values": ["nouveau", "qualifie", "analyse", "valide", "livre"], "required": true}
+          {
+            "id": "clientName",
+            "label": "Organisation cliente",
+            "type": "string",
+            "required": true
+          },
+          {
+            "id": "context",
+            "label": "Contexte",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "status",
+            "label": "Statut",
+            "type": "enum",
+            "values": [
+              "nouveau",
+              "qualifie",
+              "analyse",
+              "valide",
+              "livre"
+            ],
+            "required": true
+          }
         ]
       },
       {
         "id": "assessment",
         "label": "Évaluation",
         "properties": [
-          {"id": "completeness", "label": "Complétude", "type": "number"},
-          {"id": "summary", "label": "Synthèse proposée", "type": "text"}
+          {
+            "id": "completeness",
+            "label": "Complétude",
+            "type": "number"
+          },
+          {
+            "id": "summary",
+            "label": "Synthèse proposée",
+            "type": "text"
+          }
         ]
       }
     ],
-    "relations": [{"id": "case-assessment", "from": "case", "to": "assessment", "label": "produit"}]
+    "relations": [
+      {
+        "id": "case-assessment",
+        "from": "case",
+        "to": "assessment",
+        "label": "produit"
+      }
+    ]
   },
   "practice": {
     "processes": [
@@ -41,52 +84,395 @@
         "id": "deliver-diagnostic",
         "label": "Réaliser un diagnostic",
         "steps": [
-          {"id": "intake", "kind": "human", "label": "Recueillir la demande", "actor": "Consultant", "creates": ["case"]},
-          {"id": "store", "kind": "service", "label": "Enregistrer le dossier", "actor": "Système", "uses": ["case-storage"]},
-          {"id": "check", "kind": "decision", "label": "Vérifier la complétude", "actor": "Règles métier", "uses": ["completeness-rules"]},
-          {"id": "calculate", "kind": "service", "label": "Calculer les indicateurs", "actor": "Moteur de calcul", "uses": ["assessment-compute"]},
-          {"id": "summarize", "kind": "service", "label": "Proposer une synthèse", "actor": "Service IA", "uses": ["optional-ai-summary"]},
-          {"id": "review", "kind": "human", "label": "Examiner et valider", "actor": "Consultant", "uses": ["consultant-review"]},
-          {"id": "report", "kind": "service", "label": "Produire le rapport", "actor": "Générateur de rapport", "uses": ["report-output"]}
+          {
+            "id": "intake",
+            "kind": "human",
+            "label": "Recueillir la demande",
+            "actor": "Consultant",
+            "creates": [
+              "case"
+            ],
+            "uses": []
+          },
+          {
+            "id": "store",
+            "kind": "service",
+            "label": "Enregistrer le dossier",
+            "actor": "Système",
+            "uses": [
+              "case-store"
+            ]
+          },
+          {
+            "id": "check",
+            "kind": "decision",
+            "label": "Vérifier la complétude",
+            "actor": "Règles métier",
+            "uses": [
+              "rules"
+            ]
+          },
+          {
+            "id": "calculate",
+            "kind": "service",
+            "label": "Calculer les indicateurs",
+            "actor": "Moteur de calcul",
+            "uses": [
+              "compute"
+            ]
+          },
+          {
+            "id": "summarize",
+            "kind": "service",
+            "label": "Proposer une synthèse",
+            "actor": "Service IA",
+            "uses": [
+              "ai-summary"
+            ]
+          },
+          {
+            "id": "review",
+            "kind": "human",
+            "label": "Examiner et valider",
+            "actor": "Consultant",
+            "uses": [
+              "human-review-node"
+            ]
+          },
+          {
+            "id": "report",
+            "kind": "service",
+            "label": "Produire le rapport",
+            "actor": "Générateur de rapport",
+            "uses": [
+              "report"
+            ]
+          }
         ]
       }
     ]
   },
   "capabilities": [
-    {"id": "case-storage", "label": "Conserver les dossiers", "category": "data.persistence", "inputs": [{"id": "record", "mediaType": "application/json"}], "outputs": [{"id": "stored", "mediaType": "application/json"}]},
-    {"id": "completeness-rules", "label": "Évaluer la complétude", "category": "decision.rules", "inputs": [{"id": "case", "mediaType": "application/json"}], "outputs": [{"id": "result", "mediaType": "application/json"}]},
-    {"id": "assessment-compute", "label": "Calculer des indicateurs", "category": "compute", "inputs": [{"id": "case", "mediaType": "application/json"}], "outputs": [{"id": "assessment", "mediaType": "application/json"}]},
-    {"id": "optional-ai-summary", "label": "Proposer une synthèse", "category": "cognition.generation", "inputs": [{"id": "evidence", "mediaType": "application/json"}], "outputs": [{"id": "draft", "mediaType": "text/plain"}]},
-    {"id": "consultant-review", "label": "Valider une analyse", "category": "human.review", "inputs": [{"id": "draft", "mediaType": "text/plain"}], "outputs": [{"id": "approved", "mediaType": "text/plain"}]},
-    {"id": "report-output", "label": "Produire un livrable", "category": "document.generation", "inputs": [{"id": "approved", "mediaType": "text/plain"}], "outputs": [{"id": "report", "mediaType": "application/pdf"}]}
+    {
+      "id": "case-storage",
+      "label": "Conserver les dossiers",
+      "category": "data.persistence",
+      "inputs": [
+        {
+          "id": "record",
+          "mediaType": "application/json"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "stored",
+          "mediaType": "application/json"
+        }
+      ]
+    },
+    {
+      "id": "completeness-rules",
+      "label": "Évaluer la complétude",
+      "category": "decision.rules",
+      "inputs": [
+        {
+          "id": "case",
+          "mediaType": "application/json"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "result",
+          "mediaType": "application/json"
+        }
+      ]
+    },
+    {
+      "id": "assessment-compute",
+      "label": "Calculer des indicateurs",
+      "category": "compute",
+      "inputs": [
+        {
+          "id": "case",
+          "mediaType": "application/json"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "assessment",
+          "mediaType": "application/json"
+        }
+      ]
+    },
+    {
+      "id": "optional-ai-summary",
+      "label": "Proposer une synthèse",
+      "category": "cognition.generation",
+      "inputs": [
+        {
+          "id": "evidence",
+          "mediaType": "application/json"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "draft",
+          "mediaType": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "consultant-review",
+      "label": "Valider une analyse",
+      "category": "human.review",
+      "inputs": [
+        {
+          "id": "draft",
+          "mediaType": "text/plain"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "approved",
+          "mediaType": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "report-output",
+      "label": "Produire un livrable",
+      "category": "document.generation",
+      "inputs": [
+        {
+          "id": "approved",
+          "mediaType": "text/plain"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "report",
+          "mediaType": "application/pdf"
+        }
+      ]
+    }
   ],
   "realizations": [
-    {"id": "local-case-store", "capability": "case-storage", "adapter": "data.local", "label": "Stockage local", "protocol": "local.sync", "effects": ["read", "write"], "assurance": {"status": "prototype", "evidence": ["local-adapter-tests"]}},
-    {"id": "builtin-rules", "capability": "completeness-rules", "adapter": "rules.table", "label": "Règles déclaratives locales", "protocol": "local.sync", "effects": ["compute"], "assurance": {"status": "tested", "evidence": ["rules-tests"]}},
-    {"id": "builtin-compute", "capability": "assessment-compute", "adapter": "compute.expression", "label": "Calcul déterministe local", "protocol": "local.sync", "effects": ["compute"], "assurance": {"status": "tested", "evidence": ["compute-tests"]}},
-    {"id": "remote-ai-contract", "capability": "optional-ai-summary", "adapter": "ai.provider", "label": "Service IA (non connecté)", "protocol": "https.request", "effects": ["network", "external-call"], "assurance": {"status": "unknown", "evidence": []}},
-    {"id": "human-review", "capability": "consultant-review", "adapter": "human.task", "label": "Validation par le consultant", "protocol": "human.interaction", "effects": ["human-approval"], "assurance": {"status": "declared", "evidence": []}},
-    {"id": "local-report", "capability": "report-output", "adapter": "document.local", "label": "Rapport local", "protocol": "local.sync", "effects": ["read", "write"], "assurance": {"status": "prototype", "evidence": []}},
-    {"id": "sql-case-store-alternative", "capability": "case-storage", "adapter": "data.sql", "label": "Base SQL (alternative non branchée)", "protocol": "sql.request", "effects": ["read", "write", "network"], "assurance": {"status": "unknown", "evidence": []}}
+    {
+      "id": "local-case-store",
+      "capability": "case-storage",
+      "adapter": "data.local",
+      "label": "Stockage local",
+      "protocol": "local.sync",
+      "effects": [
+        "read",
+        "write"
+      ],
+      "assurance": {
+        "status": "prototype",
+        "evidence": [
+          "local-adapter-tests"
+        ]
+      }
+    },
+    {
+      "id": "builtin-rules",
+      "capability": "completeness-rules",
+      "adapter": "rules.table",
+      "label": "Règles déclaratives locales",
+      "protocol": "local.sync",
+      "effects": [
+        "compute"
+      ],
+      "assurance": {
+        "status": "tested",
+        "evidence": [
+          "rules-tests"
+        ]
+      }
+    },
+    {
+      "id": "builtin-compute",
+      "capability": "assessment-compute",
+      "adapter": "compute.expression",
+      "label": "Calcul déterministe local",
+      "protocol": "local.sync",
+      "effects": [
+        "compute"
+      ],
+      "assurance": {
+        "status": "tested",
+        "evidence": [
+          "compute-tests"
+        ]
+      }
+    },
+    {
+      "id": "remote-ai-contract",
+      "capability": "optional-ai-summary",
+      "adapter": "ai.provider",
+      "label": "Service IA (non connecté)",
+      "protocol": "https.request",
+      "effects": [
+        "network",
+        "external-call"
+      ],
+      "assurance": {
+        "status": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "human-review",
+      "capability": "consultant-review",
+      "adapter": "human.task",
+      "label": "Validation par le consultant",
+      "protocol": "human.interaction",
+      "effects": [
+        "human-approval"
+      ],
+      "assurance": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "local-report",
+      "capability": "report-output",
+      "adapter": "document.local",
+      "label": "Rapport local",
+      "protocol": "local.sync",
+      "effects": [
+        "read",
+        "write"
+      ],
+      "assurance": {
+        "status": "prototype",
+        "evidence": []
+      }
+    },
+    {
+      "id": "sql-case-store-alternative",
+      "capability": "case-storage",
+      "adapter": "data.sql",
+      "label": "Base SQL (alternative non branchée)",
+      "protocol": "sql.request",
+      "effects": [
+        "read",
+        "write",
+        "network"
+      ],
+      "assurance": {
+        "status": "unknown",
+        "evidence": []
+      }
+    }
   ],
   "composition": {
     "nodes": [
-      {"id": "case-store", "realization": "local-case-store"},
-      {"id": "rules", "realization": "builtin-rules"},
-      {"id": "compute", "realization": "builtin-compute"},
-      {"id": "ai-summary", "realization": "remote-ai-contract"},
-      {"id": "human-review-node", "realization": "human-review"},
-      {"id": "report", "realization": "local-report"}
+      {
+        "id": "case-store",
+        "realization": "local-case-store"
+      },
+      {
+        "id": "rules",
+        "realization": "builtin-rules"
+      },
+      {
+        "id": "compute",
+        "realization": "builtin-compute"
+      },
+      {
+        "id": "ai-summary",
+        "realization": "remote-ai-contract"
+      },
+      {
+        "id": "human-review-node",
+        "realization": "human-review"
+      },
+      {
+        "id": "report",
+        "realization": "local-report"
+      }
     ],
     "connections": [
-      {"id": "store-to-rules", "from": {"node": "case-store", "port": "stored"}, "to": {"node": "rules", "port": "case"}},
-      {"id": "rules-to-compute", "from": {"node": "rules", "port": "result"}, "to": {"node": "compute", "port": "case"}},
-      {"id": "compute-to-ai", "from": {"node": "compute", "port": "assessment"}, "to": {"node": "ai-summary", "port": "evidence"}},
-      {"id": "ai-to-review", "from": {"node": "ai-summary", "port": "draft"}, "to": {"node": "human-review-node", "port": "draft"}},
-      {"id": "review-to-report", "from": {"node": "human-review-node", "port": "approved"}, "to": {"node": "report", "port": "approved"}}
+      {
+        "id": "store-to-rules",
+        "from": {
+          "node": "case-store",
+          "port": "stored"
+        },
+        "to": {
+          "node": "rules",
+          "port": "case"
+        }
+      },
+      {
+        "id": "rules-to-compute",
+        "from": {
+          "node": "rules",
+          "port": "result"
+        },
+        "to": {
+          "node": "compute",
+          "port": "case"
+        }
+      },
+      {
+        "id": "compute-to-ai",
+        "from": {
+          "node": "compute",
+          "port": "assessment"
+        },
+        "to": {
+          "node": "ai-summary",
+          "port": "evidence"
+        }
+      },
+      {
+        "id": "ai-to-review",
+        "from": {
+          "node": "ai-summary",
+          "port": "draft"
+        },
+        "to": {
+          "node": "human-review-node",
+          "port": "draft"
+        }
+      },
+      {
+        "id": "review-to-report",
+        "from": {
+          "node": "human-review-node",
+          "port": "approved"
+        },
+        "to": {
+          "node": "report",
+          "port": "approved"
+        }
+      }
     ]
   },
   "interfaces": [
-    {"id": "consultant-desk", "label": "Espace du consultant", "components": [{"id": "case-intake", "type": "form", "capability": "case-storage"}, {"id": "case-status", "type": "status", "capability": "completeness-rules"}, {"id": "report-preview", "type": "document-preview", "capability": "report-output"}]}
+    {
+      "id": "consultant-desk",
+      "label": "Espace du consultant",
+      "components": [
+        {
+          "id": "case-intake",
+          "type": "form",
+          "capability": "case-storage"
+        },
+        {
+          "id": "case-status",
+          "type": "status",
+          "capability": "completeness-rules"
+        },
+        {
+          "id": "report-preview",
+          "type": "document-preview",
+          "capability": "report-output"
+        }
+      ]
+    }
   ]
 }
