@@ -186,3 +186,69 @@ test("process interpreter can pause at a human-only step and explicitly resume i
   assert.equal(resumed.status,"waiting-for-human");
   assert.equal(resumed.waitingAt,"review");
 });
+
+test("guarded transitions automatically select the unique matching condition", () => {
+  const guarded=structuredClone(model);
+  const check=guarded.practice.processes[0].steps.find(step=>step.id==="check");
+  delete check.next;
+  check.transitions=[
+    {to:"calculate",when:{path:"outputs.rules.result.complete",op:"eq",value:true}},
+    {to:"needs-information",when:{path:"outputs.rules.result.complete",op:"eq",value:false}}
+  ];
+  guarded.practice.processes[0].steps.push({id:"needs-information",kind:"human",label:"Demander les informations manquantes",actor:"Consultant",uses:[],next:[]});
+  const complete=runMacleProcess(guarded,{processId:"deliver-diagnostic",input:options.input});
+  assert.equal(complete.status,"waiting-for-human");
+  assert.equal(complete.waitingAt,"review");
+  assert.ok(complete.state.completedSteps.includes("calculate"));
+  const incompleteInput={...input};delete incompleteInput.context;
+  const incomplete=runMacleProcess(guarded,{processId:"deliver-diagnostic",input:{ "case-store":{record:incompleteInput} }});
+  assert.equal(incomplete.status,"waiting-for-human-step");
+  assert.equal(incomplete.state.currentStepId,"needs-information");
+  assert.ok(!incomplete.state.completedSteps.includes("calculate"));
+});
+
+test("guarded transitions use a unique unconditional fallback and fail closed without a match", () => {
+  const guarded=structuredClone(model);
+  const check=guarded.practice.processes[0].steps.find(step=>step.id==="check");
+  delete check.next;
+  check.transitions=[
+    {to:"calculate",when:{path:"outputs.rules.result.complete",op:"eq",value:true}},
+    {to:"needs-information"}
+  ];
+  guarded.practice.processes[0].steps.push({id:"needs-information",kind:"human",label:"Demander des précisions",actor:"Consultant",uses:[],next:[]});
+  const incompleteInput={...input};delete incompleteInput.context;
+  const fallback=runMacleProcess(guarded,{processId:"deliver-diagnostic",input:{ "case-store":{record:incompleteInput} }});
+  assert.equal(fallback.status,"waiting-for-human-step");
+  assert.equal(fallback.state.currentStepId,"needs-information");
+
+  check.transitions=check.transitions.slice(0,1);
+  const noMatch=runMacleProcess(guarded,{processId:"deliver-diagnostic",input:{ "case-store":{record:incompleteInput} }});
+  assert.equal(noMatch.status,"no-transition-matched");
+  assert.equal(noMatch.at,"check");
+});
+
+test("guarded transitions expose ambiguous matches for explicit human selection", () => {
+  const guarded=structuredClone(model);
+  const check=guarded.practice.processes[0].steps.find(step=>step.id==="check");
+  delete check.next;
+  check.transitions=[
+    {to:"calculate",when:{path:"outputs.rules.result.complete",op:"eq",value:true}},
+    {to:"review",when:{path:"outputs.rules.result.complete",op:"eq",value:true}}
+  ];
+  const result=runMacleProcess(guarded,{processId:"deliver-diagnostic",input:options.input});
+  assert.equal(result.status,"branch-required");
+  assert.deepEqual(result.choices.map(choice=>choice.id),["calculate","review"]);
+  const selected=runMacleProcess(guarded,{state:result.state,routeChoice:"calculate"});
+  assert.equal(selected.status,"waiting-for-human");
+  assert.equal(selected.waitingAt,"review");
+});
+
+test("condition evaluator rejects unsafe paths and unsupported operators", () => {
+  const guarded=structuredClone(model);
+  const check=guarded.practice.processes[0].steps.find(step=>step.id==="check");
+  delete check.next;
+  check.transitions=[{to:"calculate",when:{path:"outputs.__proto__.polluted",op:"eq",value:true}}];
+  assert.ok(validateMacleDsl(guarded).some(error=>error.includes("invalid transition condition path")));
+  check.transitions=[{to:"calculate",when:{path:"outputs.rules.result.complete",op:"exec",value:"anything"}}];
+  assert.ok(validateMacleDsl(guarded).some(error=>error.includes("unsupported transition condition operator")));
+});
