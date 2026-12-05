@@ -52,7 +52,7 @@ for(const asset of [crystal,wordmark,icon]){
   assert.match(asset,/data:image\/jpeg;base64,/);
 }
 assert.match(crystal,/viewBox="-25 25 680 680"/);
-assert.match(wordmark,/viewBox="540 160 840 400"/);
+assert.match(wordmark,/viewBox="500 120 920 480"/);
 assert.match(css,/\.brand\{display:grid;grid-template-columns:52px 150px/);
 assert.match(css,/\.brand-context\{grid-column:2;grid-row:2;justify-self:center/);
 assert.match(css,/\.studio\{height:calc\(100vh - 92px\)/);
