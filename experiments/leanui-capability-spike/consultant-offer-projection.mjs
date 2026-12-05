@@ -143,7 +143,7 @@ export function projectConsultantOfferToLeanUi(model) {
     contractNodes.set(capability.id,contractId);
     for(const port of [...(capability.inputs||[]),...(capability.outputs||[])]){
       if(port.mediaType==="application/json")addLoss(lossReport,"json-shape-to-list","high","capabilities."+capability.id+".ports."+port.id,"application/json is projected to LeanUI List because the pinned LeanUI ServiceMethodParamDef/returnType has no arbitrary JSON-object type. Object shape and property constraints are lost.");
-      if(port.flow!=="single")addLoss(lossReport,"port-flow-semantics","high","capabilities."+capability.id+".ports."+port.id,"MACLE flow '"+port.flow+"' has no equivalent field in LeanUI PortDefinition; stream/event/single semantics are omitted.");
+      addLoss(lossReport,"port-flow-semantics","medium","capabilities."+capability.id+".ports."+port.id,"MACLE flow '"+port.flow+"' has no equivalent field in LeanUI PortDefinition; the flow contract is not represented.");
     }
     if((capability.inputs||[]).length>1)addLoss(lossReport,"multi-input-port","medium","capabilities."+capability.id,"A LeanUI service_method exposes one generic data input; additional MACLE input ports survive only in the sidecar signature.");
     if((capability.outputs||[]).length>1)addLoss(lossReport,"multi-output-port","medium","capabilities."+capability.id,"A LeanUI service_method exposes one result output; additional MACLE output ports are not projected.");
