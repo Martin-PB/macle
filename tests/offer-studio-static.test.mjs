@@ -51,6 +51,11 @@ test("human approval gates report generation in the UI", () => {
   assert.ok(script.includes("data-transition-path"));
   assert.ok(script.includes("data-transition-value-type"));
   assert.ok(script.includes("function addTransition"));
+  assert.ok(script.includes("function addResource"));
+  assert.ok(script.includes("function submitResource"));
+  assert.ok(script.includes("function removeResource"));
+  assert.ok(script.includes("data-select-resource"));
+  assert.ok(script.includes("name=\"resourceRef\""));
   assert.ok(css.includes(".guarded-transition-condition"));
   assert.ok(script.includes("planMacleProcess"));
   assert.ok(script.includes("data-process-route"));
