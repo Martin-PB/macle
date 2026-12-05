@@ -87,3 +87,33 @@ test("guarded transitions are validated and cannot be mixed with legacy next", (
   check.transitions[0].when.path = "outputs.__proto__.polluted";
   assert.ok(validateMacleDsl(model).some(error => error.includes("invalid transition condition path")));
 });
+
+test("typed resources and opaque secret references are valid without embedding credentials", () => {
+  const model=structuredClone(fixture);
+  model.resources=[{
+    id:"customer-db",
+    type:"sql.postgresql",
+    label:"Base dossiers",
+    config:{host:"db.example.test",database:"consulting",sslMode:"verify-full"},
+    secretRefs:{username:"vault://consultant/db-user",password:"vault://consultant/db-password"}
+  }];
+  model.realizations.find(item=>item.id===model.composition.nodes.find(node=>node.id==="case-store").realization).config={resourceRef:"customer-db"};
+  assert.deepEqual(validateMacleDsl(model),[]);
+  assert.ok(!JSON.stringify(model).includes("not-a-real-password"));
+  model.realizations.find(item=>item.id===model.composition.nodes.find(node=>node.id==="case-store").realization).config.resourceRef="missing-resource";
+  assert.ok(validateMacleDsl(model).some(error=>error.includes("unknown resource")));
+});
+
+test("resource identifiers, types and secret references fail closed", () => {
+  const model=structuredClone(fixture);
+  model.resources=[
+    {id:"db",type:"SQL PostgreSQL",config:{},secretRefs:{password:" "}},
+    {id:"db",type:"sql.postgresql",config:{}}
+  ];
+  const errors=validateMacleDsl(model);
+  assert.ok(errors.some(error=>error.includes("duplicate id")));
+  assert.ok(errors.some(error=>error.includes("invalid type identifier")));
+  assert.ok(errors.some(error=>error.includes("secret reference password")));
+  model.resources[0].config.password="plaintext-password";
+  assert.ok(validateMacleDsl(model).some(error=>error.includes("use secretRefs instead")));
+});

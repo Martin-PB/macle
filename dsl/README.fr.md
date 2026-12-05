@@ -74,18 +74,21 @@ Le Studio permet de basculer une étape entre branchement manuel et gardes décl
 
 ## Adaptateurs et moteurs d'exécution
 
-Le DSL déclare un identifiant d'adaptateur sur chaque réalisation, mais ne contient jamais son code. Le runtime expose `createAdapterRegistry(extensions)` pour qu'un hôte de confiance fournisse explicitement des implémentations. Les identifiants natifs ne peuvent pas être remplacés ; les identifiants supplémentaires sont validés et doivent pointer vers des fonctions fournies par l'hôte.
+Le DSL déclare un identifiant d'adaptateur sur chaque réalisation, mais ne contient jamais son code. Il peut aussi déclarer des ressources réutilisables dans `resources`, référencées par `realization.config.resourceRef`. Une ressource porte un type, une configuration non secrète et une map `secretRefs` d'identifiants opaques. Le runtime expose `createAdapterRegistry(extensions)` pour qu'un hôte de confiance fournisse explicitement des implémentations. Les identifiants natifs ne peuvent pas être remplacés ; les identifiants supplémentaires sont validés et doivent pointer vers des fonctions fournies par l'hôte.
 
 ```js
 const registry = createAdapterRegistry({
-  "company.sql-query": ({ inputs, config, context, realization }) => ({
-    outputs: { rows: [] }
-  })
+  "company.sql-query": ({ inputs, config, resource, context, realization }) => {
+    const password = context.resolveSecret("password");
+    return { outputs: { rows: [] } };
+  }
+}, {
+  resolveSecret: (opaqueRef) => secretStore.resolve(opaqueRef)
 });
 const result = runMacleComposition(model, { input, adapterRegistry: registry });
 ```
 
-Le même registre est transmis à `runMacleProcess`, y compris lors de la reprise d'un état. Un modèle importé ne peut donc ni charger un module, ni exécuter une fonction, ni remplacer un adaptateur natif. L'hôte doit décider quelles extensions sont installées et autorisées.
+Le runtime fournit à l'adaptateur la ressource non secrète et `context.resolveSecret(name)`, qui ne peut résoudre qu'une clé déclarée dans `resource.secretRefs`. Le résolveur est fourni par l'hôte ; il n'existe aucun résolveur par défaut. Le même registre est transmis à `runMacleProcess`, y compris lors de la reprise d'un état. Un modèle importé ne peut donc ni charger un module, ni exécuter une fonction, ni remplacer un adaptateur natif. L'hôte doit décider quelles extensions sont installées et autorisées.
 
 Le runtime expose désormais aussi `runMacleCompositionAsync` et `runMacleProcessAsync`. Ils attendent les adaptateurs Promise, fournissent un `AbortSignal` via `context.signal`, appliquent un délai par adaptateur (30 secondes par défaut, configurable via `timeoutMs`) et permettent l'annulation par l'hôte. Les fonctions synchrones refusent explicitement les adaptateurs asynchrones.
 
