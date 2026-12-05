@@ -142,6 +142,7 @@ export function projectConsultantOfferToLeanUi(model) {
       description:"Projected from MACLE capability "+capability.id
     });
     contractNodes.set(capability.id,contractId);
+    addLoss(lossReport,"capability-realization-approximation","medium","capabilities."+capability.id,"LeanUI service_contract/service_class are an approximation; MACLE capability selection, alternative realization policy and declared category are not first-class in this projection.");
     for(const port of [...(capability.inputs||[]),...(capability.outputs||[])]){
       if(port.mediaType==="application/json")addLoss(lossReport,"json-shape-to-list","high","capabilities."+capability.id+".ports."+port.id,"application/json is projected to LeanUI List because the pinned LeanUI ServiceMethodParamDef/returnType has no arbitrary JSON-object type. Object shape and property constraints are lost.");
       addLoss(lossReport,"port-flow-semantics","medium","capabilities."+capability.id+".ports."+port.id,"MACLE flow '"+port.flow+"' has no equivalent field in LeanUI PortDefinition; the flow contract is not represented.");
@@ -188,6 +189,8 @@ export function projectConsultantOfferToLeanUi(model) {
     mappings.push({sourcePath:"composition.nodes."+node.id,targetNodeIds:[methodNode.id],preserved:["composition-node identity","first input/output ordering"],lossy:["adapter execution semantics","non-first ports"]});
   }
 
+  for(const relation of model.domain.relations||[])addLoss(lossReport,"domain-relation-sidecar","high","domain.relations."+relation.id,"MACLE domain relations are not projected as LeanUI schema relations because the current relation record does not provide a complete source/target field binding.");
+  for(const view of model.interfaces||[])if((view.components||[]).length)addLoss(lossReport,"interface-component-coverage","medium","interfaces."+view.id+".components","Only the domain-generated intake form and report placeholders are projected; other MACLE interface components are not represented.");
   const unprojectedConnections=[];
   for(const connection of model.composition.connections||[]){
     const sourceNode=model.composition.nodes.find(item=>item.id===connection.from.node);
