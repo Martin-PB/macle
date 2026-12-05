@@ -52,7 +52,7 @@ Le format canonique du MVP est un document JSON versionné et diffable. JSON Sch
 Top-level :
 - `dslVersion` : version du métamodèle sérialisé ;
 - `workspace` : identité et langue ;
-- `offer` : proposition de valeur et périmètre ;
+- `offer` : public visé, problème, promesse, périmètre, livrables et limites ;
 - `domain` : entités, propriétés et relations ;
 - `practice` : processus et étapes ;
 - `capabilities` : capacités abstraites et critères ;
