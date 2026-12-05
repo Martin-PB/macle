@@ -108,7 +108,7 @@ export function planMacleProcess(model, processId, { route = {} } = {}) {
     const transitions = processTransitions(current);
     const next = transitions.map(transition => transition.to);
     if (!next.length) break;
-    if (next.length > 1 && route[current.id] === undefined) {
+    if ((next.length > 1 || transitions.some(transition => transition.when)) && route[current.id] === undefined) {
       return { status: "branch-required", at: current.id, choices: transitions.map(transition => ({ id: transition.to, label: byId.get(transition.to).label, when: transition.when || null })), steps: plan };
     }
     const chosen = next.length === 1 ? next[0] : route[current.id];
