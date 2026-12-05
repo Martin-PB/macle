@@ -46,13 +46,11 @@ assert.equal(manifestData.short_name,"MACLE");
 assert.equal(manifestData.icons[0].src,"./assets/brand/macle-icon-transparent.svg?v=0.3.10");
 assert.equal(manifestData.icons[0].type,"image/svg+xml");
 for(const asset of [crystal,wordmark,icon]){
-  assert.match(asset,/<feColorMatrix type="matrix"/);
-  assert.match(asset,/1 0 0 0 0  0 1 0 0 0  0 0 1 0 0/);
-  assert.match(asset,/-0\.2261 -0\.7609 -0\.0766 0 1\.0638/);
-  assert.match(asset,/data:image\/jpeg;base64,/);
+  assert.match(asset,/<image href="data:image\/png;base64,/);
+  assert.doesNotMatch(asset,/feColorMatrix|data:image\/jpeg/);
 }
-assert.match(crystal,/viewBox="-25 25 680 680"/);
-assert.match(wordmark,/viewBox="500 120 920 480"/);
+assert.match(crystal,/viewBox="55 125 520 520"/);
+assert.match(wordmark,/viewBox="560 180 800 360"/);
 assert.match(css,/\.brand\{display:grid;grid-template-columns:52px 150px/);
 assert.match(css,/\.brand-context\{grid-column:2;grid-row:2;justify-self:center/);
 assert.match(css,/\.studio\{height:calc\(100vh - 92px\)/);
