@@ -12,6 +12,9 @@ on:
       - "tools/macle-runtime.mjs"
       - "tools/validate-macle-dsl.mjs"
       - "tests/offer-studio-static.test.mjs"
+      - "tests/offer-studio-smoke.test.mjs"
+      - "tests/macle-runtime.test.mjs"
+      - "tests/macle-dsl.test.mjs"
       - ".github/workflows/macle-consultant-studio.yml"
   push:
     branches: [main]
