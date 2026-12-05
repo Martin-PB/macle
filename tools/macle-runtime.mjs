@@ -289,6 +289,7 @@ export function runMacleComposition(model, { input = {}, approval, nodeIds, prio
 
     try {
       const result = adapter({ inputs, config: realization.config || {}, context, model, node, realization });
+      if (result && typeof result.then === "function") return { status:"failed", error:{code:"ASYNC_ADAPTER_REQUIRES_ASYNC_RUNTIME",node:nodeId,adapter:realization.adapter}, outputs, trace, records:context.records };
       if (result.status === "waiting-for-human" || result.status === "rejected") {
         trace.push({ node: nodeId, realization: realization.id, adapter: realization.adapter, status: result.status });
         return { status: result.status, waitingAt: nodeId, pending: result.pending, outputs, trace, records: context.records };
