@@ -22,6 +22,8 @@ test("consultant DSL projects to a structurally compatible but explicitly non-ex
   assert.equal(projection.executable,false);
   assert.equal(projection.status,"partial-with-losses");
   assert.equal(projection.unprojectedConnections.length,0);
+  const nodeIds=projection.specGraph.nodes.map(node=>node.id);
+  assert.equal(new Set(nodeIds).size,nodeIds.length,"projected node IDs must be unique");
   assert.ok(projection.specGraph.nodes.some(node=>node.kind==="domain_entity"));
   assert.ok(projection.specGraph.nodes.some(node=>node.kind==="service_contract"));
   assert.ok(projection.specGraph.nodes.some(node=>node.kind==="service_class"));
