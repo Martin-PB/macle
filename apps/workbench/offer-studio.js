@@ -338,6 +338,18 @@ function addProperty() {
   current.properties.push({id,label:"Nouvelle propriété",type:"string",required:false});
   save(); render();
 }
+function addRelation() {
+  const entities=model.domain.entities||[];
+  if(!entities.length){runtimeMessage="Créez au moins un objet métier avant d'ajouter une relation.";render();return;}
+  let index=(model.domain.relations||[]).length+1,id="relation-"+index;
+  while(model.domain.relations.some(item=>item.id===id)){index++;id="relation-"+index;}
+  model.domain.relations.push({id,from:entities[0].id,to:(entities[1]||entities[0]).id,label:"Nouvelle relation"});
+  save();render();
+}
+function removeRelation(id) {
+  model.domain.relations=model.domain.relations.filter(item=>item.id!==id);
+  save();render();
+}
 function addProcess() {
   const id = "process-" + (model.practice.processes.length + 1);
   model.practice.processes.push({id,label:"Nouvelle méthode",steps:[]});
@@ -506,6 +518,7 @@ $("#sections").addEventListener("click",event=>{
 $("#editor").addEventListener("input",event=>{
   const target=event.target;
   if(target.matches("[data-entity-label]")){const current=entity();if(current){current.label=target.value;save();}}
+  if(target.matches("[data-relation-label]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationLabel);if(relation){relation.label=target.value;save();}}
 });
 $("#editor").addEventListener("submit",event=>{
   event.preventDefault();
@@ -535,6 +548,8 @@ $("#editor").addEventListener("click",event=>{
   else if (action === "add-connection") { event.preventDefault(); submitConnection(button.closest("form")); }
   else if (action === "add-entity") addEntity();
   else if (action === "add-property") addProperty();
+  else if (action === "add-relation") addRelation();
+  else if (action === "remove-relation") removeRelation(id);
   else if (action === "remove-property") { const current=entity(); current.properties=current.properties.filter(item=>item.id!==id); save(); render(); }
   else if (action === "add-process") addProcess();
   else if (action === "add-step") addStep();
@@ -551,6 +566,10 @@ $("#editor").addEventListener("click",event=>{
 $("#editor").addEventListener("change",event=>{
   const target=event.target;
   if(target.matches("[data-select-entity]")){selectedEntityId=target.value;renderEditor();return;}
+  if(target.matches("[data-relation-from]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationFrom);if(relation){relation.from=target.value;save();}return;}
+  if(target.matches("[data-relation-to]")){const relation=model.domain.relations.find(item=>item.id===target.dataset.relationTo);if(relation){relation.to=target.value;save();}return;}
+  if(target.matches("[data-step-uses]")){const step=process().steps.find(item=>item.id===target.dataset.stepUses);if(step){step.uses=Array.from(target.selectedOptions).map(option=>option.value);save();}return;}
+  if(target.matches("[data-step-next]")){const step=process().steps.find(item=>item.id===target.dataset.stepNext);if(step){step.next=Array.from(target.selectedOptions).map(option=>option.value);save();}return;}
   if(target.matches("[data-property-label]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyLabel);if(p)p.label=target.value;save();renderEditor();return;}
   if(target.matches("[data-property-required]")){const p=entity().properties.find(x=>x.id===target.dataset.propertyRequired);if(p)p.required=target.checked;save();renderEditor();return;}
   if(target.matches("[data-step-label]")){const s=process().steps.find(x=>x.id===target.dataset.stepLabel);if(s)s.label=target.value;save();renderEditor();return;}
