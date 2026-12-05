@@ -62,9 +62,12 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
 
     await page.locator('[data-section="domain"]').click();
     await page.locator("#entity-form").waitFor();
-    await page.locator('input[name="label"]').fill("Dossier d'accompagnement");
+    const selectedEntityId=await page.locator("[data-select-entity]").inputValue();
+    await page.locator('#entity-form input[name="label"]').fill("Dossier d'accompagnement");
     await page.locator("#entity-form button[type=submit]").click();
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")).domain.entities[0].label),"Dossier d'accompagnement");
+    assert.equal(await page.locator('#entity-form input[name="label"]').inputValue(),"Dossier d'accompagnement");
+    const updatedEntity=await page.evaluate(id=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")).domain.entities.find(item=>item.id===id).label,selectedEntityId);
+    assert.equal(updatedEntity,"Dossier d'accompagnement");
 
     await page.locator('[data-section="architecture"]').click();
     await page.locator("#node-form").waitFor();
