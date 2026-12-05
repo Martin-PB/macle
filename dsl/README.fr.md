@@ -29,9 +29,10 @@ Plusieurs réalisations peuvent satisfaire une capacité ; seule une instance pr
 
 ## Vérification
 
-`node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json`
+`node tools/validate-macle-dsl.mjs dsl/examples/consultant-diagnostic.macle.json
+node tools/run-macle-composition.mjs dsl/examples/consultant-diagnostic.macle.json --input dsl/examples/consultant-diagnostic.input.json --approve --output /tmp/diagnostic-report.md`
 
-Le validateur initial contrôle les identifiants, références, capacités, réalisations, ports et connexions. Il ne prouve ni l'équivalence sémantique des services ni leur disponibilité. Les verdicts non établis restent inconnus.
+Le validateur initial contrôle les identifiants, références, capacités, réalisations, ports et connexions. Le runtime local exécute seulement six adaptateurs allowlistés et demande une approbation humaine explicite avant le rapport. Le stockage est en mémoire pendant une exécution ; SQL et IA échouent volontairement en mode fermé s'ils sont sélectionnés. Il ne prouve ni l'équivalence sémantique des services ni leur disponibilité. Les verdicts non établis restent inconnus.
 
 ## Sécurité
 
