@@ -53,6 +53,12 @@ test("human approval gates report generation in the UI", () => {
   assert.ok(script.includes("function addTransition"));
   assert.ok(script.includes("function addResource"));
   assert.ok(script.includes("function submitResource"));
+  assert.ok(script.includes("runMacleProcessAsync"));
+  assert.ok(script.includes("createHttpJsonAdapter"));
+  assert.ok(script.includes("sessionSecrets"));
+  assert.ok(script.includes("RUNTIME_POLICY_KEY"));
+  assert.ok(script.includes("function openResourceSecrets"));
+  assert.ok(script.includes("function allowResourceOrigin"));
   assert.ok(script.includes('"http.json"'));
   assert.ok(script.includes("function removeResource"));
   assert.ok(script.includes("data-select-resource"));
