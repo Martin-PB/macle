@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://macle.dev/schemas/offer-dsl-0.1.0.json",
+  "$id": "https://github.com/Martin-PB/macle/blob/main/dsl/schema/offer-dsl-0.1.0.schema.json",
   "title": "MACLE consultant offer DSL 0.1.0",
   "description": "Serialized abstract syntax tree for a personal professional offer and its heterogeneous composition. Structural validation only.",
   "type": "object",
