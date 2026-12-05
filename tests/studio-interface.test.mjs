@@ -37,7 +37,7 @@ assert.match(brandGenerator,/output\[x, y\] = \(red, green, blue, alpha\)/);
 assert.match(html,/macle-crystal-transparent\.svg\?v=0\.3\.10/);
 assert.match(html,/macle-wordmark-transparent\.svg\?v=0\.3\.10/);
 assert.match(html,/rel="icon" type="image\/svg\+xml"/);
-assert.match(sw,/macle-workbench-0\.4\.6/);
+assert.match(sw,/macle-workbench-0\.4\.7/);
 for(const asset of [crystal,wordmark,icon]){
   assert.match(asset,/<image href="data:image\/png;base64,/);
   assert.doesNotMatch(asset,/feColorMatrix|data:image\/jpeg/);
