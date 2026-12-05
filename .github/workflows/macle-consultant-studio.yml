@@ -43,6 +43,12 @@ jobs:
         run: node --check apps/workbench/offer-studio.js && node --check dsl/validate.mjs && node --check tools/macle-runtime.mjs
       - name: Run consultant Studio static tests
         run: node --test tests/offer-studio-static.test.mjs
+      - name: Install browser test runtime
+        run: npm install --no-save playwright@1.58.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run consultant Studio browser smoke test
+        run: node --test tests/offer-studio-smoke.test.mjs
       - name: Run DSL and runtime tests
         run: node --test tests/macle-dsl.test.mjs tests/macle-runtime.test.mjs
       - name: Validate consultant DSL
