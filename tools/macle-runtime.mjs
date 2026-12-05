@@ -301,7 +301,7 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
   const byId = new Map(process.steps.map(step => [step.id, step]));
   let current = state ? structuredClone(state) : null;
   if (!current) {
-    const incoming = new Set(process.steps.flatMap(step => step.next || []));
+    const incoming = new Set(process.steps.flatMap(step => processTransitions(step).map(transition => transition.to)));
     const entries = process.steps.filter(step => !incoming.has(step.id));
     if (entries.length !== 1) return { status: "invalid", diagnostics: ["Process must have exactly one entry step"] };
     current = { processId: process.id, currentStepId: entries[0].id, completedSteps: [], outputs: {}, records: {}, input: structuredClone(input) };
@@ -324,7 +324,7 @@ export function runMacleProcess(model, { processId, input = {}, state, approval,
     if (!step) return { status: "invalid", diagnostics: ["Unknown current process step"] };
     if (step.kind === "human" && !(step.uses || []).length && !completeHumanStep) {
       // The initial intake is considered completed because its submitted data is the process input.
-      if (current.completedSteps.length === 0 && step.id === process.steps.find(item => !(process.steps.flatMap(x => x.next || [])).includes(item.id))?.id && Object.keys(current.input || {}).length) {
+      if (current.completedSteps.length === 0 && step.id === process.steps.find(item => !(process.steps.flatMap(x => processTransitions(x).map(transition => transition.to))).includes(item.id))?.id && Object.keys(current.input || {}).length) {
         // continue and mark the intake step complete
       } else {
         return { status: "waiting-for-human-step", state: current, pending: { stepId: step.id, label: step.label, actor: step.actor } };
