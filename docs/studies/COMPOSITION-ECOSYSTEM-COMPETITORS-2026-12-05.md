@@ -105,3 +105,20 @@ Cette expérience ne démontre pas qu'il faut réécrire tous les moteurs : elle
 - A2UI : https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/docs/a2ui_protocol.md.
 
 Les sources comparatives secondaires servent uniquement à repérer des candidats ; les conclusions d'architecture doivent être confirmées sur les dépôts, licences et documentations officielles avant une décision d'adoption.
+
+### 3.7 Résultat du test de projection LeanUI (PR72 → E7)
+
+Le test épinglé sur `wieslawsoltes/LeanUI@f276569f98fcc63240d5b9de90d97e926d6ae97c` confirme une compatibilité structurelle partielle : les entités, contrats de service, classes, méthodes, machines à états, formulaires et rapports ont des nœuds candidats dans SpecGraph. Les arêtes projetées respectent le snapshot réel des ports.
+
+Ce résultat ne justifie pas de remplacer MACLE par LeanUI. La projection doit convertir `application/json` en `List` ou en type primitif, alors que le modèle MACLE porte des objets JSON structurés ; les ports LeanUI n'ont pas la dimension `flow` de MACLE ; les contrats d'adaptateur, les effets, l'assurance et l'autorité humaine restent dans un sidecar ; le corps des méthodes projetées est vide. Le graphe renvoyé est donc explicitement non exécutable.
+
+La répartition des responsabilités recommandée est désormais plus précise :
+
+- **MACLE** : métamodèle, DSL canonique, contrats de capacités/réalisations, composition et assurance.
+- **LeanUI** : projection visuelle/specificationnelle facultative, avec rapport de pertes ; pas moteur normatif ni runtime de remplacement.
+- **BPMN/DMN** : profils d'échange ou projections pour processus et décisions lorsque leur sémantique apporte une valeur réelle.
+- **OpenAPI/AsyncAPI** : contrats de frontière pour services HTTP et événements ; pas modèle métier global.
+- **MCP** : protocole d'accès aux outils pour agents ; pas langage d'architecture de l'offre.
+- **A2UI et outils de formulaires** : projections de l'expérience utilisateur ; pas source de vérité métier.
+
+Reproduction et détail : [expérience de projection LeanUI](../../experiments/leanui-capability-spike/README.md) et [étude technique](LEANUI-COMPOSITION-ENGINE-ADAPTATION.md).
