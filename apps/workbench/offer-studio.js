@@ -377,6 +377,42 @@ function hasSecretKeys(value) {
   return Object.entries(value).some(([key,child])=>/secret|token|password|credential|api.?key|private.?key/i.test(key)||hasSecretKeys(child));
 }
 
+
+function allowResourceOrigin(id) {
+  const item=model.resources.find(resource=>resource.id===id);if(!item)return;
+  try {
+    const url=new URL(item.config?.baseUrl||"");
+    if(url.protocol!=="https:")throw new Error("Seules les origines HTTPS peuvent être autorisées.");
+    const origins=allowedRuntimeOrigins();
+    if(!origins.includes(url.origin)){
+      if(!confirm("Autoriser MACLE à appeler "+url.origin+" depuis ce navigateur ? Les appels restent soumis au CORS du service."))return;
+      origins.push(url.origin);localStorage.setItem(RUNTIME_POLICY_KEY,JSON.stringify(origins));
+    }
+    runtimeMessage="Origine autorisée sur cet appareil : "+url.origin;renderEditor();
+  } catch(error){alert("Origine non autorisée : "+error.message);}
+}
+function openResourceSecrets(id) {
+  const item=model.resources.find(resource=>resource.id===id);if(!item)return;
+  const refs=Object.entries(item.secretRefs||{});
+  if(!refs.length){alert("Déclarez d'abord des références dans le champ secretRefs de la ressource.");return;}
+  document.getElementById("resource-secrets-dialog")?.remove();
+  const dialog=document.createElement("dialog");dialog.id="resource-secrets-dialog";dialog.className="resource-secrets-dialog";
+  dialog.innerHTML='<form class="resource-secrets-form"><h2>Secrets de session</h2><p>Les valeurs sont conservées uniquement en mémoire dans cet onglet. Elles ne sont jamais enregistrées dans le modèle ni dans localStorage.</p>'+
+    refs.map(([name,ref])=>'<label>'+esc(name)+' <small>'+esc(ref)+'</small><input type="password" autocomplete="off" spellcheck="false" data-secret-ref="'+esc(ref)+'" placeholder="'+(sessionSecrets.has(ref)?"Déjà configuré · saisir pour remplacer":"Saisir le secret")+'"></label>').join("")+
+    '<div class="editor-actions"><button type="button" data-secret-cancel>Annuler</button><button class="primary-button" type="submit">Enregistrer en mémoire</button></div></form>';
+  document.body.appendChild(dialog);
+  dialog.querySelector("form").addEventListener("submit",event=>{
+    event.preventDefault();
+    for(const input of dialog.querySelectorAll("[data-secret-ref]"))if(input.value)sessionSecrets.set(input.dataset.secretRef,input.value);
+    dialog.close();dialog.remove();renderEditor();
+  });
+  dialog.querySelector("[data-secret-cancel]").addEventListener("click",()=>{dialog.close();dialog.remove();});
+  dialog.addEventListener("cancel",()=>dialog.remove());
+  dialog.showModal();
+}
+function clearSessionSecrets() {
+  sessionSecrets.clear();runtimeMessage="Secrets de session effacés.";renderEditor();
+}
 function addResource() {
   let index=model.resources.length+1,id;
   do{id="resource-"+index;index++;}while(model.resources.some(item=>item.id===id));
@@ -635,35 +671,35 @@ function handleProcessResult(record,result) {
   runtimeMessage="Exécution du processus impossible : "+(result.error?.code||result.diagnostics?.join("; ")||result.status);
   render();
 }
-function submitCase(form) {
+async function submitCase(form) {
   if(model.data.pendingCase){runtimeMessage="Un processus est déjà en attente. Terminez-le avant de créer un autre dossier.";render();return;}
   try {
     const record=collectCaseRecord(form);
     const processId=model.practice.processes[0]?.id;
     if(!processId)throw new Error("Aucun processus métier n’est défini.");
-    const result=runMacleProcess(model,{processId,input:compositionInput(record)});
+    const result=await runMacleProcessAsync(model,{processId,input:compositionInput(record),adapterRegistry:createStudioRuntimeRegistry()});
     handleProcessResult(record,result);
   } catch(error){runtimeMessage="Dossier non exécuté : "+error.message;render();}
 }
-function approveCase() {
+async function approveCase() {
   const record=model.data.pendingCase,state=model.data.pendingProcessState;if(!record||!state)return;
-  try{handleProcessResult(record,runMacleProcess(model,{state,approval:true}));}
+  try{handleProcessResult(record,await runMacleProcessAsync(model,{state,approval:true,adapterRegistry:createStudioRuntimeRegistry()}));}
   catch(error){runtimeMessage="Échec de l'exécution : "+error.message;render();}
 }
-function rejectCase() {
+async function rejectCase() {
   const record=model.data.pendingCase,state=model.data.pendingProcessState;if(!record||!state)return;
-  try{handleProcessResult(record,runMacleProcess(model,{state,approval:false}));}
+  try{handleProcessResult(record,await runMacleProcessAsync(model,{state,approval:false,adapterRegistry:createStudioRuntimeRegistry()}));}
   catch(error){runtimeMessage="Échec du refus : "+error.message;render();}
 }
-function continueCaseBranch() {
+async function continueCaseBranch() {
   const record=model.data.pendingCase,state=model.data.pendingProcessState;
   const routeChoice=$("[data-pending-route]")?.value;
   if(!record||!state||!routeChoice){runtimeMessage="Choisissez une étape suivante.";render();return;}
-  handleProcessResult(record,runMacleProcess(model,{state,routeChoice}));
+  handleProcessResult(record,await runMacleProcessAsync(model,{state,routeChoice,adapterRegistry:createStudioRuntimeRegistry()}));
 }
-function completeHumanCaseStep() {
+async function completeHumanCaseStep() {
   const record=model.data.pendingCase,state=model.data.pendingProcessState;if(!record||!state)return;
-  handleProcessResult(record,runMacleProcess(model,{state,completeHumanStep:true}));
+  handleProcessResult(record,await runMacleProcessAsync(model,{state,completeHumanStep:true,adapterRegistry:createStudioRuntimeRegistry()}));
 }
 function exportModel() {
   const errors = diagnostics(); if (errors.length) { alert(errors.join("\n")); return; }
@@ -701,7 +737,7 @@ $("#editor").addEventListener("submit",event=>{
   else if (event.target.id === "node-form") submitNode(event.target);
   else if (event.target.id === "connection-form") submitConnection(event.target);
 });
-$("#editor").addEventListener("click",event=>{
+$("#editor").addEventListener("click",async event=>{
   const button = event.target.closest("[data-action]"); if (!button) return;
   const action = button.dataset.action, id = button.dataset.id;
   if (action === "save-offer") { event.preventDefault(); submitOffer(button.closest("form")); }
@@ -713,9 +749,12 @@ $("#editor").addEventListener("click",event=>{
   else if (action === "save-resource") { event.preventDefault(); submitResource(button.closest("form")); }
   else if (action === "add-resource") addResource();
   else if (action === "remove-resource") removeResource(id);
+  else if (action === "allow-resource-origin") allowResourceOrigin(id);
+  else if (action === "manage-resource-secrets") openResourceSecrets(id);
+  else if (action === "clear-session-secrets") clearSessionSecrets();
   else if (action === "add-capability") addCapability();
   else if (action === "add-realization") addRealization();
-  else if (action === "run-case") { event.preventDefault(); submitCase(button.closest("form")); }
+  else if (action === "run-case") { event.preventDefault(); await submitCase(button.closest("form")); }
   else if (action === "add-node") { event.preventDefault(); submitNode(button.closest("form")); }
   else if (action === "add-connection") { event.preventDefault(); submitConnection(button.closest("form")); }
   else if (action === "add-entity") addEntity();
@@ -731,10 +770,10 @@ $("#editor").addEventListener("click",event=>{
   else if (action === "add-view") addView();
   else if (action === "add-component") addComponent();
   else if (action === "remove-component") { const current=view(); current.components=current.components.filter(item=>item.id!==id); save(); render(); }
-  else if (action === "approve-case") approveCase();
-  else if (action === "reject-case") rejectCase();
-  else if (action === "continue-case-branch") continueCaseBranch();
-  else if (action === "complete-human-step") completeHumanCaseStep();
+  else if (action === "approve-case") await approveCase();
+  else if (action === "reject-case") await rejectCase();
+  else if (action === "continue-case-branch") await continueCaseBranch();
+  else if (action === "complete-human-step") await completeHumanCaseStep();
   else if (action === "open-report") { selectedReportId=id; renderEditor(); }
   else if (action === "close-report") { selectedReportId=""; renderEditor(); }
   else if (action === "download-report") downloadReport(id);
