@@ -15,9 +15,8 @@ export function validateMacleDsl(model) {
   };
   const entityIds = unique(model?.domain?.entities, "entity");
   const capabilityIds = unique(model?.capabilities, "capability");
-  const realizationIds = unique(model?.realizations, "realization");
+  unique(model?.realizations, "realization");
   const nodeIds = unique(model?.composition?.nodes, "composition node");
-  const processIds = unique(model?.practice?.processes, "process");
   for (const entity of model?.domain?.entities || []) {
     unique(entity.properties, `property in ${entity.id}`);
     for (const property of entity.properties || []) {
@@ -35,13 +34,26 @@ export function validateMacleDsl(model) {
       for (const next of step.next || []) if (!stepIds.has(next)) errors.push(`step ${step.id} points to unknown step ${next}`);
     }
   }
-  for (const realization of model?.realizations || []) {
-    if (!capabilityIds.has(realization.capability)) errors.push(`realization ${realization.id} implements unknown capability ${realization.capability}`);
-    if (!realization.adapter || !realization.protocol) errors.push(`realization ${realization.id} must declare adapter and protocol`);
-  }
   const realizationById = new Map((model?.realizations || []).map(x => [x.id, x]));
   const capabilityById = new Map((model?.capabilities || []).map(x => [x.id, x]));
   const nodeById = new Map((model?.composition?.nodes || []).map(x => [x.id, x]));
+  for (const realization of model?.realizations || []) {
+    const capability = capabilityById.get(realization.capability);
+    if (!capability) errors.push(`realization ${realization.id} implements unknown capability ${realization.capability}`);
+    if (!realization.adapter || !realization.protocol) errors.push(`realization ${realization.id} must declare adapter and protocol`);
+    if (!realization.contract) errors.push(`realization ${realization.id} must declare its implementation contract`);
+    for (const direction of ["inputs", "outputs"]) {
+      const actual = realization.contract?.[direction] || [];
+      unique(actual, `${direction} port in realization ${realization.id}`);
+      for (const expected of capability?.[direction] || []) {
+        const implemented = actual.find(port => port.id === expected.id);
+        if (!implemented) errors.push(`realization ${realization.id} does not implement ${direction} port ${expected.id}`);
+        else if (implemented.mediaType !== expected.mediaType || implemented.flow !== expected.flow) {
+          errors.push(`realization ${realization.id} contract for ${expected.id} differs from capability ${capability.id}`);
+        }
+      }
+    }
+  }
   for (const node of model?.composition?.nodes || []) {
     const realization = realizationById.get(node.realization);
     if (!realization) errors.push(`composition node ${node.id} references unknown realization ${node.realization}`);
@@ -50,9 +62,7 @@ export function validateMacleDsl(model) {
   const port = (nodeId, portId, direction) => {
     const node = nodeById.get(nodeId);
     const realization = realizationById.get(node?.realization);
-    const capability = capabilityById.get(realization?.capability);
-    const ports = capability?.[direction] || [];
-    return ports.find(x => x.id === portId);
+    return (realization?.contract?.[direction] || []).find(x => x.id === portId);
   };
   unique(model?.composition?.connections, "connection");
   for (const connection of model?.composition?.connections || []) {
@@ -62,6 +72,7 @@ export function validateMacleDsl(model) {
     if (!from) errors.push(`connection ${connection.id} references an unknown output port`);
     if (!to) errors.push(`connection ${connection.id} references an unknown input port`);
     if (from && to && from.mediaType !== to.mediaType) errors.push(`connection ${connection.id} has incompatible media types: ${from.mediaType} -> ${to.mediaType}`);
+    if (from && to && from.flow !== to.flow) errors.push(`connection ${connection.id} has incompatible flow modes: ${from.flow} -> ${to.flow}`);
   }
   for (const view of model?.interfaces || []) {
     unique(view.components, `interface component in ${view.id}`);
