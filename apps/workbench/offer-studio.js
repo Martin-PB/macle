@@ -270,7 +270,8 @@ function submitEntity(form) {
   const current = entity(); if (!current) return;
   const data = new FormData(form);
   current.label = String(data.get("label") || "").trim();
-  current.id = slug(data.get("id"));
+  const nextId = String(data.get("id") || "").trim();
+  if (nextId) current.id = slug(nextId);
   selectedEntityId = current.id;
   save(); render();
 }
