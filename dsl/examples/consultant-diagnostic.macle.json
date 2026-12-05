@@ -55,7 +55,8 @@
               "qualifie",
               "analyse",
               "valide",
-              "livre"
+              "livre",
+              "refuse"
             ],
             "required": true
           }
@@ -565,7 +566,8 @@
         ]
       },
       "config": {
-        "templateId": "diagnostic-summary-v1"
+        "templateId": "diagnostic-summary-v1",
+        "template": "Synthèse de diagnostic — {{client-name}}\n\nContexte : {{context}}\nComplétude des informations : {{completeness}} %\nInformations manquantes : {{missingFields}}\n\nCette synthèse est un brouillon déterministe. Elle ne constitue ni une expertise autonome ni une décision."
       }
     }
   ],

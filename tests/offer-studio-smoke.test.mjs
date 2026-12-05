@@ -68,8 +68,31 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     assert.equal(await page.locator('#entity-form input[name="label"]').inputValue(),"Dossier d'accompagnement");
     const updatedEntity=await page.evaluate(id=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")).domain.entities.find(item=>item.id===id).label,selectedEntityId);
     assert.equal(updatedEntity,"Dossier d'accompagnement");
+    await page.locator('[data-action="add-property"]').click();
+    const customPropertyId=await page.locator("[data-property-label]").last().getAttribute("data-property-label");
+    await page.locator('[data-property-label="'+customPropertyId+'"]').fill("Secteur d’activité");
+    await page.locator('[data-property-type="'+customPropertyId+'"]').selectOption("string");
 
     await page.locator('[data-section="architecture"]').click();
+    await page.locator("#capability-form").waitFor();
+    await page.locator('[data-action="add-capability"]').click();
+    await page.locator("#capability-form").waitFor();
+    const customCapabilityId=await page.locator('#capability-form input[name="id"]').inputValue();
+    await page.locator('#capability-form input[name="label"]').fill("Gestion des missions");
+    await page.locator('#capability-form input[name="category"]').fill("delivery");
+    await page.locator('#capability-form textarea[name="inputs"]').fill("mission | application/json | single");
+    await page.locator('#capability-form textarea[name="outputs"]').fill("mission-result | application/json | single");
+    await page.locator('[data-action="save-capability"]').click();
+    await page.locator('[data-action="add-realization"]').click();
+    await page.locator("#realization-form").waitFor();
+    const customRealizationId=await page.locator('#realization-form input[name="id"]').inputValue();
+    await page.locator('#realization-form input[name="label"]').fill("Stockage local des missions");
+    await page.locator('#realization-form select[name="adapter"]').selectOption("data.local");
+    await page.locator('#realization-form textarea[name="config"]').fill('{"collection":"missions"}');
+    await page.locator('[data-action="save-realization"]').click();
+    const authoringState=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
+    assert.ok(authoringState.capabilities.some(item=>item.id===customCapabilityId&&item.label==="Gestion des missions"));
+    assert.ok(authoringState.realizations.some(item=>item.id===customRealizationId&&item.adapter==="data.local"));
     await page.locator("#node-form").waitFor();
     const beforeNodes=await page.locator(".node-card").count();
     await page.locator('#node-form input[name="id"]').fill("manual-component");
@@ -84,8 +107,10 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
 
     await page.locator('[data-section="cases"]').click();
     await page.locator("#case-form").waitFor();
+    await page.locator('#case-form input[name="property-5"]').waitFor();
     await page.locator('#case-form input[name="client-name"]').fill("Atelier du Test");
     await page.locator('#case-form textarea[name="context"]').fill("Clarifier les responsabilités et les priorités.");
+    await page.locator('#case-form input[name="property-5"]').fill("Services");
     await page.locator('#case-form button[type="submit"]').click();
     await page.locator(".case-pending").waitFor();
     assert.match(await page.locator(".case-pending pre").textContent(),/Atelier du Test/);
@@ -96,17 +121,18 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     const afterApproval=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
     assert.equal(afterApproval.data.records.cases.length,1);
     assert.equal(afterApproval.data.records.reports.length,1);
-    assert.equal(afterApproval.data.records.cases[0].status,"validé");
+    assert.equal(afterApproval.data.records.cases[0].status,"valide");
 
     await page.locator('#case-form input[name="client-name"]').fill("Atelier refusé");
     await page.locator('#case-form textarea[name="context"]').fill("Dossier de test refusé.");
+    await page.locator('#case-form input[name="property-5"]').fill("Conseil");
     await page.locator('#case-form button[type="submit"]').click();
     await page.locator(".case-pending").waitFor();
     await page.locator('[data-action="reject-case"]').click();
     const afterRejection=await page.evaluate(()=>JSON.parse(localStorage.getItem("macle-consultant-offer-model")));
     assert.equal(afterRejection.data.records.cases.length,2);
     assert.equal(afterRejection.data.records.reports.length,1);
-    assert.equal(afterRejection.data.records.cases[1].status,"refusé");
+    assert.equal(afterRejection.data.records.cases[1].status,"refuse");
 
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;return true;});
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:10000}).catch(()=>{});

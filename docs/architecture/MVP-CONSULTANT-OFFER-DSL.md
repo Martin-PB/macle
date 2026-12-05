@@ -1,7 +1,7 @@
 # MACLE — MVP de construction d'une offre professionnelle
 
 **Date :** 2026-12-05  
-**Statut :** DSL, runtime local déterministe et Studio consultant initialisés ; persistance navigateur en prototype  
+**Statut :** première tranche du MVP consultant utilisable localement ; édition des capacités/réalisations, composition typée et parcours de dossier éprouvés par smoke test Chromium  
 **Périmètre :** individu qui conçoit et exploite sa propre offre de conseil ; marketplace, catalogue public, réseau et collaboration multi-utilisateur exclus.
 
 ## 1. Résultat utilisateur attendu
@@ -127,14 +127,16 @@ Le chemin heureux doit être démontrable localement sans compte fournisseur : s
 
 ## 9. Séquence de livraison
 
-1. Stabiliser le DSL et les invariants — première tranche livrée.
+1. Stabiliser le DSL, le schéma et les invariants — livré.
 2. Implémenter le validateur sémantique et ses tests — livré.
-3. Ajouter un Studio DSL-native pour l'offre, le domaine, la pratique, l'architecture et les vues — premier parcours livré ; l'édition avancée des capacités et réalisations reste à étendre.
-4. Afficher les diagnostics de structure et de compatibilité — première version livrée dans l'inspecteur.
-5. Exécuter le scénario local déterministe (données, règles, calcul, validation humaine, rapport) — runner et parcours UI livrés.
-6. Persister l'offre, les dossiers et rapports dans le navigateur, avec import/export JSON — livré via localStorage ; IndexedDB, sauvegarde/restauration et gestion de versions restent à évaluer avant usage intensif.
-7. Étendre l'édition des capacités/réalisations et les contrats de ports ; éprouver une projection réelle vers LeanUI et comparer le coût d'extension avec le moteur MACLE minimal.
-8. Tester un adaptateur externe concret après définition des frontières de sécurité, des permissions, des secrets et de l'assurance.
+3. Ajouter un Studio DSL-native pour l'offre, le domaine, la pratique, les capacités, les réalisations, la composition et les vues — première tranche livrée.
+4. Éditer les capacités et les réalisations, dériver les contrats depuis les ports et signaler les adaptateurs indisponibles — livré.
+5. Ajouter des nœuds et connexions typés ; bloquer les connexions incompatibles et les cycles — livré.
+6. Générer les formulaires de dossier depuis les propriétés de l'objet métier sélectionné — livré.
+7. Exécuter le scénario local déterministe, avec modèle de synthèse configurable, validation humaine et rapport — livré.
+8. Persister offre, dossiers, validation en attente et rapports dans le navigateur ; import/export JSON et PWA hors ligne — livré via localStorage. IndexedDB, sauvegarde/restauration et gestion de versions restent à évaluer avant usage intensif.
+9. Compléter l'édition des relations métier, les liens explicites entre étapes de pratique et nœuds de composition, et les transitions/branches de processus ; éprouver une projection réelle vers LeanUI sans en faire une dépendance.
+10. Tester un adaptateur externe concret après définition des frontières de sécurité, permissions, secrets et assurance.
 
 ## 10. Décisions non prises
 

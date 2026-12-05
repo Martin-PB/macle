@@ -35,7 +35,7 @@ assert.match(html,/rel="icon" type="image\/png"/);
 const [crystalPng,wordmarkPng,iconPng]=await Promise.all(["macle-crystal-transparent.png","macle-wordmark-transparent.png","macle-icon-transparent.png"].map(name=>readFile(new URL("../apps/workbench/assets/brand/"+name,import.meta.url))));
 for(const [name,png] of [["crystal",crystalPng],["wordmark",wordmarkPng],["icon",iconPng]])assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a",name+" must be a real PNG");
 
-assert.match(sw,/macle-workbench-0\.4\.0/);
+assert.match(sw,/macle-workbench-0\.4\.1/);
 assert.match(sw,/\.\/studio\.html/);
 assert.match(sw,/\.\/studio\.js/);
 assert.match(sw,/\.\/studio\.css/);

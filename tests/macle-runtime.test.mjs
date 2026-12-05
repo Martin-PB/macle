@@ -49,6 +49,32 @@ test("topological planner rejects cycles", () => {
   ), /cycle/);
 });
 
+test("summary template is data-driven and safely interpolated", () => {
+  const customized = structuredClone(model);
+  customized.realizations.find(x => x.id === "local-summary-template").config.template = "Dossier {{client-name}} · {{completeness}} % · {{missingFields}}";
+  const result = runMacleComposition(customized, { ...options, approval: true });
+  assert.equal(result.status, "completed");
+  assert.ok(result.outputs.report.report.includes("Dossier Atelier des Possibles · 100 % · aucune"));
+});
+
+test("local adapters follow declared port identifiers instead of hardcoded names", () => {
+  const customized = structuredClone(model);
+  const store = customized.realizations.find(item => item.id === "local-case-store");
+  const capability = customized.capabilities.find(item => item.id === store.capability);
+  capability.inputs[0].id = "payload";
+  capability.outputs[0].id = "stored-record";
+  for (const realization of customized.realizations.filter(item => item.capability === capability.id)) {
+    realization.contract = { inputs: structuredClone(capability.inputs), outputs: structuredClone(capability.outputs) };
+  }
+  customized.composition.connections.find(connection => connection.from.node === "case-store").from.port = "stored-record";
+  const result = runMacleComposition(customized, { input: { "case-store": { payload: input } }, approval: true });
+  assert.equal(result.status, "completed");
+  assert.equal(result.outputs["case-store"]["stored-record"]["client-name"], "Atelier des Possibles");
+  assert.equal(result.outputs.rules.result.case["client-name"], "Atelier des Possibles");
+  assert.equal(result.outputs.summary.draft.includes("Atelier des Possibles"), true, result.outputs.summary.draft);
+  assert.ok(result.outputs.report.report.includes("Atelier des Possibles"), result.outputs.report.report);
+});
+
 test("local execution is deterministic for the same input", () => {
   const first = runMacleComposition(model, { ...options, approval: true });
   const second = runMacleComposition(model, { ...options, approval: true });
