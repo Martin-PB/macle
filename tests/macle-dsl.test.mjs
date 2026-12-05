@@ -48,6 +48,12 @@ test("duplicate connection identifiers are rejected", () => {
   assert.ok(validateMacleDsl(model).some(x => x.includes("duplicate id")));
 });
 
+test("unknown process transitions are rejected", () => {
+  const model = structuredClone(fixture);
+  model.practice.processes[0].steps[0].next = ["missing-step"];
+  assert.ok(validateMacleDsl(model).some(x => x.includes("unknown step")));
+});
+
 test("unknown process entity references are rejected", () => {
   const model = structuredClone(fixture);
   model.practice.processes[0].steps[0].creates = ["not-an-entity"];
