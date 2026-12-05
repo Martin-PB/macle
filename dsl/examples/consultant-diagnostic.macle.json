@@ -293,7 +293,7 @@
       "id": "local-case-store",
       "capability": "case-storage",
       "adapter": "data.local",
-      "label": "Stockage local",
+      "label": "Stockage local éphémère (mémoire de session)",
       "protocol": "local.sync",
       "effects": [
         "read",
