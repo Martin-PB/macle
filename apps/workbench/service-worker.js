@@ -1,4 +1,4 @@
-const CACHE="macle-workbench-0.4.1";
+const CACHE="macle-workbench-0.4.2";
 const SHELL=[
   "./",
   "./index.html",
@@ -8,13 +8,13 @@ const SHELL=[
   "./data.mjs",
   "./example.json",
   "./manifest.webmanifest",
-  "./assets/brand/macle-crystal-transparent.png?v=0.3.9",
-  "./assets/brand/macle-wordmark-transparent.png?v=0.3.9",
-  "./assets/brand/macle-icon-transparent.png?v=0.3.9",
-  "./assets/brand/macle-logo-transparent.png",
+  "./assets/brand/macle-crystal-transparent.svg?v=0.3.10",
+  "./assets/brand/macle-wordmark-transparent.svg?v=0.3.10",
+  "./assets/brand/macle-icon-transparent.svg?v=0.3.10",
+  "./assets/brand/macle-logo.svg",
   "./studio.html",
   "./studio.css",
-  "./studio.js",
+  "./studio.js"
   "./offer-studio.html",
   "./offer-studio.css",
   "./offer-studio.js",

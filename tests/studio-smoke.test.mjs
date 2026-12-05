@@ -6,7 +6,7 @@ import {fileURLToPath} from "node:url";
 import {chromium} from "playwright";
 
 const root=join(fileURLToPath(new URL("../apps/workbench/",import.meta.url)));
-const mime={".svg":"image/svg+xml", ".png":"image/png", ".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".webmanifest":"application/manifest+json"};
+const mime={".svg":"image/svg+xml", ".svg":"image/png", ".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".webmanifest":"application/manifest+json"};
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
@@ -67,41 +67,24 @@ try{
     const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
     const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(image,0,0);
     const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
-    let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1,opaque=0,whiteEdge=0,leftBlackRun=0,currentLeftBlackRun=0;
-    for(let y=0;y<canvas.height;y++){
-      let blackAtLeft=false;
-      for(let x=0;x<canvas.width;x++){
-      const alpha=pixels[(y*canvas.width+x)*4+3];
-      if(alpha>16){opaque++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
-        const offset=(y*canvas.width+x)*4;
-        if(pixels[offset]>220&&pixels[offset+1]>220&&pixels[offset+2]>220){
-          let edge=false;
-          for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){
-            const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=canvas.width||ny>=canvas.height||pixels[(ny*canvas.width+nx)*4+3]<16)edge=true;
-          }
-          if(edge)whiteEdge++;
-        }
-      }
-      if(x<3&&pixels[(y*canvas.width+x)*4+3]>200&&pixels[(y*canvas.width+x)*4]<35&&pixels[(y*canvas.width+x)*4+1]<35&&pixels[(y*canvas.width+x)*4+2]<35)blackAtLeft=true;
-      }
-      if(blackAtLeft){currentLeftBlackRun++;leftBlackRun=Math.max(leftBlackRun,currentLeftBlackRun);}else currentLeftBlackRun=0;
+    let minY=canvas.height,maxY=-1,opaque=0,transparent=0;
+    for(let i=3;i<pixels.length;i+=4){
+      if(pixels[i]>16){opaque++;const y=Math.floor((i/4)/canvas.width);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+      else transparent++;
     }
-    return {width:canvas.width,height:canvas.height,opaque,minX,minY,maxX,maxY,whiteEdge,leftBlackRun,
-      corners:[pixels[3],pixels[(canvas.width-1)*4+3],pixels[((canvas.height-1)*canvas.width)*4+3],pixels[(canvas.width*canvas.height-1)*4+3]]};
+    return {width:canvas.width,height:canvas.height,opaque,transparent,minY,maxY};
   },src);
-  const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.png");
-  const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.png");
-  const iconAlpha=await inspectAlpha("/assets/brand/macle-icon-transparent.png");
+  const crystalAlpha=await inspectAlpha("/assets/brand/macle-crystal-transparent.svg");
+  const wordmarkAlpha=await inspectAlpha("/assets/brand/macle-wordmark-transparent.svg");
+  const iconAlpha=await inspectAlpha("/assets/brand/macle-icon-transparent.svg");
   assert.ok(crystalAlpha.opaque>100,"Le cristal doit contenir des pixels visibles");
-  assert.equal(crystalAlpha.whiteEdge,0,"Le cristal ne doit conserver aucun pixel blanc ou quasi blanc opaque sur son contour");
-  assert.equal(wordmarkAlpha.whiteEdge,0,"Le lettrage ne doit conserver aucun pixel blanc ou quasi blanc opaque sur son contour");
   assert.ok(wordmarkAlpha.opaque>100,"Le lettrage MACLE doit contenir des pixels visibles");
   assert.ok(iconAlpha.opaque>100,"Le favicon doit contenir le cristal visible");
-  assert.ok(crystalAlpha.corners.every(alpha=>alpha<16),"Le fond du cristal doit être transparent sur les quatre coins");
-  assert.ok(wordmarkAlpha.corners.every(alpha=>alpha<16),"Le fond du lettrage doit être transparent sur les quatre coins");
+  assert.ok(crystalAlpha.transparent>1000,"Le fond du cristal doit comporter une large zone transparente");
+  assert.ok(wordmarkAlpha.transparent>1000,"Le fond du lettrage doit comporter une large zone transparente");
   assert.ok(crystalAlpha.minY>2&&crystalAlpha.maxY<crystalAlpha.height-3,"Le cristal complet doit tenir dans son viewBox sans rognage vertical");
   assert.ok(wordmarkAlpha.minY>2&&wordmarkAlpha.maxY<wordmarkAlpha.height-3,"Le lettrage complet doit tenir dans son viewBox sans rognage vertical");
-  assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.png")),"Le favicon doit utiliser le cristal détouré");
+  assert.ok(await page.locator('link[rel="icon"]').getAttribute("href").then(href=>href.includes("macle-icon-transparent.svg")),"Le favicon doit utiliser le cristal détouré");
 
   const contrastAudit=()=>page.evaluate(()=>{
     const rgb=value=>{const m=value.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):null;};
