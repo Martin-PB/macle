@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { planMacleProcess, runMacleComposition, topologicalOrder, registeredAdapterIds } from "../tools/macle-runtime.mjs";
+import { planMacleProcess, runMacleComposition, runMacleProcess, topologicalOrder, registeredAdapterIds } from "../tools/macle-runtime.mjs";
 
 const model = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.macle.json", import.meta.url), "utf8"));
 const input = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.input.json", import.meta.url), "utf8"));
@@ -134,4 +134,55 @@ test("practice process planner never invokes composition adapters", () => {
   const plan = planMacleProcess(model, "deliver-diagnostic");
   assert.equal(plan.status, "planned");
   assert.deepEqual(plan.steps.flatMap(step => step.uses), ["case-store","rules","compute","summary","human-review-node","report"]);
+});
+
+test("process interpreter advances bound components and resumes after explicit human approval", () => {
+  const started = runMacleProcess(model, { processId: "deliver-diagnostic", input: options.input });
+  assert.equal(started.status, "waiting-for-human");
+  assert.equal(started.waitingAt, "review");
+  assert.deepEqual(started.state.completedSteps, ["intake","store","check","calculate","summarize"]);
+  assert.ok(started.pending.draft.includes("Atelier des Possibles"));
+  assert.equal(started.state.records.cases.length, 1);
+
+  const resumed = runMacleProcess(model, { state: started.state, approval: true });
+  assert.equal(resumed.status, "completed");
+  assert.deepEqual(resumed.state.completedSteps, ["intake","store","check","calculate","summarize","review","report"]);
+  assert.ok(resumed.outputs.report.report.includes("Synthèse validée"));
+  assert.equal(resumed.records.cases.length, 1);
+});
+
+test("process interpreter preserves rejection as a terminal human outcome", () => {
+  const started = runMacleProcess(model, { processId: "deliver-diagnostic", input: options.input });
+  const rejected = runMacleProcess(model, { state: started.state, approval: false });
+  assert.equal(rejected.status, "rejected");
+  assert.equal(rejected.outputs, undefined);
+  assert.equal(rejected.state.completedSteps.includes("review"), false);
+});
+
+test("process interpreter requires an explicit route choice and resumes from that branch", () => {
+  const branched = structuredClone(model);
+  const reportStep = branched.practice.processes[0].steps.find(step => step.id === "report");
+  reportStep.next = ["close-case","archive-case"];
+  branched.practice.processes[0].steps.push(
+    { id:"close-case",kind:"end",label:"Clôturer le dossier",actor:"Consultant",uses:[],next:[] },
+    { id:"archive-case",kind:"end",label:"Archiver le dossier",actor:"Consultant",uses:[],next:[] }
+  );
+  const started = runMacleProcess(branched, { processId:"deliver-diagnostic",input:options.input,approval:true });
+  assert.equal(started.status,"branch-required");
+  assert.equal(started.at,"report");
+  const completed = runMacleProcess(branched,{state:started.state,routeChoice:"close-case"});
+  assert.equal(completed.status,"completed");
+  assert.equal(completed.state.completedSteps.at(-1),"close-case");
+});
+
+test("process interpreter can pause at a human-only step and explicitly resume it", () => {
+  const humanOnly = structuredClone(model);
+  const steps=humanOnly.practice.processes[0].steps;
+  steps.find(step=>step.id==="intake").next=["human-check"];
+  steps.splice(1,0,{id:"human-check",kind:"human",label:"Confirmer le périmètre",actor:"Consultant",uses:[],next:["store"]});
+  const started=runMacleProcess(humanOnly,{processId:"deliver-diagnostic",input:options.input});
+  assert.equal(started.status,"waiting-for-human-step");
+  const resumed=runMacleProcess(humanOnly,{state:started.state,completeHumanStep:true});
+  assert.equal(resumed.status,"waiting-for-human");
+  assert.equal(resumed.waitingAt,"review");
 });

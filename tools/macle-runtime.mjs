@@ -188,7 +188,7 @@ const adapters = {
   }
 };
 
-export function runMacleComposition(model, { input = {}, approval } = {}) {
+export function runMacleComposition(model, { input = {}, approval, nodeIds, priorOutputs = {}, priorRecords = {} } = {}) {
   const diagnostics = validateMacleDsl(model);
   if (diagnostics.length) return { status: "invalid", diagnostics, trace: [] };
 
@@ -204,11 +204,13 @@ export function runMacleComposition(model, { input = {}, approval } = {}) {
   const incoming = new Map(model.composition.nodes.map(node => [node.id, []]));
   for (const connection of model.composition.connections) incoming.get(connection.to.node).push(connection);
 
-  const context = { approval, offer: model.offer, records: {} };
-  const outputs = {};
+  const selectedNodes = nodeIds ? new Set(nodeIds) : new Set(order);
+  for (const nodeId of selectedNodes) if (!nodes.has(nodeId)) return { status: "invalid", diagnostics: ["Unknown selected composition node: " + nodeId], trace: [] };
+  const context = { approval, offer: model.offer, records: structuredClone(priorRecords) };
+  const outputs = structuredClone(priorOutputs);
   const trace = [];
 
-  for (const nodeId of order) {
+  for (const nodeId of order.filter(id => selectedNodes.has(id))) {
     const node = nodes.get(nodeId);
     const realization = realizations.get(node.realization);
     const adapter = adapters[realization.adapter];
@@ -255,6 +257,95 @@ export function runMacleComposition(model, { input = {}, approval } = {}) {
   }
 
   return { status: "completed", outputs, trace, records: context.records };
+}
+
+
+/**
+ * Advance a resumable practice process until it completes, reaches a human
+ * gate, or requires an explicit choice between multiple outgoing transitions.
+ * Component adapters are executed only for nodes bound to the current step.
+ */
+export function runMacleProcess(model, { processId, input = {}, state, approval, routeChoice, completeHumanStep = false } = {}) {
+  const diagnostics = validateMacleDsl(model);
+  if (diagnostics.length) return { status: "invalid", diagnostics };
+  const process = (model.practice?.processes || []).find(item => item.id === (processId || state?.processId));
+  if (!process) return { status: "invalid", diagnostics: ["Unknown process: " + (processId || state?.processId || "(missing)") ] };
+
+  const structural = planMacleProcess(model, process.id);
+  if (structural.status === "invalid") return structural;
+  const byId = new Map(process.steps.map(step => [step.id, step]));
+  let current = state ? structuredClone(state) : null;
+  if (!current) {
+    const incoming = new Set(process.steps.flatMap(step => step.next || []));
+    const entries = process.steps.filter(step => !incoming.has(step.id));
+    if (entries.length !== 1) return { status: "invalid", diagnostics: ["Process must have exactly one entry step"] };
+    current = { processId: process.id, currentStepId: entries[0].id, completedSteps: [], outputs: {}, records: {}, input: structuredClone(input) };
+  }
+  if (current.processId !== process.id || !byId.has(current.currentStepId)) {
+    return { status: "invalid", diagnostics: ["Process state does not match the selected process"] };
+  }
+  if (current.pendingBranch) {
+    const choices = current.pendingBranch.choices || [];
+    if (!routeChoice) return { status: "branch-required", state: current, at: current.pendingBranch.from, choices: choices.map(id => ({ id, label: byId.get(id)?.label || id })) };
+    if (!choices.includes(routeChoice)) return { status: "invalid", diagnostics: ["Invalid branch choice '" + routeChoice + "' at step " + current.pendingBranch.from] };
+    current.currentStepId = routeChoice;
+    current.pendingBranch = null;
+    routeChoice = undefined;
+  }
+
+  let safety = 0;
+  while (current.currentStepId && safety++ <= process.steps.length) {
+    const step = byId.get(current.currentStepId);
+    if (!step) return { status: "invalid", diagnostics: ["Unknown current process step"] };
+    if (step.kind === "human" && !(step.uses || []).length && !completeHumanStep) {
+      // The initial intake is considered completed because its submitted data is the process input.
+      if (current.completedSteps.length === 0 && step.id === process.steps.find(item => !(process.steps.flatMap(x => x.next || [])).includes(item.id))?.id && Object.keys(current.input || {}).length) {
+        // continue and mark the intake step complete
+      } else {
+        return { status: "waiting-for-human-step", state: current, pending: { stepId: step.id, label: step.label, actor: step.actor } };
+      }
+    }
+    if ((step.uses || []).length) {
+      const result = runMacleComposition(model, {
+        input: current.input || {},
+        approval,
+        nodeIds: step.uses,
+        priorOutputs: current.outputs || {},
+        priorRecords: current.records || {}
+      });
+      if (result.status === "waiting-for-human") {
+        return { status: "waiting-for-human", state: current, waitingAt: step.id, pending: result.pending, trace: result.trace };
+      }
+      if (result.status === "rejected") {
+        return { status: "rejected", state: current, waitingAt: step.id, pending: result.pending, trace: result.trace };
+      }
+      if (result.status !== "completed") return { ...result, state: current, waitingAt: step.id };
+      current.outputs = result.outputs;
+      current.records = result.records;
+      if (result.trace.some(item => item.adapter === "human.task")) approval = undefined;
+    } else if (step.kind === "human" && completeHumanStep) {
+      completeHumanStep = false;
+    }
+
+    if (!current.completedSteps.includes(step.id)) current.completedSteps.push(step.id);
+    const next = step.next || [];
+    if (!next.length) {
+      current.currentStepId = null;
+      return { status: "completed", state: current, outputs: current.outputs, records: current.records };
+    }
+    if (next.length > 1) {
+      current.currentStepId = step.id;
+      current.pendingBranch = { from: step.id, choices: next };
+      if (!routeChoice) return { status: "branch-required", state: current, at: step.id, choices: next.map(id => ({ id, label: byId.get(id).label })) };
+      if (!next.includes(routeChoice)) return { status: "invalid", diagnostics: ["Invalid branch choice '" + routeChoice + "' at step " + step.id] };
+      current.currentStepId = routeChoice;
+      current.pendingBranch = null;
+      routeChoice = undefined;
+    } else {
+      current.currentStepId = next[0];
+    }
+  }
+  return { status: "invalid", diagnostics: ["Process exceeded its safe step limit"] };
 }
 
 export const registeredAdapterIds = Object.freeze(Object.keys(adapters));
