@@ -117,6 +117,11 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     const decisionStep=practiceState.practice.processes[0].steps.find(item=>item.id==="check");
     assert.deepEqual(decisionStep.uses,["rules","manual-component"]);
     assert.deepEqual(decisionStep.next,["calculate","review"]);
+    await page.locator(".process-plan-status.is-pending").waitFor();
+    await page.locator('[data-process-route="check"]').selectOption("review");
+    await page.locator(".process-plan-status.is-ready").waitFor();
+    const plannedSteps=await page.locator(".process-plan-list li span").allTextContents();
+    assert.deepEqual(plannedSteps,["Recueillir la demande","Enregistrer le dossier","Vérifier la complétude","Examiner et valider","Produire le rapport"]);
 
     await page.locator('[data-section="cases"]').click();
     await page.locator("#case-form").waitFor();
