@@ -7,6 +7,7 @@ on:
       - "tools/macle-runtime.mjs"
       - "tools/run-macle-composition.mjs"
       - "examples/adapters/**"
+      - "examples/adapters/**"
       - "tests/macle-runtime.test.mjs"
       - ".github/workflows/macle-local-runtime.yml"
   push:
@@ -15,6 +16,7 @@ on:
       - "dsl/**"
       - "tools/macle-runtime.mjs"
       - "tools/run-macle-composition.mjs"
+      - "examples/adapters/**"
       - "tests/macle-runtime.test.mjs"
       - ".github/workflows/macle-local-runtime.yml"
 permissions:
