@@ -1,0 +1,172 @@
+import { validateMacleDsl } from "./validate-macle-dsl.mjs";
+
+export function topologicalOrder(nodes, connections) {
+  const ids = nodes.map(node => node.id);
+  const indegree = new Map(ids.map(id => [id, 0]));
+  const outgoing = new Map(ids.map(id => [id, []]));
+  for (const connection of connections) {
+    const from = connection.from.node;
+    const to = connection.to.node;
+    if (!indegree.has(from) || !indegree.has(to)) throw new Error("Composition connection references an unknown node");
+    outgoing.get(from).push(to);
+    indegree.set(to, indegree.get(to) + 1);
+  }
+  const queue = ids.filter(id => indegree.get(id) === 0);
+  const order = [];
+  while (queue.length) {
+    const id = queue.shift();
+    order.push(id);
+    for (const next of outgoing.get(id)) {
+      indegree.set(next, indegree.get(next) - 1);
+      if (indegree.get(next) === 0) queue.push(next);
+    }
+  }
+  if (order.length !== ids.length) throw new Error("Composition contains a cycle");
+  return order;
+}
+
+const adapters = {
+  "data.local": ({ inputs, config, context }) => {
+    const record = inputs.record;
+    if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error("data.local requires an object on input port 'record'");
+    const collection = config.collection || "records";
+    const records = context.records[collection] || [];
+    const stored = { ...record, id: record.id || collection + "-" + (records.length + 1) };
+    context.records[collection] = [...records, stored];
+    return { outputs: { stored } };
+  },
+  "rules.table": ({ inputs, config }) => {
+    const record = inputs.case;
+    if (!record || typeof record !== "object") throw new Error("rules.table requires an object on input port 'case'");
+    const requiredFields = config.requiredFields || ["client-name", "context"];
+    const missingFields = requiredFields.filter(key => record[key] === undefined || record[key] === null || String(record[key]).trim() === "");
+    return { outputs: { result: { case: record, complete: missingFields.length === 0, missingFields } } };
+  },
+  "compute.expression": ({ inputs, config }) => {
+    const evaluation = inputs.case;
+    if (!evaluation || typeof evaluation !== "object") throw new Error("compute.expression requires an object on input port 'case'");
+    const record = evaluation.case || evaluation;
+    const requiredFields = config.requiredFields || ["client-name", "context"];
+    const present = requiredFields.filter(key => record[key] !== undefined && record[key] !== null && String(record[key]).trim() !== "").length;
+    const completeness = Math.round((present / Math.max(requiredFields.length, 1)) * 100);
+    return { outputs: { assessment: { case: record, completeness, complete: evaluation.complete ?? present === requiredFields.length, missingFields: evaluation.missingFields || [] } } };
+  },
+  "document.template": ({ inputs, config }) => {
+    const assessment = inputs.evidence;
+    if (!assessment || typeof assessment !== "object") throw new Error("document.template requires an object on input port 'evidence'");
+    if (config.templateId !== "diagnostic-summary-v1") throw new Error("Unsupported local summary template: " + (config.templateId || "(missing)"));
+    const record = assessment.case || {};
+    const missing = assessment.missingFields?.length ? assessment.missingFields.join(", ") : "aucune";
+    const draft = [
+      "Synthèse de diagnostic — " + (record["client-name"] || "Organisation non renseignée"),
+      "",
+      "Contexte : " + (record.context || "Non renseigné"),
+      "Complétude des informations : " + (assessment.completeness ?? 0) + " %",
+      "Informations manquantes : " + missing,
+      "",
+      "Cette synthèse est un brouillon déterministe. Elle ne constitue ni une expertise autonome ni une décision."
+    ].join("\n");
+    return { outputs: { draft } };
+  },
+  "human.task": ({ inputs, config, context }) => {
+    const draft = inputs.draft;
+    if (typeof draft !== "string") throw new Error("human.task requires text on input port 'draft'");
+    if (config.requireExplicitApproval !== true) throw new Error("human.task must require explicit approval");
+    if (context.approval === undefined) return { status: "waiting-for-human", pending: { draft } };
+    if (context.approval !== true) return { status: "rejected", pending: { draft } };
+    return { outputs: { approved: draft } };
+  },
+  "document.local": ({ inputs, config, context }) => {
+    const approved = inputs.approved;
+    if (typeof approved !== "string") throw new Error("document.local requires approved text");
+    if (config.format !== "markdown") throw new Error("Unsupported local report format: " + (config.format || "(missing)"));
+    const report = [
+      "# " + context.offer.title,
+      "",
+      "**Public :** " + context.offer.audience,
+      "",
+      "**Promesse :** " + context.offer.promise,
+      "",
+      "**Périmètre :** " + context.offer.scope,
+      "",
+      "## Synthèse validée",
+      "",
+      approved,
+      "",
+      "---",
+      "Document produit localement par MACLE. La validation humaine est une étape explicite du processus."
+    ].join("\n");
+    return { outputs: { report } };
+  }
+};
+
+export function runMacleComposition(model, { input = {}, approval } = {}) {
+  const diagnostics = validateMacleDsl(model);
+  if (diagnostics.length) return { status: "invalid", diagnostics, trace: [] };
+
+  let order;
+  try {
+    order = topologicalOrder(model.composition.nodes, model.composition.connections);
+  } catch (error) {
+    return { status: "invalid", diagnostics: [error.message], trace: [] };
+  }
+
+  const nodes = new Map(model.composition.nodes.map(node => [node.id, node]));
+  const realizations = new Map(model.realizations.map(realization => [realization.id, realization]));
+  const incoming = new Map(model.composition.nodes.map(node => [node.id, []]));
+  for (const connection of model.composition.connections) incoming.get(connection.to.node).push(connection);
+
+  const context = { approval, offer: model.offer, records: {} };
+  const outputs = {};
+  const trace = [];
+
+  for (const nodeId of order) {
+    const node = nodes.get(nodeId);
+    const realization = realizations.get(node.realization);
+    const adapter = adapters[realization.adapter];
+    if (!adapter) {
+      return {
+        status: "failed",
+        error: { code: "ADAPTER_UNAVAILABLE", node: nodeId, adapter: realization.adapter },
+        outputs, trace, records: context.records
+      };
+    }
+
+    const inputs = { ...(input[nodeId] || {}) };
+    for (const connection of incoming.get(nodeId)) {
+      const sourceOutputs = outputs[connection.from.node];
+      if (!sourceOutputs || !(connection.from.port in sourceOutputs)) {
+        return {
+          status: "failed",
+          error: { code: "MISSING_UPSTREAM_OUTPUT", node: nodeId, connection: connection.id },
+          outputs, trace, records: context.records
+        };
+      }
+      inputs[connection.to.port] = sourceOutputs[connection.from.port];
+    }
+
+    try {
+      const result = adapter({ inputs, config: realization.config || {}, context, model, node, realization });
+      if (result.status === "waiting-for-human" || result.status === "rejected") {
+        trace.push({ node: nodeId, realization: realization.id, adapter: realization.adapter, status: result.status });
+        return { status: result.status, waitingAt: nodeId, pending: result.pending, outputs, trace, records: context.records };
+      }
+      if (!result.outputs || typeof result.outputs !== "object") throw new Error("Adapter did not return an outputs object");
+      for (const port of realization.contract.outputs) {
+        if (!(port.id in result.outputs)) throw new Error("Adapter did not produce declared output port '" + port.id + "'");
+      }
+      outputs[nodeId] = result.outputs;
+      trace.push({ node: nodeId, realization: realization.id, adapter: realization.adapter, status: "completed" });
+    } catch (error) {
+      return {
+        status: "failed",
+        error: { code: "ADAPTER_EXECUTION_FAILED", node: nodeId, adapter: realization.adapter, message: error.message },
+        outputs, trace, records: context.records
+      };
+    }
+  }
+
+  return { status: "completed", outputs, trace, records: context.records };
+}
+
+export const registeredAdapterIds = Object.freeze(Object.keys(adapters));
