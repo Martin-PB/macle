@@ -1,7 +1,7 @@
 # MACLE — MVP de construction d'une offre professionnelle
 
 **Date :** 2026-12-05  
-**Statut :** architecture et DSL initialisés ; runtime local déterministe en prototype  
+**Statut :** DSL, runtime local déterministe et Studio consultant initialisés ; persistance navigateur en prototype  
 **Périmètre :** individu qui conçoit et exploite sa propre offre de conseil ; marketplace, catalogue public, réseau et collaboration multi-utilisateur exclus.
 
 ## 1. Résultat utilisateur attendu
