@@ -1,4 +1,4 @@
-const CACHE="macle-workbench-0.4.1";
+const CACHE="macle-workbench-0.4.2";
 const SHELL=[
   "./",
   "./index.html",
