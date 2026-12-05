@@ -233,6 +233,9 @@ function renderArchitecture() {
     field("Effets déclarés (un par ligne)","effects",(selectedRealization.effects||[]).join("\n"),{full:true,multiline:true})+
     field("Configuration JSON sans secret","config",JSON.stringify(realizationConfig,null,2),{full:true,multiline:true,help:"Les secrets et identifiants d’accès ne doivent jamais être inscrits dans le DSL."})+
     '</div><p class="editor-help">Le contrat d’implémentation est dérivé des ports de la capacité choisie. Une réalisation ne peut pas redéfinir seule ces ports.</p><div class="editor-actions"><button class="primary-button" type="submit" data-action="save-realization">Enregistrer la réalisation</button></div></form>':'<div class="empty-note">Aucune réalisation déclarée.</div>';
+  let resourceOrigin="",resourceOriginAllowed=false;
+  try{resourceOrigin=new URL(selectedResource?.config?.baseUrl||"").origin;resourceOriginAllowed=allowedRuntimeOrigins().includes(resourceOrigin);}catch{}
+  const secretStatus=(Object.entries(selectedResource?.secretRefs||{}).map(([name,ref])=>'<li>'+esc(name)+' · '+(sessionSecrets.has(ref)?'<span class="status-tag validated">CONFIGURÉ POUR CETTE SESSION</span>':'<span class="status-tag">NON CONFIGURÉ</span>')+'</li>').join(""))||'<li>Aucune référence de secret.</li>';
   const resourceEditor=selectedResource?'<form id="resource-form" class="editor-card"><div class="editor-form-grid">'+
     field("Identifiant stable","id",selectedResource.id,{required:true})+
     field("Nom de la ressource","label",selectedResource.label||"",{required:true})+
