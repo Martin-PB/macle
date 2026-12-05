@@ -70,7 +70,7 @@ test("local adapters follow declared port identifiers instead of hardcoded names
   const result = runMacleComposition(customized, { input: { "case-store": { payload: input } }, approval: true });
   assert.equal(result.status, "completed");
   assert.equal(result.outputs["case-store"]["stored-record"]["client-name"], "Atelier des Possibles");
-  assert.equal(result.outputs["completeness-rules"].result.case["client-name"], "Atelier des Possibles");
+  assert.equal(result.outputs.rules.result.case["client-name"], "Atelier des Possibles");
   assert.equal(result.outputs.summary.draft.includes("Atelier des Possibles"), true, result.outputs.summary.draft);
   assert.ok(result.outputs.report.report.includes("Atelier des Possibles"), result.outputs.report.report);
 });
