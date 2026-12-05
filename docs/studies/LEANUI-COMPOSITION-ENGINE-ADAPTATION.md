@@ -352,6 +352,9 @@ Le nouveau jeu tests/leanui-specgraph-projection.test.mjs vérifie que :
 
 Ces tests valident le comportement du plan MACLE, pas la compatibilité avec LeanUI lui-même.
 
+
+> **Mise à jour E7 (2026-12-05) :** le constat ci-dessus décrit l'état au 2026-12-04. Une projection structurelle du DSL consultant vers un SpecGraph conforme aux types LeanUI épinglés a depuis été construite et testée. Elle ne lance toujours pas le vérificateur LeanUI et ne revendique aucune équivalence d'exécution ; voir la section 18.
+
 ## 15. Journal complémentaire
 
 - 2026-12-04 — Relecture des documents publics LeanUI ; constat d'écarts de comptage du catalogue entre pages et README.
@@ -392,3 +395,53 @@ Cette expérience ne réalise pas encore un moteur de découverte ou de classeme
 
 Tests ajoutés : plusieurs réalisations pour une capacité ; sélection explicite d'une seule réalisation ; exclusion des effets d'une alternative non sélectionnée ; rejet d'une arête vers une réalisation non sélectionnée.
 - 2026-12-04 — Après ajout des réalisations alternatives et de la sélection explicite, le workflow LeanUI capability composition spike run 17 a réussi : syntaxe, dix-sept tests Node, génération du plan, comparaison déterministe et parsing JSON.
+
+## 18. Expérience E7 — projection structurelle du DSL consultant vers SpecGraph (2026-12-05)
+
+### 18.1 Révision source et méthode
+
+La projection a été confrontée aux sources réelles de LeanUI, et non à une reconstruction supposée de ses types. La révision utilisée est `wieslawsoltes/LeanUI@f276569f98fcc63240d5b9de90d97e926d6ae97c`, vérifiée identique à `main` au moment de l'expérience. Les contrats de ports utilisés sont extraits de :
+
+- [`packages/core/src/types.ts`](https://github.com/wieslawsoltes/LeanUI/blob/f276569f98fcc63240d5b9de90d97e926d6ae97c/packages/core/src/types.ts) — blob `dfaab07863755702ef33a74e58315643d825265a` ;
+- [`packages/core/src/graph/ports.ts`](https://github.com/wieslawsoltes/LeanUI/blob/f276569f98fcc63240d5b9de90d97e926d6ae97c/packages/core/src/graph/ports.ts) — blob `34c2e9a58fc5def604013b405136a50ae7c3a2df`.
+
+Le snapshot exact est conservé dans `experiments/leanui-capability-spike/leanui-port-contracts.json`. Le nouveau module `consultant-offer-projection.mjs` produit un objet `SpecGraph` et un sidecar de correspondances/pertes. Le test vérifie les identifiants de ports, les types source/cible et les contrats acceptés pour chaque arête projetée.
+
+### 18.2 Correspondances structurelles possibles
+
+- Entités/propriétés MACLE → `domain_entity` / `domain_field`.
+- Capacités/réalisations → `service_contract` / `service_class` / `service_method`.
+- Graphe de composition → chaîne de ports `service_method.result → service_method.data` lorsque les ports MACLE sont les premiers ports et que le type projeté est accepté.
+- Processus et validation humaine → `state_machine`.
+- Formulaire du dossier → `form_builder` / `form_field`.
+- Rapport → `report_document` / `report_band` / `report_field`.
+
+Le SpecGraph produit est structurellement compatible avec le snapshot des ports retenus. Cette affirmation est volontairement plus faible que « valide par le vérificateur LeanUI » : aucun package LeanUI n'est installé, aucun vérificateur LeanUI n'est exécuté et aucun code généré n'est compilé.
+
+### 18.3 Pertes qui empêchent une substitution du runtime
+
+1. **Objets JSON.** Le `ServiceMethodParamDef` et le `ServiceMethodNode.returnType` n'offrent que `Nat`, `Int`, `String`, `Bool` ou `List`. Le `AnyValue` du port `service_method.data` accepte explicitement une liste de types primitifs et `List` ; il ne signifie pas « objet JSON arbitraire ». La projection convertit donc `application/json` en `List`, ce qui perd la forme de l'objet, ses champs et ses contraintes.
+2. **Protocoles et flux.** Le `PortDefinition` LeanUI expose `id`, `label`, `portType`, `accepts` et `color`, mais pas les dimensions MACLE `mediaType` et `flow`. Le flux `single/stream/event` ne peut pas être conservé dans le graphe cible.
+3. **Capacité/réalisation.** `service_contract` et `service_class` offrent une approximation utile, mais pas la sémantique MACLE de sélection d'une réalisation, de protocole, d'effets, de configuration et d'assurance. Ces données restent dans le sidecar.
+4. **Processus et autorité.** `state_machine` représente les états et transitions, mais les références `step.uses` vers les nœuds de composition, l'acteur, l'autorité d'approbation, la provenance et la révocation ne sont pas préservés comme sémantique native.
+5. **Formulaires et rapports.** Les champs et placeholders sont projetables, mais la génération dynamique MACLE, les expressions de template et le contrat de rapport Markdown ne sont pas reproduits par cette projection.
+6. **Exécution.** Les corps des `service_method` sont volontairement vides. Les classes décrivent des adaptateurs, elles ne les exécutent pas. La projection renvoie explicitement `executable: false`.
+
+Chaque perte est enregistrée avec un code, une gravité, un chemin source et une explication dans `lossReport`. Les connexions impossibles à représenter avec le seul port `data`/ `result` sont signalées dans `unprojectedConnections` au lieu d'être inventées.
+
+### 18.4 Verdict
+
+LeanUI possède des structures pertinentes pour représenter une partie du domaine, des contrats de service, des processus, des formulaires et des rapports. Il peut donc servir de **projection visuelle/specificationnelle partielle**. En revanche, ses ports et types actuels ne préservent pas le modèle d'objets JSON, les protocoles/flux, l'assurance et l'autorité de MACLE. Il n'est donc pas un remplacement direct du DSL ou du runtime MACLE pour l'offre consultant.
+
+Décision provisoire : garder le DSL MACLE comme source sémantique canonique ; conserver le runtime local comme exécuteur de référence minimal ; garder LeanUI comme cible optionnelle de projection, à condition d'afficher les pertes et de ne jamais présenter le graphe projeté comme équivalent ou exécutable.
+
+### 18.5 Reproduction
+
+Depuis la racine du dépôt, avec Node.js 22 :
+
+```sh
+node --test experiments/leanui-capability-spike/consultant-offer-projection.test.mjs
+```
+
+Le test confirme la révision LeanUI épinglée, la compatibilité structurelle des arêtes projetées, la déterminisme de la projection et la présence des pertes majeures (JSON, flux, autorité humaine, assurance, liens processus/composition et rendu des rapports).
+

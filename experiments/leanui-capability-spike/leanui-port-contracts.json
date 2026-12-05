@@ -1,0 +1,220 @@
+{
+  "source": {
+    "repository": "wieslawsoltes/LeanUI",
+    "ref": "main",
+    "commit": "f276569f98fcc63240d5b9de90d97e926d6ae97c",
+    "files": {
+      "packages/core/src/types.ts": "dfaab07863755702ef33a74e58315643d825265a",
+      "packages/core/src/graph/ports.ts": "34c2e9a58fc5def604013b405136a50ae7c3a2df"
+    }
+  },
+  "contracts": {
+    "domain_entity": {
+      "inputs": {
+        "members": [
+          "DomainMember",
+          "ServiceMember"
+        ],
+        "deps": [
+          "DomainModel",
+          "LeanDecl"
+        ]
+      },
+      "outputs": {
+        "model": "DomainModel",
+        "schema": "List"
+      }
+    },
+    "domain_field": {
+      "inputs": {
+        "ref": [
+          "DomainModel"
+        ]
+      },
+      "outputs": {
+        "field": "DomainMember"
+      }
+    },
+    "service_contract": {
+      "inputs": {
+        "members": [
+          "ServiceMember"
+        ],
+        "models": [
+          "DomainModel",
+          "LeanDecl"
+        ]
+      },
+      "outputs": {
+        "contract": "ServiceContract"
+      }
+    },
+    "service_class": {
+      "inputs": {
+        "contract": [
+          "ServiceContract"
+        ],
+        "members": [
+          "ServiceMember"
+        ],
+        "inject": [
+          "Service"
+        ],
+        "data": [
+          "List",
+          "DomainModel"
+        ]
+      },
+      "outputs": {
+        "service": "Service",
+        "result": "AnyValue"
+      }
+    },
+    "service_method": {
+      "inputs": {
+        "inject": [
+          "Service"
+        ],
+        "data": [
+          "Nat",
+          "Int",
+          "String",
+          "Bool",
+          "List",
+          "LeanDecl"
+        ]
+      },
+      "outputs": {
+        "method": "ServiceMember",
+        "result": "$returnType"
+      }
+    },
+    "state_machine": {
+      "inputs": {
+        "trigger": [
+          "Event"
+        ],
+        "guard": [
+          "Bool"
+        ]
+      },
+      "outputs": {
+        "state": "String",
+        "step": "Nat",
+        "terminal": "Bool",
+        "effect": "Effect"
+      }
+    },
+    "form_builder": {
+      "inputs": {
+        "fields": [
+          "FormField"
+        ],
+        "sections": [
+          "FormSection",
+          "FormField"
+        ],
+        "data": [
+          "Nat",
+          "Int",
+          "String",
+          "Bool",
+          "List"
+        ],
+        "di": [
+          "Service"
+        ]
+      },
+      "outputs": {
+        "onSubmit": "Event",
+        "onChange": "Event",
+        "valid": "Bool"
+      }
+    },
+    "form_field": {
+      "inputs": {
+        "data": [
+          "Nat",
+          "Int",
+          "String",
+          "Bool",
+          "List",
+          "MathSignal"
+        ],
+        "rules": [
+          "FormRule"
+        ]
+      },
+      "outputs": {
+        "field": "FormField",
+        "val": "AnyValue",
+        "valid": "Bool"
+      }
+    },
+    "report_document": {
+      "inputs": {
+        "bands": [
+          "ReportBand",
+          "DocBlock",
+          "ReportPart"
+        ],
+        "data": [
+          "List",
+          "Nat",
+          "Int",
+          "String",
+          "Bool"
+        ],
+        "docStyle": [
+          "DocStyle"
+        ]
+      },
+      "outputs": {
+        "office": "OfficePart",
+        "onExport": "Event"
+      }
+    },
+    "report_band": {
+      "inputs": {
+        "data": [
+          "List",
+          "Nat",
+          "Int",
+          "String",
+          "Bool"
+        ],
+        "parts": [
+          "ReportPart",
+          "DocBlock",
+          "DocInline",
+          "DrawCmd",
+          "Scene3D"
+        ],
+        "blocks": [
+          "DocBlock",
+          "ReportPart"
+        ]
+      },
+      "outputs": {
+        "band": "ReportBand",
+        "block": "DocBlock"
+      }
+    },
+    "report_field": {
+      "inputs": {
+        "data": [
+          "Nat",
+          "Int",
+          "String",
+          "Bool",
+          "List"
+        ]
+      },
+      "outputs": {
+        "part": "ReportPart",
+        "inline": "DocInline",
+        "val": "AnyValue"
+      }
+    }
+  }
+}
