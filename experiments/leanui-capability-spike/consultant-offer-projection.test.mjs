@@ -36,6 +36,8 @@ test("consultant DSL projects to a structurally compatible but explicitly non-ex
   assert.ok(projection.specGraph.nodes.some(node=>node.kind==="report_field"));
   assert.deepEqual(validateProjectedEdges(projection.specGraph),[]);
   assert.ok(projection.lossReport.some(item=>item.code==="json-shape-to-list"));
+  assert.ok(projection.lossReport.some(item=>item.code==="capability-realization-approximation"));
+  assert.ok(projection.lossReport.some(item=>item.code==="interface-component-coverage"));
   assert.ok(projection.lossReport.some(item=>item.code==="port-flow-semantics"));
   assert.ok(projection.lossReport.some(item=>item.code==="human-authority-provenance"));
   assert.ok(projection.lossReport.some(item=>item.code==="assurance-sidecar"));
