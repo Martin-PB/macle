@@ -47,7 +47,7 @@ try{
     const c=box(crystal),w=box(wordmark),st=box(label);
     return {crystalLoaded:crystal.complete&&crystal.naturalWidth>0,wordmarkLoaded:wordmark.complete&&wordmark.naturalWidth>0,crystal:c,wordmark:w,studio:st,label:label.textContent.trim(),brand:box(el)};
   });
-  assert.ok(brandLayout.crystalLoaded,"Le cristal autonome doit être chargé");
+  assert.ok(brandLayout.crystalLoaded,"Le cristal autonome doit être chargé. Layout: "+JSON.stringify(brandLayout)+"; console: "+consoleErrors.join(" | ")+"; HTTP: "+failedResponses.join(" | "));
   assert.ok(brandLayout.wordmarkLoaded,"Le mot MACLE autonome doit être chargé");
   assert.ok(brandLayout.crystal.width>0&&brandLayout.crystal.height>0,"Le cristal doit être visible");
   assert.ok(brandLayout.wordmark.width>0&&brandLayout.wordmark.height>0,"Le mot MACLE doit être visible");
