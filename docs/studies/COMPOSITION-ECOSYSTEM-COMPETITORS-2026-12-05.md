@@ -60,11 +60,11 @@ Un consultant ne pense pas d'abord en « nodes », « workers » ou « API calls
 
 - LeanUI : https://github.com/wieslawsoltes/LeanUI (source et architecture inspectées dans l'étude liée à la PR #72).
 - Langflow : https://docs.langflow.org/ ; https://docs.langflow.org/concepts-overview ; https://docs.langflow.org/next/deployment-block-custom-components.
-- Activepieces : https://www.activepieces.com/docs (documentation du framework de pièces et des flows à approfondir avant toute intégration).
+- Activepieces : https://www.activepieces.com/docs/build-pieces/building-pieces/overview ; https://www.activepieces.com/docs/flows/building-flows ; https://www.activepieces.com/docs/install/architecture/overview.
 - Node-RED : https://nodered.org/docs/ ; https://nodered.org/docs/user-guide/concepts.
-- Kestra : https://docs.kestra.io/ (documentation officielle à vérifier lors d'un spike d'adaptateur).
+- Kestra : https://kestra.io/docs/tutorial/fundamentals ; https://kestra.io/docs/workflow-components/flow ; https://kestra.io/docs/workflow-components/plugins.
 - Temporal : https://docs.temporal.io/durable-execution ; https://docs.temporal.io/design-patterns.
-- Camunda / OMG : https://docs.camunda.io/docs/8.9/components/concepts/bpmn-dmn-feel/ ; https://www.omg.org/spec/BPMN/ ; https://www.omg.org/spec/DMN/.
+- Camunda / OMG : https://docs.camunda.io/docs/8.9/components/concepts/bpmn-dmn-feel/ ; https://docs.camunda.io/docs/components/modeler/dmn/ ; https://www.omg.org/spec/BPMN/ ; https://www.omg.org/spec/DMN/.
 - JSON Schema : https://json-schema.org/learn/getting-started-step-by-step ; https://json-schema.org/understanding-json-schema/about.
 
 Les sources comparatives secondaires servent uniquement à repérer des candidats ; les conclusions d'architecture doivent être confirmées sur les dépôts, licences et documentations officielles avant une décision d'adoption.
