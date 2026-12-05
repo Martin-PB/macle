@@ -122,3 +122,10 @@ La répartition des responsabilités recommandée est désormais plus précise :
 - **A2UI et outils de formulaires** : projections de l'expérience utilisateur ; pas source de vérité métier.
 
 Reproduction et détail : [expérience de projection LeanUI](../../experiments/leanui-capability-spike/README.md) et [étude technique](LEANUI-COMPOSITION-ENGINE-ADAPTATION.md).
+
+
+### 3.8 Adaptateurs, ressources et secrets : comparaison approfondie
+
+L'étude complémentaire [Adaptateurs, ressources et secrets](ADAPTER-RESOURCE-AND-SECRET-MODEL-2026-12-05.md) confirme que le registre d'adaptateurs doit être complété par une abstraction de ressource. n8n et Node-RED séparent les credentials du flow exporté ; Windmill formalise les Resources par JSON Schema et chiffre les secrets ou conserve des références Vault ; Temporal sépare le workflow déterministe des Activities à effets externes, avec idempotence, timeout et retries ; LangGraph met l'accent sur l'état partagé, les checkpoints et les interruptions humaines.
+
+Décision proposée : distinguer dans MACLE l'adaptateur (code de l'hôte), la réalisation (usage d'une capacité), la ressource (connexion/configuration réutilisable) et la référence de secret (identifiant opaque résolu par l'hôte). Le DSL ne contient ni code ni secret. L'ordre recommandé est : ressources typées, résolveur hôte/permissions, persistance locale durable, HTTP restreint, puis SQL distant et IA. Marketplace et partage multi-utilisateur restent hors MVP.
