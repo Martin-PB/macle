@@ -1,7 +1,7 @@
 # MACLE — MVP de construction d'une offre professionnelle
 
 **Date :** 2026-12-05  
-**Statut :** première tranche du MVP consultant utilisable localement ; authoring des capacités/réalisations, composition typée et parcours de dossier éprouvés par smoke test Chromium  
+**Statut :** première tranche du MVP consultant utilisable localement ; édition des capacités/réalisations, composition typée et parcours de dossier éprouvés par smoke test Chromium  
 **Périmètre :** individu qui conçoit et exploite sa propre offre de conseil ; marketplace, catalogue public, réseau et collaboration multi-utilisateur exclus.
 
 ## 1. Résultat utilisateur attendu
