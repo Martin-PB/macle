@@ -48,6 +48,7 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
   page.on("requestfailed",request=>failedRequests.push(request.url()+" :: "+(request.failure()?.errorText||"failed")));
   page.on("response",response=>{if(response.status()>=400)badResponses.push(response.status()+" "+response.url());});
   try {
+    await page.addInitScript(()=>localStorage.removeItem("macle-studio-theme"));
     await page.goto("http://127.0.0.1:"+address.port+"/apps/workbench/offer-studio.html");
     const brand = await page.locator(".brand").evaluate(async element => {
       const crystal = element.querySelector(".brand-crystal");
@@ -94,6 +95,32 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
       const body=await page.locator("body").innerText().catch(()=>"(body unavailable)");
       throw new Error("Studio did not initialize. body="+body+" pageErrors="+JSON.stringify(pageErrors)+" console="+JSON.stringify(consoleMessages)+" failedRequests="+JSON.stringify(failedRequests)+" badResponses="+JSON.stringify(badResponses));
     }
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"light","Le thème clair doit être initialisé par défaut");
+    const themeButton=page.locator("#theme-toggle");
+    assert.equal(await themeButton.getAttribute("aria-label"),"Mode sombre","Le bouton doit proposer le passage au thème sombre");
+    await themeButton.click();
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","Le clic sur la lune doit activer le thème sombre");
+    assert.equal(await themeButton.getAttribute("aria-pressed"),"true");
+    assert.equal(await themeButton.getAttribute("aria-label"),"Mode clair");
+    const darkSurfaces=await page.evaluate(()=>({
+      page:getComputedStyle(document.documentElement).backgroundColor,
+      header:getComputedStyle(document.querySelector(".studio-topbar")).backgroundColor,
+      navigation:getComputedStyle(document.querySelector(".left-panel")).backgroundColor,
+      editor:getComputedStyle(document.querySelector(".editor-card")).backgroundColor,
+      inspector:getComputedStyle(document.querySelector(".inspector-panel")).backgroundColor
+    }));
+    for(const [surface,color] of Object.entries(darkSurfaces))
+      assert.notEqual(color,"rgb(255, 255, 255)","La surface "+surface+" ne doit pas rester blanche en mode sombre");
+    assert.equal(await page.evaluate(()=>localStorage.getItem("macle-studio-theme")),"dark","Le choix du thème doit être persisté");
+    await page.reload();
+    await page.locator("#offer-form").waitFor();
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","Le thème sombre doit survivre au rechargement");
+    await page.locator("#theme-toggle").click();
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"light","Le retour au thème clair doit fonctionner");
+    assert.equal(await page.locator("#theme-toggle").getAttribute("aria-pressed"),"false");
+    assert.equal(await page.evaluate(()=>localStorage.getItem("macle-studio-theme")),"light");
+    assert.deepEqual(pageErrors,[],"Aucune erreur JavaScript ne doit survenir pendant le changement de thème");
+
     assert.equal(await page.locator('input[name="title"]').inputValue(),"Diagnostic et plan d'action");
 
     await page.locator('input[name="title"]').fill("Diagnostic test consultant");
