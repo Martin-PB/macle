@@ -28,7 +28,22 @@ export function validateMacleDsl(model) {
     for (const step of process.steps || []) {
       for (const ref of step.uses || []) if (!nodeIds.has(ref)) errors.push(`step ${step.id} uses unknown composition node ${ref}`);
       for (const entity of step.creates || []) if (!entityIds.has(entity)) errors.push(`step ${step.id} creates unknown entity ${entity}`);
+      if (step.next && step.transitions) errors.push(`step ${step.id} must use either next or transitions, not both`);
       for (const next of step.next || []) if (!stepIds.has(next)) errors.push(`step ${step.id} points to unknown step ${next}`);
+      const transitionTargets = new Set();
+      for (const transition of step.transitions || []) {
+        if (!stepIds.has(transition.to)) errors.push(`step ${step.id} transition points to unknown step ${transition.to}`);
+        if (transitionTargets.has(transition.to)) errors.push(`step ${step.id} has duplicate transition target ${transition.to}`);
+        transitionTargets.add(transition.to);
+        if (transition.when) {
+          const path = String(transition.when.path || "");
+          const validPath = /^(outputs|records|input|offer)(\.[A-Za-z0-9_-]+)+$/.test(path) && !path.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part));
+          if (!validPath) errors.push(`step ${step.id} has an invalid transition condition path`);
+          if (!["eq","neq","gt","gte","lt","lte","contains","exists"].includes(transition.when.op)) errors.push(`step ${step.id} has an unsupported transition condition operator`);
+          if (!Object.prototype.hasOwnProperty.call(transition.when,"value")) errors.push(`step ${step.id} transition condition must declare a value`);
+          if (transition.when.value !== null && !["string","number","boolean"].includes(typeof transition.when.value)) errors.push(`step ${step.id} transition condition value must be a JSON primitive`);
+        }
+      }
     }
   }
   const realizationById = new Map((model?.realizations || []).map(x => [x.id, x]));
