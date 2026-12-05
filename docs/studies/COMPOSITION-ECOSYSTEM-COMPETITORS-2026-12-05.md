@@ -62,7 +62,7 @@ Un consultant ne pense pas d'abord en « nodes », « workers » ou « API calls
 - Langflow : https://docs.langflow.org/ ; https://docs.langflow.org/concepts-overview ; https://docs.langflow.org/next/deployment-block-custom-components.
 - Activepieces : https://www.activepieces.com/docs (documentation du framework de pièces et des flows à approfondir avant toute intégration).
 - Node-RED : https://nodered.org/docs/ ; https://nodered.org/docs/user-guide/concepts.
-- Kestra : https://docs kestra.io/ (documentation officielle à vérifier lors d'un spike d'adaptateur).
+- Kestra : https://docs.kestra.io/ (documentation officielle à vérifier lors d'un spike d'adaptateur).
 - Temporal : https://docs.temporal.io/durable-execution ; https://docs.temporal.io/design-patterns.
 - Camunda / OMG : https://docs.camunda.io/docs/8.9/components/concepts/bpmn-dmn-feel/ ; https://www.omg.org/spec/BPMN/ ; https://www.omg.org/spec/DMN/.
 - JSON Schema : https://json-schema.org/learn/getting-started-step-by-step ; https://json-schema.org/understanding-json-schema/about.
