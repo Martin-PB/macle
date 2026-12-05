@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { validateMacleDsl } from "../dsl/validate.mjs";
 import { createAdapterRegistry, planMacleProcess, runMacleComposition, runMacleCompositionAsync, runMacleProcess, runMacleProcessAsync, topologicalOrder, registeredAdapterIds, registeredAdapterIdsFor } from "../tools/macle-runtime.mjs";
+import { createHttpJsonAdapter } from "../examples/adapters/http-json.mjs";
 
 const model = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.macle.json", import.meta.url), "utf8"));
 const input = JSON.parse(await readFile(new URL("../dsl/examples/consultant-diagnostic.input.json", import.meta.url), "utf8"));
@@ -431,4 +432,82 @@ test("asynchronous host secret resolution is awaited by async adapters", async (
   const result=await runMacleCompositionAsync(changed,{...options,approval:true,adapterRegistry:registry});
   assert.equal(result.status,"completed");
   assert.equal(result.outputs["case-store"].stored.id,"async-db-row");
+});
+
+test("opt-in HTTP JSON adapter invokes an allowlisted HTTPS resource with host-resolved credentials", async () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  const realization=changed.realizations.find(item=>item.id===storeNode.realization);
+  realization.adapter="http.json";
+  realization.config={resourceRef:"crm-api",method:"POST",path:"/v1/dossiers",inputPort:"record",outputPort:"stored",authSecretKey:"bearerToken"};
+  changed.resources=[{
+    id:"crm-api",type:"http.origin",label:"CRM du consultant",
+    config:{baseUrl:"https://api.example.test"},
+    secretRefs:{bearerToken:"vault://consultant/crm-token"}
+  }];
+  let request;
+  const adapter=createHttpJsonAdapter({
+    allowedOrigins:["https://api.example.test"],
+    fetchImpl:async(url,options)=>{
+      request={url:String(url),options};
+      const record=JSON.parse(options.body);
+      return new Response(JSON.stringify({...record,id:"crm-case-42"}),{status:201,headers:{"content-type":"application/json"}});
+    }
+  });
+  const registry=createAdapterRegistry({"http.json":adapter},{resolveSecret:async ref=>{
+    assert.equal(ref,"vault://consultant/crm-token");return "ephemeral-test-token";
+  }});
+  const result=await runMacleProcessAsync(changed,{processId:"deliver-diagnostic",input:options.input,adapterRegistry:registry});
+  assert.equal(result.status,"waiting-for-human");
+  assert.equal(result.state.outputs["case-store"].stored.id,"crm-case-42");
+  assert.equal(request.url,"https://api.example.test/v1/dossiers");
+  assert.equal(request.options.method,"POST");
+  assert.equal(request.options.headers.authorization,"Bearer ephemeral-test-token");
+  assert.equal(request.options.redirect,"error");
+  assert.equal(request.options.credentials,"omit");
+  assert.equal(request.options.cache,"no-store");
+  assert.equal(request.options.signal instanceof AbortSignal,true);
+  assert.ok(!JSON.stringify(changed).includes("ephemeral-test-token"));
+});
+
+test("HTTP JSON adapter rejects non-allowlisted origins, insecure URLs and unsafe paths", async () => {
+  assert.throws(()=>createHttpJsonAdapter({allowedOrigins:["http://api.example.test"]}),/exact HTTPS origins/);
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  const realization=changed.realizations.find(item=>item.id===storeNode.realization);
+  realization.adapter="http.json";
+  realization.config={resourceRef:"bad-api",method:"POST",path:"//evil.example.test/steal",inputPort:"record",outputPort:"stored"};
+  changed.resources=[{id:"bad-api",type:"http.origin",config:{baseUrl:"https://api.example.test"},secretRefs:{}}];
+  let called=false;
+  const adapter=createHttpJsonAdapter({allowedOrigins:["https://api.example.test"],fetchImpl:async()=>{called=true;return new Response("{}");}});
+  const registry=createAdapterRegistry({"http.json":adapter});
+  const result=await runMacleCompositionAsync(changed,{...options,adapterRegistry:registry});
+  assert.equal(result.status,"failed");
+  assert.match(result.error.message,/origin-relative/);
+  assert.equal(called,false);
+
+  changed.resources[0].config.baseUrl="http://api.example.test";
+  const insecure=await runMacleCompositionAsync(changed,{...options,adapterRegistry:registry});
+  assert.equal(insecure.status,"failed");
+  assert.match(insecure.error.message,/requires HTTPS/);
+});
+
+test("HTTP JSON adapter restricts methods and bounds request/response sizes", async () => {
+  const changed=structuredClone(model);
+  const storeNode=changed.composition.nodes.find(node=>node.id==="case-store");
+  const realization=changed.realizations.find(item=>item.id===storeNode.realization);
+  realization.adapter="http.json";
+  realization.config={resourceRef:"api",method:"DELETE",path:"/v1",inputPort:"record",outputPort:"stored"};
+  changed.resources=[{id:"api",type:"http.origin",config:{baseUrl:"https://api.example.test"},secretRefs:{}}];
+  const adapter=createHttpJsonAdapter({allowedOrigins:["https://api.example.test"],fetchImpl:async()=>new Response("{}")});
+  const registry=createAdapterRegistry({"http.json":adapter});
+  const disallowed=await runMacleCompositionAsync(changed,{...options,adapterRegistry:registry});
+  assert.equal(disallowed.status,"failed");
+  assert.match(disallowed.error.message,/not allowed/);
+
+  realization.config.method="POST";
+  const huge= "x".repeat(1024*1024+1);
+  const oversized=await runMacleCompositionAsync(changed,{input:{"case-store":{record:huge}},adapterRegistry:registry});
+  assert.equal(oversized.status,"failed");
+  assert.match(oversized.error.message,/exceeds 1 MiB/);
 });

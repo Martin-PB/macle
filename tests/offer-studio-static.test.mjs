@@ -53,6 +53,7 @@ test("human approval gates report generation in the UI", () => {
   assert.ok(script.includes("function addTransition"));
   assert.ok(script.includes("function addResource"));
   assert.ok(script.includes("function submitResource"));
+  assert.ok(script.includes('"http.json"'));
   assert.ok(script.includes("function removeResource"));
   assert.ok(script.includes("data-select-resource"));
   assert.ok(script.includes("name=\"resourceRef\""));

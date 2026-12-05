@@ -172,7 +172,7 @@ Il manque encore la configuration réutilisable des connexions. La prochaine sé
 1. Ajouter `resources` et `secretRefs` au schéma DSL, au validateur et à l'éditeur.
 2. Ajouter un résolveur de ressources/secrets fourni par l'hôte, avec tests d'absence et d'autorisation.
 3. Livrer un premier adaptateur de persistance locale durable (IndexedDB dans le PWA, ou SQLite côté hôte) afin de sortir les dossiers du seul localStorage.
-4. Livrer ensuite un adaptateur HTTP JSON restreint par allowlist d'origines, HTTPS, absence de redirections et secrets référencés.
+4. Livrer ensuite un adaptateur HTTP JSON restreint par allowlist d'origines, HTTPS, absence de redirections et secrets référencés — un adaptateur hôte de référence opt-in est maintenant livré dans `examples/adapters/http-json.mjs`.
 5. Ajouter SQL distant et IA après avoir défini idempotence, retries, permissions, audit et niveau d'assurance.
 
 Cette séquence est préférable à l'ajout immédiat d'un catalogue de connecteurs : elle valide d'abord la séparation modèle/connexion/secret/exécution, sans introduire une marketplace ni un serveur central.

@@ -6,6 +6,8 @@ on:
       - "dsl/**"
       - "tools/macle-runtime.mjs"
       - "tools/run-macle-composition.mjs"
+      - "examples/adapters/**"
+      - "examples/adapters/**"
       - "tests/macle-runtime.test.mjs"
       - ".github/workflows/macle-local-runtime.yml"
   push:
@@ -14,6 +16,7 @@ on:
       - "dsl/**"
       - "tools/macle-runtime.mjs"
       - "tools/run-macle-composition.mjs"
+      - "examples/adapters/**"
       - "tests/macle-runtime.test.mjs"
       - ".github/workflows/macle-local-runtime.yml"
 permissions:
@@ -30,7 +33,7 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check tools/macle-runtime.mjs && node --check tools/run-macle-composition.mjs && node --check tests/macle-runtime.test.mjs
+        run: node --check tools/macle-runtime.mjs && node --check tools/run-macle-composition.mjs && node --check examples/adapters/http-json.mjs && node --check tests/macle-runtime.test.mjs
       - name: Run runtime tests
         run: node --test tests/macle-runtime.test.mjs
       - name: Validate the consultant fixture

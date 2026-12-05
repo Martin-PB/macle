@@ -93,3 +93,10 @@ Le runtime fournit à l'adaptateur la ressource non secrète et `context.resolve
 Le runtime expose désormais aussi `runMacleCompositionAsync` et `runMacleProcessAsync`. Ils attendent les adaptateurs Promise, fournissent un `AbortSignal` via `context.signal`, appliquent un délai par adaptateur (30 secondes par défaut, configurable via `timeoutMs`) et permettent l'annulation par l'hôte. Les fonctions synchrones refusent explicitement les adaptateurs asynchrones.
 
 Cela ouvre le chemin pour les connecteurs réseau, SQL distants et moteurs IA, mais ne livre pas encore de connecteur de production. Le Studio PWA utilise toujours l'API synchrone et les adaptateurs locaux ; son raccordement à l'API asynchrone, la gestion des secrets hors du DSL, les politiques de retry et le premier connecteur réel restent à réaliser.
+
+
+## Premier adaptateur externe de référence : HTTP JSON
+
+Le dépôt contient maintenant un adaptateur hôte optionnel `examples/adapters/http-json.mjs`. Il démontre le branchement d'une API JSON via une ressource `http.origin`, une allowlist d'origines HTTPS et une référence opaque de bearer token. Il refuse les redirections, les méthodes autres que GET/POST, les chemins hors origine et les corps de plus de 1 Mio ; le runtime asynchrone apporte timeout et annulation.
+
+Cet adaptateur n'est pas enregistré par défaut. L'hôte doit l'importer et lui fournir explicitement ses origines autorisées et son résolveur de secrets. L'allowlist ne remplace pas les politiques réseau de sortie de l'hôte. Voir [le guide d'enregistrement](../examples/adapters/README.md).
