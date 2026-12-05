@@ -1,4 +1,4 @@
-import { validateMacleDsl } from "./validate-macle-dsl.mjs";
+import { validateMacleDsl } from "../dsl/validate.mjs";
 
 export function topologicalOrder(nodes, connections) {
   const ids = nodes.map(node => node.id);
