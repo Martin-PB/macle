@@ -98,7 +98,7 @@ test("consultant Studio edits an offer, runs a case, persists review and works o
     assert.equal(afterRejection.data.records.reports.length,1);
     assert.equal(afterRejection.data.records.cases[1].status,"refusé");
 
-    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await page.evaluate(async()=>{await navigator.serviceWorker.ready;return true;});
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:10000}).catch(()=>{});
     await page.reload();
     await page.locator("#offer-form").waitFor();
