@@ -1,0 +1,39 @@
+name: LeanUI capability composition spike
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "experiments/leanui-capability-spike/**"
+      - "tests/leanui-specgraph-projection.test.mjs"
+      - "tests/leanui-capability-spike.test.mjs"
+      - ".github/workflows/leanui-capability-spike.yml"
+  push:
+    branches: [main]
+    paths:
+      - "experiments/leanui-capability-spike/**"
+      - "tests/leanui-capability-spike.test.mjs"
+      - "tests/leanui-specgraph-projection.test.mjs"
+      - ".github/workflows/leanui-capability-spike.yml"
+permissions:
+  contents: read
+concurrency:
+  group: leanui-capability-spike-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check experiments/leanui-capability-spike/model.mjs && node --check experiments/leanui-capability-spike/specgraph-projection.mjs
+      - name: Run spike tests
+        run: node --test tests/leanui-capability-spike.test.mjs tests/leanui-specgraph-projection.test.mjs
+      - name: Regenerate loss-aware projection plan
+        run: node experiments/leanui-capability-spike/specgraph-projection.mjs
+      - name: Check projection plan is reproducible
+        run: git diff --exit-code -- experiments/leanui-capability-spike/projection-plan.json
+      - name: Validate fixture JSON
+        run: node -e "for (const p of ['experiments/leanui-capability-spike/model.json','experiments/leanui-capability-spike/projection-plan.json']) JSON.parse(require('fs').readFileSync(p,'utf8'))"

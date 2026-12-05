@@ -1,0 +1,381 @@
+{
+  "schemaVersion": "0.1.0-experimental",
+  "title": "MACLE capability composition spike: interface, SQL, compute, AI, rules",
+  "status": "illustrative-not-production",
+  "notes": [
+    "A capability is distinct from its concrete realization.",
+    "All provider bindings are illustrative; no service is invoked by this fixture.",
+    "Port type equality checks only structural data compatibility, not protocol or semantic compatibility.",
+    "Assurance claims are declarations in this fixture, not independently verified evidence."
+  ],
+  "capabilities": [
+    {
+      "id": "cap.query-workspace",
+      "label": "Collect a user query and present a result"
+    },
+    {
+      "id": "cap.retrieve-records",
+      "label": "Retrieve structured records"
+    },
+    {
+      "id": "cap.compute-features",
+      "label": "Compute derived features"
+    },
+    {
+      "id": "cap.classify",
+      "label": "Classify a case"
+    },
+    {
+      "id": "cap.apply-policy",
+      "label": "Apply explicit decision rules"
+    }
+  ],
+  "realizations": [
+    {
+      "id": "ui.workspace",
+      "capabilityId": "cap.query-workspace",
+      "kind": "user-interface",
+      "provider": "MACLE illustrative UI adapter",
+      "version": "0.1",
+      "execution": {
+        "mode": "local"
+      },
+      "ports": [
+        {
+          "id": "query",
+          "direction": "output",
+          "dataType": "Query"
+        },
+        {
+          "id": "decision",
+          "direction": "input",
+          "dataType": "Decision"
+        }
+      ],
+      "contract": {
+        "preconditions": [
+          "User has access to the workspace"
+        ],
+        "postconditions": [
+          "A decision is presented with its provenance"
+        ],
+        "effects": [
+          "display"
+        ],
+        "determinism": "deterministic",
+        "assumptions": [
+          "The UI renderer is trusted for display only"
+        ]
+      },
+      "assuranceClaims": [
+        {
+          "property": "port-shape",
+          "status": "tested",
+          "scope": "spike-validator"
+        }
+      ]
+    },
+    {
+      "id": "sql.records",
+      "capabilityId": "cap.retrieve-records",
+      "kind": "database-service",
+      "provider": "Illustrative SQL adapter",
+      "version": "0.1",
+      "execution": {
+        "mode": "local-adapter",
+        "binding": "sql://records"
+      },
+      "ports": [
+        {
+          "id": "query",
+          "direction": "input",
+          "dataType": "Query"
+        },
+        {
+          "id": "records",
+          "direction": "output",
+          "dataType": "Records"
+        }
+      ],
+      "contract": {
+        "preconditions": [
+          "The local database is available",
+          "The caller is authorized to read the selected tables"
+        ],
+        "postconditions": [
+          "Rows matching the declared query are returned"
+        ],
+        "effects": [
+          "database-read"
+        ],
+        "determinism": "deterministic",
+        "assumptions": [
+          "Database snapshot and collation are fixed for the query"
+        ]
+      },
+      "assuranceClaims": [
+        {
+          "property": "query-shape",
+          "status": "declared",
+          "scope": "adapter-contract"
+        }
+      ]
+    },
+    {
+      "id": "compute.features",
+      "capabilityId": "cap.compute-features",
+      "kind": "compute-service",
+      "provider": "Illustrative local compute adapter",
+      "version": "0.1",
+      "execution": {
+        "mode": "local-adapter",
+        "binding": "compute://features"
+      },
+      "ports": [
+        {
+          "id": "records",
+          "direction": "input",
+          "dataType": "Records"
+        },
+        {
+          "id": "features",
+          "direction": "output",
+          "dataType": "Features"
+        }
+      ],
+      "contract": {
+        "preconditions": [
+          "Input records conform to the declared schema"
+        ],
+        "postconditions": [
+          "A feature vector is returned"
+        ],
+        "effects": [
+          "cpu-compute"
+        ],
+        "determinism": "deterministic",
+        "assumptions": [
+          "Algorithm and numeric environment are pinned"
+        ]
+      },
+      "assuranceClaims": [
+        {
+          "property": "algorithm-version",
+          "status": "declared",
+          "scope": "adapter-contract"
+        }
+      ]
+    },
+    {
+      "id": "ai.classifier",
+      "capabilityId": "cap.classify",
+      "kind": "ai-service",
+      "provider": "Illustrative AI inference adapter",
+      "version": "0.1",
+      "execution": {
+        "mode": "external-service",
+        "binding": "ai://classifier"
+      },
+      "ports": [
+        {
+          "id": "features",
+          "direction": "input",
+          "dataType": "Features"
+        },
+        {
+          "id": "classification",
+          "direction": "output",
+          "dataType": "Classification"
+        }
+      ],
+      "contract": {
+        "preconditions": [
+          "The feature schema is supported",
+          "External transfer is authorized"
+        ],
+        "postconditions": [
+          "A classification and confidence value are returned"
+        ],
+        "effects": [
+          "network-egress",
+          "external-data-processing"
+        ],
+        "determinism": "probabilistic",
+        "assumptions": [
+          "Model version, provider policy and sampling configuration affect results"
+        ]
+      },
+      "assuranceClaims": [
+        {
+          "property": "output-schema",
+          "status": "declared",
+          "scope": "adapter-contract"
+        },
+        {
+          "property": "classification-quality",
+          "status": "unknown",
+          "scope": "no evaluation dataset attached"
+        }
+      ]
+    },
+    {
+      "id": "rules.policy",
+      "capabilityId": "cap.apply-policy",
+      "kind": "rules-engine",
+      "provider": "Illustrative local rules adapter",
+      "version": "0.1",
+      "execution": {
+        "mode": "local-adapter",
+        "binding": "rules://policy"
+      },
+      "ports": [
+        {
+          "id": "classification",
+          "direction": "input",
+          "dataType": "Classification"
+        },
+        {
+          "id": "decision",
+          "direction": "output",
+          "dataType": "Decision"
+        }
+      ],
+      "contract": {
+        "preconditions": [
+          "The classification contains the required fields"
+        ],
+        "postconditions": [
+          "A policy decision and rule trace are returned"
+        ],
+        "effects": [
+          "policy-evaluation"
+        ],
+        "determinism": "deterministic",
+        "assumptions": [
+          "The rule set is versioned and complete for the declared scope"
+        ]
+      },
+      "assuranceClaims": [
+        {
+          "property": "rule-evaluation",
+          "status": "declared",
+          "scope": "ruleset-contract"
+        }
+      ]
+    },
+    {
+      "id": "compute.features.remote",
+      "capabilityId": "cap.compute-features",
+      "kind": "compute-service",
+      "provider": "Illustrative remote GPU compute adapter",
+      "version": "0.1",
+      "execution": {
+        "mode": "external-service",
+        "binding": "compute://remote-gpu"
+      },
+      "ports": [
+        {
+          "id": "records",
+          "direction": "input",
+          "dataType": "Records"
+        },
+        {
+          "id": "features",
+          "direction": "output",
+          "dataType": "Features"
+        }
+      ],
+      "contract": {
+        "preconditions": [
+          "Remote compute endpoint is available",
+          "Caller is authorized to transfer the records"
+        ],
+        "postconditions": [
+          "A feature vector is returned under the declared schema"
+        ],
+        "effects": [
+          "network-egress",
+          "remote-execution",
+          "cpu-compute"
+        ],
+        "determinism": "unknown",
+        "assumptions": [
+          "Provider runtime and accelerator version may change"
+        ]
+      },
+      "assuranceClaims": [
+        {
+          "property": "compute-quality",
+          "status": "unknown",
+          "scope": "no independent benchmark or reproducibility evidence attached"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ui-to-sql",
+      "from": {
+        "node": "ui.workspace",
+        "port": "query"
+      },
+      "to": {
+        "node": "sql.records",
+        "port": "query"
+      }
+    },
+    {
+      "id": "sql-to-compute",
+      "from": {
+        "node": "sql.records",
+        "port": "records"
+      },
+      "to": {
+        "node": "compute.features",
+        "port": "records"
+      }
+    },
+    {
+      "id": "compute-to-ai",
+      "from": {
+        "node": "compute.features",
+        "port": "features"
+      },
+      "to": {
+        "node": "ai.classifier",
+        "port": "features"
+      }
+    },
+    {
+      "id": "ai-to-rules",
+      "from": {
+        "node": "ai.classifier",
+        "port": "classification"
+      },
+      "to": {
+        "node": "rules.policy",
+        "port": "classification"
+      }
+    },
+    {
+      "id": "rules-to-ui",
+      "from": {
+        "node": "rules.policy",
+        "port": "decision"
+      },
+      "to": {
+        "node": "ui.workspace",
+        "port": "decision"
+      }
+    }
+  ],
+  "composition": {
+    "realizationIds": [
+      "ui.workspace",
+      "sql.records",
+      "compute.features",
+      "ai.classifier",
+      "rules.policy"
+    ]
+  }
+}
