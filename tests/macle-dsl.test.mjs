@@ -114,4 +114,6 @@ test("resource identifiers, types and secret references fail closed", () => {
   assert.ok(errors.some(error=>error.includes("duplicate id")));
   assert.ok(errors.some(error=>error.includes("invalid type identifier")));
   assert.ok(errors.some(error=>error.includes("secret reference password")));
+  model.resources[0].config.password="plaintext-password";
+  assert.ok(validateMacleDsl(model).some(error=>error.includes("use secretRefs instead")));
 });
