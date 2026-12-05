@@ -59,3 +59,14 @@ The adapter asks for the declared `bearerToken` reference using `context.resolve
 - Adapter timeouts and cancellation come from the async MACLE runtime.
 
 The allowlist is a host policy, not a substitute for network egress controls. A server-side host must still enforce its own DNS/IP and outbound-network policy. This example does not implement retries, OAuth flows, pagination, streaming, OpenAPI import or provider-specific schemas.
+
+
+## Studio PWA
+
+The consultant Studio can use this adapter directly:
+1. Declare an `http.origin` resource with `config.baseUrl` and opaque `secretRefs`.
+2. Select `http.json` as a realization adapter and set `resourceRef`, `method`, `path`, `inputPort`, `outputPort`, and optionally `authSecretKey`.
+3. In the resource editor, explicitly authorize the HTTPS origin on this device.
+4. Configure the referenced secret in the session dialog.
+
+The origin allowlist is stored separately from the model. Secret values remain in JavaScript memory only for the current tab and are cleared on `pagehide`; they must be entered again after a reload. Browser CORS policy still applies.
